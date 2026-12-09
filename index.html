@@ -21,10 +21,10 @@
     <a class="logo" href="#/" id="logo">צ'ופרון</a>
     <h1 id="title" class="ptitle" hidden></h1>
     <span class="sp"></span>
-    <a id="adminLink" class="pill" href="admin.html" hidden>ניהול</a>
-    <a id="meBtn" class="pill" href="#/me" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>שלי</a>
-    <button id="authBtn" class="pill">התחברות</button>
-    <button id="addBtn" class="pill hot">+ הוספה</button>
+    <a id="adminLink" class="pill ic" href="admin.html" aria-label="ניהול" title="ניהול" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg></a>
+    <a id="meBtn" class="pill ic" href="#/me" aria-label="האזור שלי" title="האזור שלי" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+    <button id="authBtn" class="pill ic" aria-label="התחברות" title="התחברות"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg></button>
+    <button id="addBtn" class="pill hot ic" aria-label="הוספה" title="הוספה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </header>
 
@@ -35,7 +35,7 @@
   </section>
   <section id="feed" hidden>
     <div class="chips" id="subs"></div>
-    <div class="fmeta"><span id="count"></span><button id="meOut" class="pill dice" hidden>יציאה</button><button id="randomBtn" class="pill dice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>הפתעה</button></div>
+    <div class="fmeta"><span id="count"></span><button id="meOut" class="pill dice ic" aria-label="יציאה" title="יציאה" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg></button><button id="randomBtn" class="pill dice ic" aria-label="הפתעה" title="הפתעה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
     <div id="grid" class="g"></div>
     <div id="sentinel" style="height:1px"></div>
     <p id="empty" class="empty" hidden>אין תוצאות</p>
@@ -44,14 +44,13 @@
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
-    <h2>הוספת צ'ופר</h2>
-    <label>שם (לא חובה)<input name="title" maxlength="80"></label>
+    <label>שם<input name="title" maxlength="80"></label>
     <label>הרעיון<textarea name="text" rows="4" required maxlength="1500"></textarea></label>
     <div class="two">
       <label>סוג<select name="section" id="secSel"></select></label>
       <label>נושא<select name="category" id="catSel"></select></label>
     </div>
-    <div class="row"><button type="submit" class="pill hot" value="ok">שליחה לאישור</button><button type="button" class="pill" id="cancelAdd">ביטול</button></div>
+    <div class="row"><button type="submit" class="pill hot ic" value="ok" aria-label="שליחה" title="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><button type="button" class="pill ic" id="cancelAdd" aria-label="ביטול" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </form>
 </dialog>
 <div id="toast" class="toast" role="status"></div>
