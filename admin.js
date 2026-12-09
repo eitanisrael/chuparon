@@ -12,7 +12,7 @@ function render() {
   const approved = all.filter((c) => c.status === "approved"), pend = all.filter((c) => c.status === "pending");
   const cnt = (t) => ev.filter((e) => e.type === t).length;
   const users = new Set(all.filter((c) => c.authorEmail).map((c) => c.authorEmail)).size;
-  $("#kpis").innerHTML = [["צ'ופרים באתר", approved.length], ["ממתינים", pend.length], ["צפיות (30 יום)", cnt("view")], ["העתקות", cnt("copy")], ["שיתופים", cnt("share")], ["הורדות", cnt("download")], ["תורמים", users]]
+  $("#kpis").innerHTML = [["צ'ופרים באתר", approved.length], ["ממתינים", pend.length], ["צפיות (30 יום)", cnt("view")], ["העתקות", cnt("copy")], ["שיתופים", cnt("share")], ["הורדות", cnt("download")], ["לייקים", approved.reduce((n, c) => n + Math.max(0, c.likes || 0), 0)], ["תורמים", users]]
     .map(([l, n]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join("");
   $("#pcount").textContent = pend.length ? `(${pend.length})` : "";
   $("#pending").innerHTML = pend.length ? pend.map((c) => `<div class="pend" data-id="${c.id}">
@@ -25,9 +25,9 @@ function render() {
   $("#bars").innerHTML = per.map((n, i) => `<i style="height:${Math.max(2, (n / mx) * 100)}%" title="${days[i]}: ${n}"></i>`).join("");
   // per chupar from events (works in demo + live)
   const by = {}; ev.forEach((e) => { (by[e.chuparId] ||= { view: 0, copy: 0, share: 0, download: 0, random: 0 })[e.type]++; });
-  const rows = approved.map((c) => ({ c, s: by[c.id] || {} })).filter((r) => (r.s.view || 0) + (r.s.copy || 0) + (r.s.share || 0) + (r.s.download || 0) > 0)
+  const rows = approved.map((c) => ({ c, s: by[c.id] || {} })).filter((r) => (r.s.view || 0) + (r.s.copy || 0) + (r.s.share || 0) + (r.s.download || 0) + Math.max(0, r.c.likes || 0) > 0)
     .sort((a, b) => ((b.s.copy || 0) + (b.s.share || 0)) * 3 + (b.s.view || 0) - (((a.s.copy || 0) + (a.s.share || 0)) * 3 + (a.s.view || 0))).slice(0, 15);
-  $("#top").innerHTML = rows.length ? rows.map(({ c, s }) => `<tr><td>${esc(name(c))}</td><td>${esc(c.category)}</td><td>${s.view || 0}</td><td>${s.copy || 0}</td><td>${s.share || 0}</td><td>${s.download || 0}</td></tr>`).join("") : "<tr><td colspan=6>עדיין אין נתונים</td></tr>";
+  $("#top").innerHTML = rows.length ? rows.map(({ c, s }) => `<tr><td>${esc(name(c))}</td><td>${esc(c.category)}</td><td>${s.view || 0}</td><td>${s.copy || 0}</td><td>${s.share || 0}</td><td>${s.download || 0}</td><td>${Math.max(0, c.likes || 0)}</td></tr>`).join("") : "<tr><td colspan=7>עדיין אין נתונים</td></tr>";
   const cats = {}; approved.forEach((c) => { const k = c.category; const o = (cats[k] ||= { n: 0, v: 0, c: 0, s: 0 }); o.n++; const s = by[c.id]; if (s) { o.v += s.view; o.c += s.copy; o.s += s.share; } });
   $("#cats").innerHTML = Object.entries(cats).sort((a, b) => b[1].v - a[1].v).map(([k, o]) => `<tr><td>${esc(k)}</td><td>${o.n}</td><td>${o.v}</td><td>${o.c}</td><td>${o.s}</td></tr>`).join("");
   manage();
