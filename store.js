@@ -5,6 +5,7 @@ const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 let fb = null;
 const listeners = [];
 export let user = null;
+export let ready = false;
 export const isAdmin = () => !!user && user.email === ADMIN_EMAIL && user.emailVerified !== false;
 export const onUser = (f) => { listeners.push(f); f(user); };
 const emit = () => listeners.forEach((f) => f(user));
@@ -15,12 +16,59 @@ async function loadFb() {
     import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
   const a = app.initializeApp(firebaseConfig);
   fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
-  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, emailVerified: u.emailVerified } : null; emit(); });
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); });
   return fb;
+}
+
+export const likes = new Set();
+export const marks = new Set();
+let syncP = Promise.resolve(), wasIn = false;
+export const whenSynced = () => syncP;
+async function syncMine() {
+  const f = fb;
+  if (!user) { if (wasIn) { likes.clear(); localStorage.setItem("likes", "[]"); } marks.clear(); wasIn = false; emit(); return; }
+  wasIn = true;
+  try {
+    const col = (n) => f.fs.collection(f.db, "users", user.uid, n);
+    const [l, b] = await Promise.all([f.fs.getDocs(col("likes")), f.fs.getDocs(col("bookmarks"))]);
+    const server = new Set(l.docs.map((d) => d.id));
+    for (const id of [...likes]) if (!server.has(id)) await f.fs.setDoc(f.fs.doc(f.db, "users", user.uid, "likes", id), { ts: Date.now() });
+    server.forEach((id) => likes.add(id)); localStorage.setItem("likes", JSON.stringify([...likes]));
+    marks.clear(); b.docs.forEach((d) => marks.add(d.id));
+  } catch (e) { /* personal data is optional */ }
+  emit();
+}
+export async function toggleLike(id) {
+  const on = !likes.has(id); on ? likes.add(id) : likes.delete(id);
+  localStorage.setItem("likes", JSON.stringify([...likes]));
+  if (demo) return on;
+  try {
+    const f = await loadFb();
+    await f.fs.updateDoc(f.fs.doc(f.db, "chuparim", id), { likes: f.fs.increment(on ? 1 : -1) });
+    if (user) { const r = f.fs.doc(f.db, "users", user.uid, "likes", id); on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r); }
+    if (on) track(id, "like");
+  } catch (e) { /* keep the local state */ }
+  return on;
+}
+export async function toggleMark(id) {
+  if (!user || demo) return null;
+  const on = !marks.has(id); on ? marks.add(id) : marks.delete(id);
+  try {
+    const f = await loadFb(); const r = f.fs.doc(f.db, "users", user.uid, "bookmarks", id);
+    on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r);
+  } catch (e) { on ? marks.delete(id) : marks.add(id); return null; }
+  return on;
+}
+export async function listMine() {
+  if (!user || demo) return [];
+  const f = await loadFb();
+  const s = await f.fs.getDocs(f.fs.query(f.fs.collection(f.db, "chuparim"), f.fs.where("authorUid", "==", user.uid)));
+  return s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 
 const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+ls("likes", []).forEach((x) => likes.add(x));
 
 export async function init() {
   if (demo) {
