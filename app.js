@@ -65,8 +65,8 @@ function router() {
     const subs = [...new Set(items.map((c) => c.sub).filter(Boolean))];
     showFeed(k === MEM ? "לזכר" : k, sub ? items.filter((c) => c.sub === sub) : items, subs);
   } else if (h.startsWith("/q/")) {
-    const q = h.slice(3).toLowerCase(); route = { t: "q", q };
-    showFeed(`"${h.slice(3)}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
+    const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
+    showFeed(`"${decodeURIComponent(h.slice(3))}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
   } else {
     route = { t: "home" }; sub = "";
     $("#home").hidden = false; $("#feed").hidden = true; $("#title").hidden = true; $("#logo").hidden = false; $("#backBtn").hidden = true;
@@ -93,7 +93,9 @@ document.addEventListener("click", async (e) => {
   } else if (t.dataset.act === "download") S.track(c.id, "download");
 });
 
-let deb; $("#q").addEventListener("input", (e) => { clearTimeout(deb); deb = setTimeout(() => { const v = e.target.value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); }, 350); });
+const doSearch = () => { const v = $("#q").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); };
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+$("#qgo").addEventListener("click", doSearch);
 $("#randomBtn").onclick = () => {
   const pool = (route.t === "cat" ? all.filter((c) => c.category === route.k) : all).filter((c) => c.section !== MEM || route.k === MEM);
   const c = pool[Math.floor(Math.random() * pool.length)]; if (!c) return;
