@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>ניהול · הצ'ופרון למדריך</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./admin.css"></head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1f6f5c"/><path d="M5 12l5 4-5 4zM27 12l-5 4 5 4z" fill="#f2a33a"/><circle cx="16" cy="16" r="6.5" fill="#f2a33a"/><path d="M13 16h6M16 13v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span>ניהול · הצ'ופרון</span></a>
+<nav class="acts"><a class="btn ghost" href="./">לאתר</a><button id="authBtn" class="btn ghost">התחברות עם Google</button></nav></div></header>
+<div id="demoBar" class="demo" hidden>מצב הדגמה: הנתונים נשמרים רק בדפדפן הזה</div>
+<main class="wrap adm">
+  <div id="gate" class="gate" hidden><h2>אזור למנהל בלבד</h2><p>התחברו עם חשבון Google של המנהל.</p></div>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h2>ממתינים לאישור <span id="pcount"></span></h2><div id="pending"></div></div>
+    <div class="panel"><h2>פעילות ב-30 הימים האחרונים</h2><div class="bars" id="bars"></div></div>
+    <div class="panel"><h2>הצ'ופרים הפופולריים</h2>
+      <table><thead><tr><th>צ'ופר</th><th>נושא</th><th>צפיות</th><th>העתקות</th><th>שיתופים</th><th>הורדות</th></tr></thead><tbody id="top"></tbody></table></div>
+    <div class="panel"><h2>לפי נושא</h2><table><thead><tr><th>נושא</th><th>צ'ופרים</th><th>צפיות</th><th>העתקות</th><th>שיתופים</th></tr></thead><tbody id="cats"></tbody></table></div>
+    <div class="panel"><h2>ניהול תוכן</h2><div class="row"><input id="adq" type="search" placeholder="חיפוש צ'ופר לעריכה או הסתרה" style="flex:1"></div>
+      <table><tbody id="manage"></tbody></table>
+      <div id="importBox" hidden><hr><p>עדיין אין תוכן במסד הנתונים.</p><button id="importBtn" class="btn primary">ייבוא ראשוני של כל הצ'ופרים מהמסמך</button> <span id="impStat"></span></div></div>
+  </div>
+</main>
+<script type="module" src="./admin.js"></script></body></html>
