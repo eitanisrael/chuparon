@@ -49,3 +49,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 @media(max-width:600px){.g{columns:1}.menu{grid-template-columns:1fr 1fr}.pill{padding:6px 10px;font-size:13px}#authBtn{display:none}.logo{font-size:20px}.two{grid-template-columns:1fr}}
 .card.clamp p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .card .more{margin-inline-end:auto;font-weight:900;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0 2px}
+
+.card .a.on{background:#ff5a3c;color:#fff}.card .a.on svg{fill:currentColor}
+.card .a .n:empty{display:none}
+.card .st{display:inline-block;font-weight:800;font-size:12px;background:#111;color:#ffd23f;border-radius:8px;padding:1px 9px;margin-bottom:8px}
+.card .st-rejected{background:#fff;color:#111;border:2px solid #111}
