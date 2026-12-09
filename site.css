@@ -54,3 +54,11 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .card .a .n:empty{display:none}
 .card .st{display:inline-block;font-weight:800;font-size:12px;background:#111;color:#ffd23f;border-radius:8px;padding:1px 9px;margin-bottom:8px}
 .card .st-rejected{background:#fff;color:#111;border:2px solid #111}
+
+@keyframes pulse{50%{opacity:.5}}
+.sk{animation:pulse 1.1s ease-in-out infinite;pointer-events:none}
+.sk i{display:block;border-radius:8px;background:rgba(17,17,17,.15);margin-bottom:10px}
+.sk .l1{width:70%;height:22px}.sk .l2{width:30%;height:12px;margin:34px 0 0}
+.sk .l3{width:100%;height:18px}.sk .l4{width:86%;height:18px}.sk .l5{width:60%;height:18px}
+.skh{width:90px;height:16px;border-radius:8px;background:rgba(17,17,17,.15);margin:26px 2px 12px;animation:pulse 1.1s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.sk,.skh{animation:none}}
