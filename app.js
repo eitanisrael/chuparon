@@ -1,3 +1,4 @@
+const IC = {"shield": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/></svg>", "user": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>", "login": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4\"/></svg>", "logout": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4\"/></svg>", "plus": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>", "dice": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/></svg>", "send": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>", "x": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "dl": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/></svg>", "clock": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "empty": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M3 13h5l1 3h6l1-3h5\"/></svg>", "bm": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>", "heart": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z\"/></svg>"};
 import * as S from "./store.js";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -26,11 +27,11 @@ function home() {
 }
 
 function cardHtml(c, i, pick) {
-  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}">להורדה</a>` : "";
+  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
   const long = c.text.length > 230 || (c.text.match(/\n/g) || []).length > 4;
   const ok = c.status === "approved";
   const act = ok ? `<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z"/></svg><span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>` : "";
-  const st = !ok && c.status ? `<span class="st st-${c.status}">${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}</span>` : "";
+  const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}" data-id="${c.id}" style="--c:${PAL[i % PAL.length]}">
     ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
     <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
@@ -71,7 +72,7 @@ function showFeed(title, list, subs, emptyMsg) {
   $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
   $("#subs").innerHTML = subs && subs.length > 1 ? [["", "הכל"], ...subs.map((x) => [x, x])].map(([v, l]) => `<button class="chip ${v === sub ? "on" : ""}" data-sub="${esc(v)}">${esc(l)}</button>`).join("") : "";
   $("#count").textContent = list.length;
-  $("#empty").hidden = list.length > 0; $("#empty").textContent = emptyMsg || "אין תוצאות"; $("#randomBtn").hidden = route.t === "me"; $("#meOut").hidden = route.t !== "me";
+  $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty; $("#randomBtn").hidden = route.t === "me"; $("#meOut").hidden = route.t !== "me";
   window.scrollTo(0, 0); more(); more();
 }
 function router() {
@@ -93,14 +94,15 @@ function router() {
   }
 }
 let meTab = "marks";
-const TABS = [["marks", "שמורים"], ["likes", "אהובים"], ["mine", "ששלחתי"]];
+const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send]];
 const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר" };
 async function renderMe() {
   if (!S.user) { if (S.ready) location.hash = "#/"; return; }
   const list = meTab === "mine" ? await S.listMine() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
   if (route.t !== "me") return;
-  showFeed("האזור שלי", list, null, EMPTY[meTab]);
-  $("#subs").innerHTML = TABS.map(([v, l]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}">${l}</button>`).join("");
+  showFeed("", list, null);
+  $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  $("#subs").innerHTML = TABS.map(([v, l, i]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}" aria-label="${l}" title="${l}">${i}</button>`).join("");
 }
 window.addEventListener("hashchange", () => { sub = ""; router(); });
 $("#backBtn").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
@@ -144,7 +146,7 @@ $("#randomBtn").onclick = () => {
   S.track(c.id, "random"); window.scrollTo(0, 0);
 };
 
-S.onUser((u) => { $("#authBtn").textContent = u ? "יציאה" : "התחברות"; $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 function fillSelects() {
