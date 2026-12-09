@@ -4,7 +4,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const PAL = ["#ffd23f", "#7ee0c3", "#ff9ec7", "#9ec5ff", "#ffb36b", "#c9b6ff"];
 const MEM = "משפטים של נופלים ונפגעי פעולות האיבה";
 const SEC = { "טיולים": "טיולים", "לפעולות": "פעולות", [MEM]: "לזכר" };
-let all = [], cur = [], rendered = 0, sub = "", route = { t: "home" };
+let loaded = false, all = [], cur = [], rendered = 0, sub = "", route = { t: "home" };
 const BATCH = 24;
 
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); };
@@ -59,6 +59,13 @@ const vio = new IntersectionObserver((es) => es.forEach((en) => {
 new MutationObserver(() => document.querySelectorAll(".card").forEach((c) => vio.observe(c))).observe($("#grid"), { childList: true });
 
 function showFeed(title, list, subs, emptyMsg) {
+  if (!loaded) {
+    cur = []; rendered = 0; $("#home").hidden = true; $("#feed").hidden = false;
+    $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+    $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true; $("#randomBtn").hidden = true;
+    $("#grid").innerHTML = PAL.map((c) => `<article class="card sk" style="--c:${c}"><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l2"></i></article>`).join("");
+    return;
+  }
   cur = list; rendered = 0; $("#grid").innerHTML = "";
   $("#home").hidden = true; $("#feed").hidden = false;
   $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
@@ -160,7 +167,7 @@ const sig = (l) => l.length + ":" + l.reduce((h, c) => (h * 31 + c.id.length + (
   let first = null;
   try { first = JSON.parse(localStorage.getItem("cache_all")); } catch {}
   if (!first || !first.length) { try { first = (await (await fetch("chuparim.json")).json()).map((c) => ({ ...c, status: "approved" })); } catch { first = []; } }
-  all = first; home(); router();
+  all = first; loaded = true; home(); router();
   await S.init(); if (S.demo) $("#demoBar").hidden = false;
   try {
     const fresh = await S.listApproved();
