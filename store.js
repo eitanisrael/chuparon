@@ -1,0 +1,129 @@
+import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
+
+export const demo = !firebaseConfig.apiKey;
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+let fb = null;
+const listeners = [];
+export let user = null;
+export const isAdmin = () => !!user && user.email === ADMIN_EMAIL && user.emailVerified !== false;
+export const onUser = (f) => { listeners.push(f); f(user); };
+const emit = () => listeners.forEach((f) => f(user));
+
+async function loadFb() {
+  if (fb) return fb;
+  const [app, auth, fs] = await Promise.all([
+    import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+  const a = app.initializeApp(firebaseConfig);
+  fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, emailVerified: u.emailVerified } : null; emit(); });
+  return fb;
+}
+
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+export async function init() {
+  if (demo) {
+    user = ls("demo_user", null); emit();
+  } else await loadFb();
+}
+
+export async function signIn() {
+  if (demo) {
+    user = { uid: "demo", email: ADMIN_EMAIL, name: "מצב הדגמה", emailVerified: true };
+    sv("demo_user", user); emit(); return;
+  }
+  const f = await loadFb();
+  await f.auth.signInWithPopup(f.au, new f.auth.GoogleAuthProvider());
+}
+export async function signOut() {
+  if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
+  const f = await loadFb(); await f.auth.signOut(f.au);
+}
+
+// ---- data ----
+let seed = null;
+async function seedData() {
+  if (!seed) seed = await (await fetch("chuparim.json")).json();
+  return seed;
+}
+
+// approved chuparim (public)
+export async function listApproved() {
+  if (demo) {
+    const base = (await seedData()).map((c) => ({ ...c, status: "approved" }));
+    const extra = ls("demo_added", []).filter((c) => c.status === "approved");
+    const ov = ls("demo_overrides", {});
+    return [...base, ...extra].map((c) => ({ ...c, ...(ov[c.id] || {}) })).filter((c) => c.status !== "rejected" && c.status !== "pending");
+  }
+  const f = await loadFb();
+  const q = f.fs.query(f.fs.collection(f.db, "chuparim"), f.fs.where("status", "==", "approved"));
+  const s = await f.fs.getDocs(q);
+  return s.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function listAll() {
+  if (demo) {
+    const base = (await seedData()).map((c) => ({ ...c, status: "approved" }));
+    const ov = ls("demo_overrides", {});
+    return [...base, ...ls("demo_added", [])].map((c) => ({ ...c, ...(ov[c.id] || {}) }));
+  }
+  const f = await loadFb();
+  const s = await f.fs.getDocs(f.fs.collection(f.db, "chuparim"));
+  return s.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function submit(c) {
+  const rec = { ...c, status: "pending", authorUid: user?.uid || "", authorName: user?.name || "", authorEmail: user?.email || "", createdAt: Date.now() };
+  if (demo) {
+    const a = ls("demo_added", []); a.push({ id: "u" + Date.now(), ...rec }); sv("demo_added", a); return;
+  }
+  const f = await loadFb();
+  await f.fs.addDoc(f.fs.collection(f.db, "chuparim"), { ...rec, createdAt: f.fs.serverTimestamp(), views: 0, copies: 0, shares: 0, downloads: 0 });
+}
+
+export async function setStatus(id, patch) {
+  if (demo) {
+    const added = ls("demo_added", []); const i = added.findIndex((c) => c.id === id);
+    if (i >= 0) { added[i] = { ...added[i], ...patch }; sv("demo_added", added); return; }
+    const ov = ls("demo_overrides", {}); ov[id] = { ...(ov[id] || {}), ...patch }; sv("demo_overrides", ov); return;
+  }
+  const f = await loadFb();
+  await f.fs.updateDoc(f.fs.doc(f.db, "chuparim", id), patch);
+}
+
+// click tracking: type = view | copy | share | download | random
+export async function track(id, type) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (demo) {
+    const e = ls("demo_events", []); e.push({ chuparId: id, type, day, ts: Date.now() }); sv("demo_events", e.slice(-5000)); return;
+  }
+  try {
+    const f = await loadFb();
+    await f.fs.addDoc(f.fs.collection(f.db, "events"), { chuparId: id, type, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
+    const field = { view: "views", copy: "copies", share: "shares", download: "downloads" }[type];
+    if (field && id && !id.startsWith("__")) await f.fs.updateDoc(f.fs.doc(f.db, "chuparim", id), { [field]: f.fs.increment(1) });
+  } catch (e) { /* tracking never blocks the UI */ }
+}
+
+export async function listEvents(days = 30) {
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  if (demo) return ls("demo_events", []).filter((e) => e.day >= since);
+  const f = await loadFb();
+  const q = f.fs.query(f.fs.collection(f.db, "events"), f.fs.where("day", ">=", since));
+  const s = await f.fs.getDocs(q);
+  return s.docs.map((d) => d.data());
+}
+
+// one-time import of the seed list into Firestore (admin only)
+export async function importSeed(progress) {
+  const data = await seedData();
+  const f = await loadFb();
+  for (let i = 0; i < data.length; i += 400) {
+    const b = f.fs.writeBatch(f.db);
+    data.slice(i, i + 400).forEach((c) => {
+      b.set(f.fs.doc(f.db, "chuparim", c.id), { ...c, status: "approved", views: 0, copies: 0, shares: 0, downloads: 0, createdAt: f.fs.serverTimestamp(), authorName: "", authorEmail: "" });
+    });
+    await b.commit(); progress?.(Math.min(i + 400, data.length), data.length);
+  }
+}
