@@ -154,7 +154,21 @@ $("#addForm").addEventListener("submit", async (e) => {
   e.target.reset(); toast("נשלח לאישור");
 });
 
+const sig = (l) => l.length + ":" + l.reduce((h, c) => (h * 31 + c.id.length + (c.id.charCodeAt(c.id.length - 1) || 0)) | 0, 7);
 (async () => {
+  // paint at once from the cached list or the static seed, then swap in live data
+  let first = null;
+  try { first = JSON.parse(localStorage.getItem("cache_all")); } catch {}
+  if (!first || !first.length) { try { first = (await (await fetch("chuparim.json")).json()).map((c) => ({ ...c, status: "approved" })); } catch { first = []; } }
+  all = first; home(); router();
   await S.init(); if (S.demo) $("#demoBar").hidden = false;
-  all = await S.listApproved(); home(); router();
+  try {
+    const fresh = await S.listApproved();
+    if (fresh.length) {
+      const changed = sig(fresh) !== sig(all);
+      all = fresh; home(); if (changed) router();
+      try { localStorage.setItem("cache_all", JSON.stringify(fresh.map(({ id, title, text, section, category, sub, file, status, likes }) => ({ id, title, text, section, category, sub, file, status, likes })))); } catch {}
+    }
+  } catch (e) { /* keep what is on screen */ }
+  if (S.user && route.t === "me") renderMe();
 })();
