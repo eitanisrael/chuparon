@@ -28,16 +28,26 @@ function home() {
 function cardHtml(c, i, pick) {
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}">להורדה</a>` : "";
   const long = c.text.length > 230 || (c.text.match(/\n/g) || []).length > 4;
+  const ok = c.status === "approved";
+  const act = ok ? `<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z"/></svg><span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>` : "";
+  const st = !ok && c.status ? `<span class="st st-${c.status}">${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}</span>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}" data-id="${c.id}" style="--c:${PAL[i % PAL.length]}">
-    ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
-    <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+    ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
+    <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
     <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div></article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
   const slice = cur.slice(rendered, rendered + BATCH);
   $("#grid").insertAdjacentHTML("beforeend", slice.map((c, i) => cardHtml(c, rendered + i)).join(""));
-  rendered += slice.length;
+  rendered += slice.length; paint();
+}
+function paint() {
+  document.querySelectorAll(".card").forEach((cd) => {
+    const id = cd.dataset.id;
+    cd.querySelector('[data-act="like"]')?.classList.toggle("on", S.likes.has(id));
+    cd.querySelector('[data-act="mark"]')?.classList.toggle("on", S.marks.has(id));
+  });
 }
 const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) more(); }, { rootMargin: "1200px" });
 io.observe($("#sentinel"));
@@ -48,13 +58,13 @@ const vio = new IntersectionObserver((es) => es.forEach((en) => {
 }), { threshold: 0.6 });
 new MutationObserver(() => document.querySelectorAll(".card").forEach((c) => vio.observe(c))).observe($("#grid"), { childList: true });
 
-function showFeed(title, list, subs) {
+function showFeed(title, list, subs, emptyMsg) {
   cur = list; rendered = 0; $("#grid").innerHTML = "";
   $("#home").hidden = true; $("#feed").hidden = false;
   $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
   $("#subs").innerHTML = subs && subs.length > 1 ? [["", "הכל"], ...subs.map((x) => [x, x])].map(([v, l]) => `<button class="chip ${v === sub ? "on" : ""}" data-sub="${esc(v)}">${esc(l)}</button>`).join("") : "";
   $("#count").textContent = list.length;
-  $("#empty").hidden = list.length > 0;
+  $("#empty").hidden = list.length > 0; $("#empty").textContent = emptyMsg || "אין תוצאות"; $("#randomBtn").hidden = route.t === "me"; $("#meOut").hidden = route.t !== "me";
   window.scrollTo(0, 0); more(); more();
 }
 function router() {
@@ -64,6 +74,8 @@ function router() {
     const items = all.filter((c) => c.category === k);
     const subs = [...new Set(items.map((c) => c.sub).filter(Boolean))];
     showFeed(k === MEM ? "לזכר" : k, sub ? items.filter((c) => c.sub === sub) : items, subs);
+  } else if (h === "/me") {
+    route = { t: "me" }; renderMe();
   } else if (h.startsWith("/q/")) {
     const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
     showFeed(`"${decodeURIComponent(h.slice(3))}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
@@ -73,17 +85,39 @@ function router() {
     window.scrollTo(0, 0);
   }
 }
+let meTab = "marks";
+const TABS = [["marks", "שמורים"], ["likes", "אהובים"], ["mine", "ששלחתי"]];
+const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר" };
+async function renderMe() {
+  if (!S.user) { if (S.ready) location.hash = "#/"; return; }
+  const list = meTab === "mine" ? await S.listMine() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
+  if (route.t !== "me") return;
+  showFeed("האזור שלי", list, null, EMPTY[meTab]);
+  $("#subs").innerHTML = TABS.map(([v, l]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}">${l}</button>`).join("");
+}
 window.addEventListener("hashchange", () => { sub = ""; router(); });
 $("#backBtn").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
 
 document.addEventListener("click", async (e) => {
   const mb = e.target.closest("[data-more]");
   if (mb) { const cd = mb.closest(".card"); cd.classList.toggle("clamp"); mb.textContent = cd.classList.contains("clamp") ? "קרא עוד" : "פחות"; return; }
+  const tb = e.target.closest("[data-tab]");
+  if (tb) { meTab = tb.dataset.tab; renderMe(); return; }
   const sb = e.target.closest("[data-sub]");
   if (sb) { sub = sb.dataset.sub; router(); return; }
   const t = e.target.closest("[data-act]"); if (!t) return;
   const c = all.find((x) => x.id === t.dataset.id); if (!c) return;
-  if (t.dataset.act === "copy") {
+  if (t.dataset.act === "like") {
+    const p = S.toggleLike(c.id); const on = S.likes.has(c.id);
+    c.likes = Math.max(0, (c.likes || 0) + (on ? 1 : -1));
+    document.querySelectorAll(`.card[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
+    paint(); await p; if (route.t === "me" && meTab === "likes" && !on) renderMe();
+  } else if (t.dataset.act === "mark") {
+    if (!S.user) { await S.signIn(); await new Promise((r) => setTimeout(r, 500)); await S.whenSynced(); if (!S.user) return; if (S.marks.has(c.id)) { toast("כבר שמור"); paint(); return; } }
+    const on = await S.toggleMark(c.id); paint();
+    if (on === null) toast("לא הצלחתי לשמור"); else toast(on ? "נשמר" : "הוסר מהשמורים");
+    if (route.t === "me" && meTab === "marks" && on === false) renderMe();
+  } else if (t.dataset.act === "copy") {
     try { await navigator.clipboard.writeText(textOf(c)); toast("הועתק"); } catch { toast("לא הצלחתי להעתיק"); }
     S.track(c.id, "copy");
   } else if (t.dataset.act === "share") {
@@ -103,7 +137,8 @@ $("#randomBtn").onclick = () => {
   S.track(c.id, "random"); window.scrollTo(0, 0);
 };
 
-S.onUser((u) => { $("#authBtn").textContent = u ? "יציאה" : "התחברות"; $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); });
+S.onUser((u) => { $("#authBtn").textContent = u ? "יציאה" : "התחברות"; $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+$("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 function fillSelects() {
   const secs = ["טיולים", "לפעולות"];
