@@ -207,7 +207,8 @@ const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
-  P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0; P.photo = null;
+  P.mem = c.section === MEM; $("#pPhoto").hidden = !P.mem; $("#pPhotoDel").hidden = true;
   P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
   $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
@@ -240,7 +241,8 @@ function renderSheets() {
     h += `<div class="sheet${p === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${t.c},1fr)">`;
     for (let i = 0; i < per; i++) {
       const art = P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
-      if (n < P.qty) { h += `<div class="note f-${P.frame}" style="height:${hh}mm;font-size:${t.fs}pt">${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`; n++; }
+      const ph = P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
+      if (n < P.qty) { h += `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}" style="height:${hh}mm;font-size:${t.fs}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`; n++; }
       else h += `<div class="note blank" style="height:${hh}mm"></div>`;
     }
     h += `</div></div>`;
@@ -257,6 +259,25 @@ function fitScale() {
   sc.style.height = sh.offsetHeight * s + 24 + "px";
 }
 $("#pGo").onclick = () => window.print();
+$("#pPhoto").onclick = () => $("#pPhotoFile").click();
+$("#pPhotoDel").onclick = () => { P.photo = null; $("#pPhotoDel").hidden = true; renderSheets(); };
+$("#pPhotoFile").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const cw = 450, ch = 600, cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    const cx = cv.getContext("2d");
+    const sc = Math.max(cw / bmp.width, ch / bmp.height);
+    const w = bmp.width * sc, h2 = bmp.height * sc;
+    cx.filter = "grayscale(1) contrast(1.08)";
+    cx.drawImage(bmp, (cw - w) / 2, (ch - h2) / 2, w, h2);
+    P.photo = cv.toDataURL("image/jpeg", 0.85);
+    $("#pPhotoDel").hidden = false;
+    renderSheets();
+  } catch { toast("לא ניתן לטעון תמונה"); }
+};
 $("#pEdit").onclick = () => {
   P.editing = !P.editing;
   if (!P.editing) { const v = $("#pText").value; P.segs = v.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true })); }
