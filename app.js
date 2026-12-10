@@ -311,21 +311,29 @@ function fillSelects() {
   if (!secDD) {
     secDD = wireDD("#secDD", (v) => {
       const mem = v === MEM;
-      $("#catDD").closest("label").style.display = mem ? "none" : "";
+      $("#catL").hidden = mem; $("#titleL").hidden = mem; $("#nameL").hidden = !mem;
+      $("#textL span").textContent = mem ? "המשפט" : "הרעיון";
       if (mem) { $("#catDD input").value = MEM; } else catDD.set(catsOf(v).map((k) => [k, k]));
     });
     catDD = wireDD("#catDD");
   }
   const secs = ["טיולים", "לפעולות", MEM];
   secDD.set(secs.map((s) => [s, SEC[s]]));
-  $("#catDD").closest("label").style.display = "";
+  $("#catL").hidden = false; $("#titleL").hidden = false; $("#nameL").hidden = true;
+  $("#textL span").textContent = "הרעיון";
   catDD.set(catsOf(secs[0]).map((k) => [k, k]));
 }
 $("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
 $("#cancelAdd").onclick = () => $("#addDlg").close();
 $("#addForm").addEventListener("submit", async (e) => {
-  const f = new FormData(e.target); const text = String(f.get("text") || "").trim(); if (!text) return;
-  await S.submit({ title: String(f.get("title") || "").trim(), text, section: f.get("section"), category: f.get("category"), sub: null, file: null });
+  const f = new FormData(e.target); const sec = f.get("section");
+  let text = String(f.get("text") || "").trim(); if (!text) return;
+  if (sec === MEM) {
+    const fallen = String(f.get("fallen") || "").trim();
+    if (!fallen) { toast("חסר שם הנופל"); e.preventDefault(); return; }
+    text = `"${text.replace(/^[“”״"']+|[“”״"']+$/g, "")}" (${fallen})`;
+  }
+  await S.submit({ title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null });
   e.target.reset(); toast("נשלח לאישור");
 });
 
