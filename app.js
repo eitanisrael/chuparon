@@ -310,7 +310,7 @@ function showPrint(id) {
   $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
   document.querySelectorAll("#pFrames [data-frame]").forEach((b) => b.classList.toggle("on", b.dataset.frame === P.frame));
-  renderSegs(); renderSheets(); window.scrollTo(0, 0);
+  renderSegs(); renderSheets(); if (!P.art) firstFitting(); window.scrollTo(0, 0);
 }
 function renderSegs() {
   if (P.editing) {
@@ -333,6 +333,18 @@ function adaptLong() {
     while (over() && fs > 8) { fs -= 0.5; nt.style.fontSize = fs + "pt"; }
   });
   sh.classList.remove("measuring");
+}
+function artVisible() {
+  const nt = document.querySelector("#sheets .sheet.cur .note:not(.blank)");
+  return !!(nt && !nt.classList.contains("noart") && nt.querySelector(".art"));
+}
+function firstFitting() {
+  const total = P.iconKeys.length + 1;
+  for (let i = 0; i < total; i++) {
+    if (P.iconPos === P.iconKeys.length || artVisible()) return;
+    P.iconPos = (P.iconPos + 1) % total;
+    renderSheets();
+  }
 }
 function renderSheets() {
   const text = P.segs.filter((s) => s.on).map((s) => s.t).join("\n");
@@ -371,7 +383,7 @@ function fitScale() {
 }
 $("#pGo").onclick = () => window.print();
 $("#pPhoto").onclick = () => $("#pPhotoFile").click();
-$("#pPhotoDel").onclick = () => { if (P.mem) { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} } else { P.art = null; try { localStorage.removeItem(artKey(P.id)); } catch {} } $("#pPhotoDel").hidden = true; renderSheets(); };
+$("#pPhotoDel").onclick = () => { if (P.mem) { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} } else { P.art = null; try { localStorage.removeItem(artKey(P.id)); } catch {} P.iconPos = 0; } $("#pPhotoDel").hidden = true; renderSheets(); firstFitting(); };
 $("#pPhotoFile").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
@@ -412,8 +424,9 @@ $("#pSegs").addEventListener("click", (e) => {
 });
 $("#sheets").addEventListener("click", (e) => {
   if (!e.target.closest(".note")) return;
+  if (P.art) return;
   P.iconPos = (P.iconPos + 1) % (P.iconKeys.length + 1);
-  renderSheets();
+  renderSheets(); firstFitting();
 });
 window.addEventListener("resize", () => { if (route.t === "print") fitScale(); });
 
