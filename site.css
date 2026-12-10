@@ -172,6 +172,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 #grid.one .card.one{margin:0;min-width:0}
 .note-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;align-items:center;flex-shrink:0}
 .note-actions .a{border:var(--b);border-radius:10px;box-shadow:2px 2px 0 var(--ink);background:#fff;color:var(--ink)}.note-actions .a.on{background:#ff5a3c;color:#fff}
+.note-actions .a[data-act="print"]{background:#ffd23f;font-weight:900}
 @media(min-width:900px){#grid.one{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px}#grid.one .card.one{flex:0 1 760px}.note-actions{flex-direction:column;flex-wrap:nowrap;position:sticky;top:90px}}
 
 #correctionDlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:8em;max-height:45vh;text-align:start}#correctionStatus:empty{display:none}#correctionStatus{font-size:.9em}#correctionSend:disabled{opacity:.5;cursor:default}
