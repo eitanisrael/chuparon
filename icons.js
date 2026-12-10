@@ -105,7 +105,8 @@ const CATEGORY = {
 export function iconCycle(c) {
   const text = (c.title || "") + " " + c.text;
   const keys = [];
-  let ck = c.category.includes("נופלים") ? "candle" : CATEGORY[c.category];
+  if (c.category.includes("נופלים")) return [];
+  let ck = CATEGORY[c.category];
   if (ck) keys.push(ck);
   for (const [words, key] of KEYWORDS) {
     if (keys.length >= 4) break;
