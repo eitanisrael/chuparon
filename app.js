@@ -61,7 +61,7 @@ function more() {
   rendered += slice.length; paint();
 }
 function paint() {
-  document.querySelectorAll(".card").forEach((cd) => {
+  document.querySelectorAll(".card, .note-actions").forEach((cd) => {
     const id = cd.dataset.id;
     cd.querySelector('[data-act="like"]')?.classList.toggle("on", S.likes.has(id));
     cd.querySelector('[data-act="mark"]')?.classList.toggle("on", S.marks.has(id));
@@ -72,10 +72,11 @@ function detailHtml(c) {
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const mem = c.section === MEM;
-  return `<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : colorOf(c.category)}">
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}</button></div>`;
+  return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : colorOf(c.category)}">
     ${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a>
     ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
-    <div class="f">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}</button></div></article>`;
+  </article>`;
 }
 async function showItem(id) {
   let c = all.find((x) => x.id === id);
@@ -174,7 +175,7 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.act === "like") {
     const p = S.toggleLike(c.id); const on = S.likes.has(c.id);
     c.likes = Math.max(0, (c.likes || 0) + (on ? 1 : -1));
-    document.querySelectorAll(`.card[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
+    document.querySelectorAll(`[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
     paint(); await p; if (route.t === "me" && meTab === "likes" && !on) renderMe();
   } else if (t.dataset.act === "mark") {
     if (!S.user) { await S.signIn(); await new Promise((r) => setTimeout(r, 500)); await S.whenSynced(); if (!S.user) return; if (S.marks.has(c.id)) { toast("כבר שמור"); paint(); return; } }
