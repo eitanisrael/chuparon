@@ -102,13 +102,14 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .sheet{width:190mm;height:277mm;background:#fff;border:var(--b);box-shadow:var(--sh);padding:5mm;display:none;text-align:right}
 .sheet.cur{display:block}
 .notes{display:grid;gap:8mm}
-.note{border:3px solid #111;border-radius:4mm;padding:5mm;position:relative;overflow:hidden;outline:1.5px dashed #8a8a8a;outline-offset:2.5mm;background:#fff;font-weight:600;line-height:1.5;white-space:normal}
+.note{border:3px solid #111;border-radius:4mm;padding:5mm;position:relative;overflow:hidden;outline:1.5px dashed #8a8a8a;outline-offset:2.5mm;background:#fff;font-weight:600;line-height:1.5;white-space:normal;display:flex;flex-direction:column}
 .note.f-dash{border-width:2.5px;border-style:dashed}
 .note.f-round{border-radius:14mm}
 .note.blank{visibility:hidden}
 .note .brand{position:absolute;bottom:2mm;inset-inline-end:3mm;font-size:7pt;font-weight:900;opacity:.4}
-.note .pic{display:flex;justify-content:center;margin-bottom:2mm}
-.note .pic svg{width:11mm;height:11mm}
+.note .art{flex:none;height:44%;max-height:64mm;margin-bottom:1mm}
+.note .art svg{width:100%;height:100%;display:block}
+.note .ntx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .phint{text-align:center;margin-top:4px}
 @media(max-width:860px){.pcols{grid-template-columns:1fr}}
 @page{size:A4;margin:10mm}
