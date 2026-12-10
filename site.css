@@ -187,3 +187,5 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 @media(min-width:900px){.note-actions{align-items:stretch}.note-actions .a{gap:5px;padding:0 10px;justify-content:flex-start}.note-actions .a .lbl{display:inline}}
 .tip-bubble{position:fixed;z-index:9999;background:#222;color:#fff;font-size:12.5px;line-height:1;padding:6px 10px;border-radius:7px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-family:inherit}
 .tip-bubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#222}
+#grid:not(.one) .card .more{margin:0;font-weight:900;font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:0 2px;cursor:pointer;background:none}
+#grid:not(.one) .card.clamp p{display:block;overflow:hidden;max-height:8.4em}
