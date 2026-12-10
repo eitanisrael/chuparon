@@ -222,8 +222,8 @@ function renderSheets() {
   for (let p = 0; p < pages; p++) {
     h += `<div class="sheet${p === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${t.c},1fr)">`;
     for (let i = 0; i < per; i++) {
-      const pic = P.iconPos < P.iconKeys.length ? `<span class="pic">${I.ICONS[P.iconKeys[P.iconPos]]}</span>` : "";
-      if (n < P.qty) { h += `<div class="note f-${P.frame}" style="height:${hh}mm;font-size:${t.fs}pt">${pic}${body}<span class="brand">צ'ופרון</span></div>`; n++; }
+      const art = P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
+      if (n < P.qty) { h += `<div class="note f-${P.frame}" style="height:${hh}mm;font-size:${t.fs}pt">${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`; n++; }
       else h += `<div class="note blank" style="height:${hh}mm"></div>`;
     }
     h += `</div></div>`;
