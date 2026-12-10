@@ -14,18 +14,22 @@ const textOf = (c) => (c.title ? c.title + "\n" : "") + c.text;
 const catsOf = (sec) => [...new Set(all.filter((c) => c.section === sec).map((c) => c.category))];
 const colorOf = (k) => PAL[[...new Set(all.map((c) => c.category))].indexOf(k) % PAL.length];
 
+const TICON = {
+  "פעולות": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M6.2 5.6a12 12 0 0 1 0 12.8M17.8 5.6a12 12 0 0 0 0 12.8"/></svg>',
+  "טיולים": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L9 7l4 7 3-4 5 10z"/><circle cx="18.5" cy="5" r="1.6"/></svg>',
+  "לזכר": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5c1 1 1.7 1.9 1.7 2.9a1.7 1.7 0 0 1-3.4 0c0-1 .7-1.9 1.7-2.9z"/><path d="M8.5 13h7v7h-7z"/><path d="M6.5 20h11"/></svg>',
+};
 function home() {
-  const secs = [...new Set(all.map((c) => c.section))].filter((s) => s !== MEM);
-  const order = ["לפעולות", "טיולים"];
+  const secs = [...new Set(all.map((c) => c.section))];
+  const order = ["לפעולות", "טיולים", MEM];
   const list = order.filter((s) => secs.includes(s)).concat(secs.filter((s) => !order.includes(s)));
-  const secC = { "לפעולות": "#ffd23f", "טיולים": "#7ee0c3" };
-  let h = `<div class="menu">` + list.map((s) => {
+  const secC = { "לפעולות": "#ffd23f", "טיולים": "#7ee0c3", [MEM]: "#111" };
+  $("#menu").innerHTML = `<div class="menu big">` + list.map((s) => {
     const n = all.filter((c) => c.section === s).length;
-    return `<a class="tile" style="--c:${secC[s] || PAL[2]}" href="#/s/${encodeURIComponent(s)}"><b>${esc(SEC[s] || s)}</b><span>${n}</span></a>`;
-  }).join("");
-  if (all.some((c) => c.section === MEM)) h += `<a class="tile wide" href="#/c/${encodeURIComponent(MEM)}"><b>לזכר</b><span>${all.filter((c) => c.section === MEM).length}</span></a>`;
-  h += `</div>`;
-  $("#menu").innerHTML = h;
+    const name = SEC[s] || s, mem = s === MEM;
+    const href = mem ? `#/c/${encodeURIComponent(MEM)}` : `#/s/${encodeURIComponent(s)}`;
+    return `<a class="tile big${mem ? " mem" : ""}" style="--c:${secC[s] || PAL[2]}" href="${href}"><span class="n">${n}</span><span class="tico">${TICON[name] || TICON["פעולות"]}</span><b>${esc(name)}</b></a>`;
+  }).join("") + `</div>`;
 }
 function showSec(k) {
   route = { t: "sec", k };
