@@ -276,10 +276,11 @@ function wireDD(id, onChange) {
     e.stopPropagation();
     const willOpen = list.hidden;
     document.querySelectorAll("#addDlg .ddl").forEach((l) => (l.hidden = true));
-    if (willOpen) { const r = btn.getBoundingClientRect(); list.classList.toggle("up", r.bottom + 240 > innerHeight && r.top > 320); }
+    if (willOpen) { const r = btn.getBoundingClientRect(); const dlg = root.closest("dialog"); const db = dlg ? dlg.getBoundingClientRect() : { top: 0, bottom: innerHeight }; list.classList.toggle("up", r.bottom + 240 > db.bottom && r.top - 240 > db.top); }
     list.hidden = !willOpen; btn.setAttribute("aria-expanded", String(willOpen));
   };
   list.onclick = (e) => {
+    e.preventDefault(); // keep the wrapping <label> from re-triggering the button
     const o = e.target.closest(".ddo"); if (!o) return;
     inp.value = o.dataset.v; lab.textContent = o.textContent;
     list.querySelectorAll(".ddo").forEach((x) => x.classList.toggle("on", x === o));
