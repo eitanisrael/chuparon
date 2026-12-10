@@ -335,10 +335,11 @@ function firstFitting() {
   }
 }
 const P_FS = 11, P_GAP = 8, P_AVAIL = 267, P_MM = 96 / 25.4;
-function cardHTML(body, h) {
+const hasSceneArt = () => !P.art && !P.photo && P.iconPos < P.iconKeys.length;
+function cardHTML(body, h, j) {
   const art = P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
   const ph = P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-  return `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}${P.art ? " sidart pers" : ""}" style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
+  return `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}${P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
 }
 function measureCardH(body, cols) {
   const sh = $("#sheets");
@@ -369,7 +370,7 @@ function renderSheets() {
   const jobs = chunks.map((ch) => {
     const body = ch.map(esc).join("<br>");
     const cand = [];
-    for (const c of [1, 2]) { const h = measureCardH(body, c); if (h <= P_AVAIL) cand.push({ c, h, per: c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (h + P_GAP))) }); }
+    for (const c of [1, 2]) { const h = measureCardH(body, c) + (hasSceneArt() ? 4 : 0); if (h <= P_AVAIL) cand.push({ c, h, per: c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (h + P_GAP))) }); }
     if (!cand.length) cand.push({ c: 1, h: P_AVAIL, per: 1 });
     cand.sort((a, b) => b.per - a.per || b.c - a.c);
     return { body, c: cand[0].c, h: cand[0].h, per: cand[0].per };
@@ -378,18 +379,44 @@ function renderSheets() {
   P.page = Math.min(Math.max(0, P.page), pages - 1);
   $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pages} ${pages > 1 ? "עמודים" : "עמוד"}` : `${pages} ${pages > 1 ? "עמודים" : "עמוד"}`;
   $("#pN").textContent = P.qty;
-  let h = "", pi = 0;
-  for (const job of jobs) {
-    const pagesJ = Math.max(1, Math.ceil(P.qty / job.per));
-    for (let p = 0; p < pagesJ; p++) {
-      h += `<div class="sheet${pi === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
-      for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2)) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
-      h += `</div></div>`;
-      pi++;
+  if (qtyPop) { qtyPop.textContent = P.qty; qtyPop.classList.toggle("sm", String(P.qty).length >= 3); placeQtyPop(); }
+  const buildHTML = () => {
+    let h = "", pi = 0;
+    for (let ji = 0; ji < jobs.length; ji++) {
+      const job = jobs[ji];
+      const pagesJ = Math.max(1, Math.ceil(P.qty / job.per));
+      for (let p = 0; p < pagesJ; p++) {
+        h += `<div class="sheet${pi === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
+        for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2), ji) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
+        h += `</div></div>`;
+        pi++;
+      }
     }
+    return h;
+  };
+  $("#sheets").innerHTML = buildHTML();
+  // growth guard: if a card still overflows on the real device, grow it (and repack to fewer cards) instead of clipping; text never shrinks
+  const sh2 = $("#sheets");
+  sh2.classList.add("measuring");
+  for (let iter = 0; iter < 3; iter++) {
+    let grew = false;
+    for (let ji = 0; ji < jobs.length; ji++) {
+      const job = jobs[ji];
+      let worst = 0;
+      sh2.querySelectorAll(`.note[data-j="${ji}"]`).forEach((n) => {
+        const nx = n.querySelector(".ntx");
+        worst = Math.max(worst, nx.scrollHeight - nx.clientHeight, n.scrollHeight - n.clientHeight);
+      });
+      if (worst > 1) { job.h += worst / P_MM + 2; job.per = job.c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (job.h + P_GAP))); grew = true; }
+    }
+    if (!grew) break;
+    $("#sheets").innerHTML = buildHTML();
   }
-  $("#sheets").innerHTML = h;
-  $("#pPage").textContent = `${P.page + 1}/${pages}`;
+  sh2.classList.remove("measuring");
+  const pagesG = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
+  P.page = Math.min(Math.max(0, P.page), pagesG - 1);
+  $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}` : `${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}`;
+  $("#pPage").textContent = `${P.page + 1}/${pagesG}`;
   fitScale();
 }
 function fitScale() {
@@ -426,8 +453,12 @@ $("#pEdit").onclick = () => {
   if (!P.editing) { const v = $("#pText").value; P.segs = v.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true })); }
   renderSegs(); renderSheets();
 };
+let qtyPop = null;
+const placeQtyPop = () => { if (!qtyPop) return; const pn = $("#pN"), row = pn.closest(".qty"); qtyPop.style.left = (pn.offsetLeft + pn.offsetWidth / 2) + "px"; qtyPop.style.bottom = (row.clientHeight - pn.offsetTop + 8) + "px"; };
+const qtyPopShow = () => { if (qtyPop) return; const pn = $("#pN"); qtyPop = document.createElement("span"); qtyPop.className = "qty-pop"; qtyPop.textContent = pn.textContent; qtyPop.classList.toggle("sm", qtyPop.textContent.length >= 3); pn.closest(".qty").appendChild(qtyPop); placeQtyPop(); };
+const qtyPopHide = () => { if (qtyPop) { qtyPop.remove(); qtyPop = null; } };
 const qtyStep = (d) => { P.qty = Math.min(999, Math.max(1, P.qty + d)); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
-const holdQty = (id, d) => { const b = $(id); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv); t = iv = null; }; b.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; e.preventDefault(); qtyStep(d); stop(); t = setTimeout(() => { iv = setInterval(() => qtyStep(d), 90); }, 350); }); ["pointerup", "pointerleave", "pointercancel"].forEach((k) => b.addEventListener(k, stop)); b.addEventListener("contextmenu", (e) => e.preventDefault()); };
+const holdQty = (id, d) => { const b = $(id); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv); t = iv = null; qtyPopHide(); }; b.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; e.preventDefault(); qtyStep(d); stop(); qtyPopShow(); t = setTimeout(() => { iv = setInterval(() => qtyStep(d), 90); }, 350); }); ["pointerup", "pointerleave", "pointercancel"].forEach((k) => b.addEventListener(k, stop)); b.addEventListener("contextmenu", (e) => e.preventDefault()); };
 holdQty("#pMinus", -1); holdQty("#pPlus", 1);
 $("#pPrev").onclick = () => { P.page--; renderSheets(); };
 $("#pNext").onclick = () => { P.page++; renderSheets(); };
