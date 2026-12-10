@@ -408,8 +408,9 @@ $("#pEdit").onclick = () => {
   if (!P.editing) { const v = $("#pText").value; P.segs = v.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true })); }
   renderSegs(); renderSheets();
 };
-$("#pMinus").onclick = () => { P.qty = Math.max(1, P.qty - 1); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
-$("#pPlus").onclick = () => { P.qty = Math.min(999, P.qty + 1); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
+const qtyStep = (d) => { P.qty = Math.min(999, Math.max(1, P.qty + d)); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
+const holdQty = (id, d) => { const b = $(id); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv); t = iv = null; }; b.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; e.preventDefault(); qtyStep(d); stop(); t = setTimeout(() => { iv = setInterval(() => qtyStep(d), 90); }, 350); }); ["pointerup", "pointerleave", "pointercancel"].forEach((k) => b.addEventListener(k, stop)); b.addEventListener("contextmenu", (e) => e.preventDefault()); };
+holdQty("#pMinus", -1); holdQty("#pPlus", 1);
 $("#pPrev").onclick = () => { P.page--; renderSheets(); };
 $("#pNext").onclick = () => { P.page++; renderSheets(); };
 $("#pFrames").addEventListener("click", (e) => {
