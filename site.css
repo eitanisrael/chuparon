@@ -174,3 +174,16 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 @media(min-width:900px){#grid.one{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px}#grid.one .card.one{flex:0 1 760px}.note-actions{flex-direction:column;flex-wrap:nowrap;position:sticky;top:90px}}
 
 #correctionDlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:8em;max-height:45vh;text-align:start}#correctionStatus:empty{display:none}#correctionStatus{font-size:.9em}#correctionSend:disabled{opacity:.5;cursor:default}
+
+.note-actions .a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;line-height:1;text-decoration:none}.note-actions .a svg{display:block;flex:none}.note-actions .a .n:empty{display:none}.note-actions .a.on svg{fill:currentColor}
+#grid .card[data-id]:not(.one):not(.sk){cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform 90ms,box-shadow 90ms,filter 90ms}
+#grid .card .a,.note-actions .a,#grid .card [data-more]{touch-action:manipulation;transition:transform 90ms,box-shadow 90ms,filter 90ms}
+@media(hover:hover) and (pointer:fine){#grid .card[data-id]:not(.one):not(.sk):hover{filter:brightness(1.035)}#grid .card .a:hover,.note-actions .a:hover,#grid .card [data-more]:hover{filter:brightness(.94)}}
+#grid .card[data-id]:not(.one):not(.sk):active:not(:has(.a:active,[data-more]:active)){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+#grid .card .a:active,.note-actions .a:active,#grid .card [data-more]:active{transform:translate(2px,2px);box-shadow:none;filter:brightness(.93)}
+#grid .card .a:focus-visible,.note-actions .a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#grid .card[data-id]:not(.one):not(.sk),#grid .card .a,.note-actions .a,#grid .card [data-more]{transition:none}}
+.note-actions .a .lbl{display:none;font-size:13px;line-height:1;white-space:nowrap}
+@media(min-width:900px){.note-actions{align-items:stretch}.note-actions .a{gap:5px;padding:0 10px;justify-content:flex-start}.note-actions .a .lbl{display:inline}}
+.tip-bubble{position:fixed;z-index:9999;background:#222;color:#fff;font-size:12.5px;line-height:1;padding:6px 10px;border-radius:7px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-family:inherit}
+.tip-bubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#222}
