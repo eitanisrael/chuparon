@@ -91,6 +91,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .d3{border:3px solid #111;border-radius:99px}
 .qty{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .qbtn{width:42px;height:42px;border:var(--b);border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.qbtn:active{transform:translate(2px,2px);box-shadow:none}
 .qty b{font-size:24px;font-weight:900;min-width:48px;text-align:center}
 .qty .meta{font-weight:700;font-size:13px;background:#ffd23f;border:2px solid var(--ink);border-radius:10px;padding:3px 11px}
 .pbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -178,7 +179,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note-actions .a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;line-height:1;text-decoration:none}.note-actions .a svg{display:block;flex:none}.note-actions .a .n:empty{display:none}.note-actions .a.on svg{fill:currentColor}
 #grid .card[data-id]:not(.one):not(.sk){cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform 90ms,box-shadow 90ms,filter 90ms}
 #grid .card .a,.note-actions .a,#grid .card [data-more]{touch-action:manipulation;transition:transform 90ms,box-shadow 90ms,filter 90ms}
-@media(hover:hover) and (pointer:fine){#grid .card[data-id]:not(.one):not(.sk):hover{filter:brightness(1.035)}#grid .card .a:hover,.note-actions .a:hover,#grid .card [data-more]:hover{filter:brightness(.94)}}
+@media(hover:hover) and (pointer:fine){#grid .card[data-id]:not(.one):not(.sk):hover{filter:brightness(1.035)}#grid .card .a:hover,.note-actions .a:hover,#grid .card [data-more]:hover,.qbtn:hover{filter:brightness(.94)}}
 #grid .card[data-id]:not(.one):not(.sk):active:not(:has(.a:active,[data-more]:active)){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
 #grid .card .a:active,.note-actions .a:active,#grid .card [data-more]:active{transform:translate(2px,2px);box-shadow:none;filter:brightness(.93)}
 #grid .card .a:focus-visible,.note-actions .a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
