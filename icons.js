@@ -101,15 +101,15 @@ const CATEGORY = {
   "יום הולדת": "gift", "פרגון": "heart", "ארץ ישראל": "flag", "להוסיף אור": "candle",
   "לחץ חברתי": "note", "ענווה": "flower", "כללי": "trail"
 };
-// candidate scenes for a chupar: keyword matches first, then category default
+// candidate scenes for a chupar: the category default first, then keyword matches as alternates
 export function iconCycle(c) {
   const text = (c.title || "") + " " + c.text;
   const keys = [];
-  for (const [words, key] of KEYWORDS) {
-    if (words.some((w) => text.includes(w)) && !keys.includes(key)) keys.push(key);
-    if (keys.length >= 3) break;
-  }
   let ck = c.category.includes("נופלים") ? "candle" : CATEGORY[c.category];
-  if (ck && !keys.includes(ck)) keys.push(ck);
+  if (ck) keys.push(ck);
+  for (const [words, key] of KEYWORDS) {
+    if (keys.length >= 4) break;
+    if (words.some((w) => text.includes(w)) && !keys.includes(key)) keys.push(key);
+  }
   return keys;
 }
