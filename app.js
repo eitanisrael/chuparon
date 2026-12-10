@@ -227,6 +227,19 @@ function renderSegs() {
     $("#pEdit").innerHTML = IC.pencil; $("#pEdit").setAttribute("aria-label", "עריכה"); $("#pEdit").title = "עריכה";
   }
 }
+const VSCENES = { candle: '<svg viewBox="20 118 150 392" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M35 505 h120"/><path d="M70 505 V225 h50 V505"/><ellipse cx="95" cy="225" rx="25" ry="9"/><path d="M95 225 v-14"/><path d="M95 211 C112 193 112 170 95 148 C78 170 78 193 95 211 Z"/><path d="M48 143 v14 M41 150 h14 M142 123 v14 M135 130 h14"/><path d="M70 270 c-7 12 -7 26 0 36 M120 335 c7 12 7 26 0 36"/></svg>' };
+function adaptLong() {
+  const sh = $("#sheets"); sh.classList.add("measuring");
+  const key = P.iconKeys[P.iconPos];
+  sh.querySelectorAll(".note:not(.blank)").forEach((nt) => {
+    const over = () => nt.scrollHeight > nt.clientHeight + 2;
+    if (over() && nt.querySelector(".art") && VSCENES[key]) { nt.classList.add("sidart"); nt.querySelector(".art").innerHTML = VSCENES[key]; }
+    if (over()) nt.classList.add("noart");
+    let fs = parseFloat(nt.style.fontSize);
+    while (over() && fs > 8) { fs -= 0.5; nt.style.fontSize = fs + "pt"; }
+  });
+  sh.classList.remove("measuring");
+}
 function renderSheets() {
   const text = P.segs.filter((s) => s.on).map((s) => s.t).join("\n");
   if (!text) { $("#sheets").innerHTML = ""; $("#pMeta").textContent = ""; $("#pPage").textContent = ""; $("#pScaler").style.height = "120px"; return; }
@@ -251,6 +264,7 @@ function renderSheets() {
     h += `</div></div>`;
   }
   $("#sheets").innerHTML = h;
+  adaptLong();
   $("#pPage").textContent = `${P.page + 1}/${pages}`;
   fitScale();
 }
