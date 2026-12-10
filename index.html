@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="הצ'ופרון למדריך"><meta property="og:description" content="רעיונות לצ'ופרים למדריכים, לפי נושאים"><meta property="og:locale" content="he_IL">
-<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./site.css?v=correction1">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 </head>
 <body>
@@ -93,7 +93,15 @@
     <div class="row"><button type="submit" class="pill hot ic" value="ok" aria-label="שליחה" title="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><button type="button" class="pill ic" id="cancelAdd" aria-label="ביטול" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </form>
 </dialog>
+<dialog id="correctionDlg" aria-labelledby="correctionTitle">
+  <form id="correctionForm">
+    <h2 id="correctionTitle">הצעת תיקון</h2>
+    <textarea id="correctionText" rows="7" dir="auto" required aria-label="הטקסט המוצע"></textarea>
+    <span id="correctionStatus" role="status"></span>
+    <div class="row"><button class="pill hot" id="correctionSend" type="submit">שליחה</button><button class="pill" id="correctionCancel" type="button">ביטול</button></div>
+  </form>
+</dialog>
 <div id="toast" class="toast" role="status"></div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=correction1"></script>
 </body>
 </html>
