@@ -166,3 +166,5 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 #addDlg label>span{font-size:15px;font-weight:900}
 #addDlg input,#addDlg textarea{font-size:16px}
 #addDlg .row{justify-content:center;gap:12px;margin-top:2px}
+
+.note.pers .art.pa{flex:none;width:30%;max-width:38mm;height:auto;aspect-ratio:3/4;max-height:none;margin:0;align-self:center;border-radius:3mm;background-size:cover;background-position:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
