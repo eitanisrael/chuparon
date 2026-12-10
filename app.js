@@ -276,6 +276,7 @@ function wireDD(id, onChange) {
     e.stopPropagation();
     const willOpen = list.hidden;
     document.querySelectorAll("#addDlg .ddl").forEach((l) => (l.hidden = true));
+    if (willOpen) { const r = btn.getBoundingClientRect(); list.classList.toggle("up", r.bottom + 240 > innerHeight && r.top > 320); }
     list.hidden = !willOpen; btn.setAttribute("aria-expanded", String(willOpen));
   };
   list.onclick = (e) => {
