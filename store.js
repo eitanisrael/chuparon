@@ -175,3 +175,53 @@ export async function importSeed(progress) {
     await b.commit(); progress?.(Math.min(i + 400, data.length), data.length);
   }
 }
+
+export const SUGGESTION_LIMIT = 2500;
+export async function suggestCorrection(chuparId, origText, suggestedText) {
+  if (!user || !suggestedText.trim() || origText === suggestedText || origText.length > SUGGESTION_LIMIT || suggestedText.length > SUGGESTION_LIMIT) throw new Error("invalid-suggestion");
+  const rec = { chuparId, origText, suggestedText, authorUid: user.uid, status: "pending" };
+  if (demo) {
+    const target = (await listApproved()).find((c) => c.id === chuparId);
+    if (!target || target.text !== origText) throw new Error("stale-suggestion");
+    sv("demo_suggestions", [...ls("demo_suggestions", []), { ...rec, id: crypto.randomUUID(), ts: Date.now() }]);
+    return;
+  }
+  const { fs, db } = await loadFb();
+  await fs.addDoc(fs.collection(db, "suggestions"), { ...rec, ts: fs.serverTimestamp() });
+}
+
+export async function listSuggestions() {
+  if (!isAdmin()) return [];
+  if (demo) return ls("demo_suggestions", []).filter((x) => x.status === "pending").reverse();
+  const { fs, db } = await loadFb();
+  const query = fs.query(fs.collection(db, "suggestions"), fs.where("status", "==", "pending"), fs.limit(100));
+  const snap = await fs.getDocs(query);
+  return snap.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => a.ts.toMillis() - b.ts.toMillis());
+}
+
+export async function reviewSuggestion(id, accept) {
+  if (!isAdmin()) throw new Error("access-denied");
+  const status = accept ? "approved" : "rejected";
+  const check = (s, target) => {
+    if (!s || s.status !== "pending") throw new Error("already-reviewed");
+    if (accept && (target?.status !== "approved" || target?.text !== s.origText)) throw new Error("stale-suggestion");
+  };
+  if (demo) {
+    const all = ls("demo_suggestions", []), s = all.find((x) => x.id === id);
+    const target = accept && s ? (await listApproved()).find((c) => c.id === s.chuparId) : null;
+    check(s, target);
+    if (accept) await setStatus(s.chuparId, { text: s.suggestedText });
+    s.status = status; sv("demo_suggestions", all); return;
+  }
+  const { fs, db } = await loadFb();
+  return fs.runTransaction(db, async (tx) => {
+    const ref = fs.doc(db, "suggestions", id), s = (await tx.get(ref)).data();
+    if (!s || s.status !== "pending") throw new Error("already-reviewed");
+    if (accept) {
+      const target = fs.doc(db, "chuparim", s.chuparId);
+      check(s, (await tx.get(target)).data());
+      tx.update(target, { text: s.suggestedText });
+    }
+    tx.update(ref, { status });
+  });
+}
