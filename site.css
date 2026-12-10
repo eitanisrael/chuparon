@@ -109,6 +109,13 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note .brand{position:absolute;bottom:2mm;inset-inline-end:3mm;font-size:7pt;font-weight:900;opacity:.4}
 .note .art{flex:none;height:44%;max-height:64mm;margin-bottom:1mm}
 .note .art svg{width:100%;height:100%;display:block}
+.note.sidart{flex-direction:row;align-items:center;gap:3mm}
+.note.sidart .art{flex:none;width:30%;max-width:38mm;height:auto;max-height:none;margin-bottom:0;align-self:center;display:flex;align-items:center;justify-content:center}
+.note.sidart .art svg{width:100%;height:auto;max-height:104mm;margin:auto}
+.note.sidart .ntx{flex:1}
+.note.noart .art{display:none}
+#sheets.measuring .sheet{display:block;visibility:hidden;height:0;overflow:hidden}
+
 .note .ntx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .note .ph{position:absolute;top:0;bottom:0;inset-inline-end:0;width:40%;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(to right,#000 50%,transparent 92%);mask-image:linear-gradient(to right,#000 50%,transparent 92%)}
 .note.hasph .ntx{flex:none;width:56%;align-self:flex-start}
