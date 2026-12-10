@@ -16,15 +16,26 @@ const colorOf = (k) => PAL[[...new Set(all.map((c) => c.category))].indexOf(k) %
 
 function home() {
   const secs = [...new Set(all.map((c) => c.section))].filter((s) => s !== MEM);
-  let h = "";
-  secs.forEach((s) => {
-    h += `<div class="hd">${esc(SEC[s] || s)}</div><div class="menu">` + catsOf(s).map((k) => {
-      const n = all.filter((c) => c.category === k && c.section === s).length;
-      return `<a class="tile" style="--c:${colorOf(k)}" href="#/c/${encodeURIComponent(k)}"><b>${esc(k)}</b><span>${n}</span></a>`;
-    }).join("") + `</div>`;
-  });
-  if (all.some((c) => c.section === MEM)) h += `<div class="hd"> </div><div class="menu"><a class="tile wide" href="#/c/${encodeURIComponent(MEM)}"><b>לזכר</b><span>${all.filter((c) => c.section === MEM).length}</span></a></div>`;
+  const order = ["לפעולות", "טיולים"];
+  const list = order.filter((s) => secs.includes(s)).concat(secs.filter((s) => !order.includes(s)));
+  const secC = { "לפעולות": "#ffd23f", "טיולים": "#7ee0c3" };
+  let h = `<div class="menu">` + list.map((s) => {
+    const n = all.filter((c) => c.section === s).length;
+    return `<a class="tile" style="--c:${secC[s] || PAL[2]}" href="#/s/${encodeURIComponent(s)}"><b>${esc(SEC[s] || s)}</b><span>${n}</span></a>`;
+  }).join("");
+  if (all.some((c) => c.section === MEM)) h += `<a class="tile wide" href="#/c/${encodeURIComponent(MEM)}"><b>לזכר</b><span>${all.filter((c) => c.section === MEM).length}</span></a>`;
+  h += `</div>`;
   $("#menu").innerHTML = h;
+}
+function showSec(k) {
+  route = { t: "sec", k };
+  $("#print").hidden = true; $("#feed").hidden = true; $("#home").hidden = false;
+  $("#title").textContent = SEC[k] || k; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#menu").innerHTML = `<div class="menu">` + catsOf(k).map((cat) => {
+    const n = all.filter((c) => c.category === cat && c.section === k).length;
+    return `<a class="tile" style="--c:${colorOf(cat)}" href="#/c/${encodeURIComponent(cat)}"><b>${esc(cat)}</b><span>${n}</span></a>`;
+  }).join("") + `</div>`;
+  window.scrollTo(0, 0);
 }
 
 function cardHtml(c, i, pick) {
@@ -112,6 +123,8 @@ function router() {
   } else if (h.startsWith("/print/")) {
     const id = h.slice(7); route = { t: "print", id };
     showPrint(id);
+  } else if (h.startsWith("/s/")) {
+    const k = h.slice(3); showSec(k);
   } else if (h.startsWith("/item/")) {
     const id = h.slice(6); route = { t: "item", id };
     showItem(id);
@@ -291,9 +304,17 @@ function wireDD(id, onChange) {
 }
 document.addEventListener("click", (e) => { if (!e.target.closest(".dd")) document.querySelectorAll(".ddl").forEach((l) => (l.hidden = true)); });
 function fillSelects() {
-  if (!secDD) { secDD = wireDD("#secDD", (v) => catDD.set(catsOf(v).map((k) => [k, k]))); catDD = wireDD("#catDD"); }
-  const secs = ["טיולים", "לפעולות"];
+  if (!secDD) {
+    secDD = wireDD("#secDD", (v) => {
+      const mem = v === MEM;
+      $("#catDD").closest("label").style.display = mem ? "none" : "";
+      if (mem) { $("#catDD input").value = MEM; } else catDD.set(catsOf(v).map((k) => [k, k]));
+    });
+    catDD = wireDD("#catDD");
+  }
+  const secs = ["טיולים", "לפעולות", MEM];
   secDD.set(secs.map((s) => [s, SEC[s]]));
+  $("#catDD").closest("label").style.display = "";
   catDD.set(catsOf(secs[0]).map((k) => [k, k]));
 }
 $("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
