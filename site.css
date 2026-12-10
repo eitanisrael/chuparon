@@ -111,6 +111,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note .art svg{width:100%;height:100%;display:block}
 .note .ntx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .phint{text-align:center;margin-top:4px}
+.pcols>*{min-width:0}
 @media(max-width:860px){.pcols{grid-template-columns:1fr}}
 @page{size:A4;margin:10mm}
 @media print{
