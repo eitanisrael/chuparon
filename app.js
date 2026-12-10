@@ -138,7 +138,7 @@ function router() {
     const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
     showFeed(`"${decodeURIComponent(h.slice(3))}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
   } else {
-    route = { t: "home" }; sub = "";
+    route = { t: "home" }; sub = ""; home();
     $("#print").hidden = true;
     $("#home").hidden = false; $("#feed").hidden = true; $("#title").hidden = true; $("#logo").hidden = false; $("#backBtn").hidden = true;
     window.scrollTo(0, 0);
