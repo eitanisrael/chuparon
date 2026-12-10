@@ -89,7 +89,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .d1{border:3px solid #111}
 .d2{border:2.5px dashed #111}
 .d3{border:3px solid #111;border-radius:99px}
-.qty{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qty{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .qbtn{width:42px;height:42px;border:var(--b);border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
 .qbtn:active{transform:translate(2px,2px);box-shadow:none}
 .qty b{font-size:24px;font-weight:900;min-width:48px;text-align:center}
@@ -192,3 +192,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .tip-bubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#222}
 #grid:not(.one) .card .more{margin:0;font-weight:900;font-size:inherit;text-decoration:underline;text-underline-offset:3px;padding:0 2px;cursor:pointer;background:none}
 #grid:not(.one) .card.clamp p{display:block;overflow:hidden;max-height:8.4em}
+#sheets .note.scn{justify-content:center}
+#sheets .note.scn .ntx{flex:none}
+.qty-pop{position:absolute;transform:translateX(-50%);background:#fff;border:2px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111;font-weight:900;font-size:11px;line-height:1.2;padding:2px 6px;pointer-events:none;z-index:60;white-space:nowrap}
+.qty-pop.sm{font-size:9px;padding:2px 4px}
+.qty-pop::after{content:"";position:absolute;top:100%;left:50%;width:8px;height:8px;background:#fff;border-right:2px solid #111;border-bottom:2px solid #111;transform:translate(-50%,-4px) rotate(45deg)}
