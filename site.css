@@ -110,6 +110,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note .art{flex:none;height:44%;max-height:64mm;margin-bottom:1mm}
 .note .art svg{width:100%;height:100%;display:block}
 .note .ntx{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.note .ph{position:absolute;top:0;bottom:0;inset-inline-end:0;width:40%;background-size:cover;background-position:center;-webkit-mask-image:linear-gradient(to right,#000 50%,transparent 92%);mask-image:linear-gradient(to right,#000 50%,transparent 92%)}
+.note.hasph .ntx{flex:none;width:56%;align-self:flex-start}
 .phint{text-align:center;margin-top:4px}
 .pcols>*{min-width:0}
 @media(max-width:860px){.pcols{grid-template-columns:1fr}}
