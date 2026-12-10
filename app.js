@@ -204,11 +204,14 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false };
+const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
-  P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0; P.photo = null;
-  P.mem = c.section === MEM; $("#pPhoto").hidden = !P.mem; $("#pPhotoDel").hidden = true;
+  P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.mem = c.section === MEM;
+  P.photo = null; try { P.photo = localStorage.getItem(memKey(id)) || null; } catch {}
+  $("#pPhoto").hidden = !P.mem; $("#pPhotoDel").hidden = !P.photo;
   P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
   $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
@@ -260,7 +263,7 @@ function fitScale() {
 }
 $("#pGo").onclick = () => window.print();
 $("#pPhoto").onclick = () => $("#pPhotoFile").click();
-$("#pPhotoDel").onclick = () => { P.photo = null; $("#pPhotoDel").hidden = true; renderSheets(); };
+$("#pPhotoDel").onclick = () => { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} $("#pPhotoDel").hidden = true; renderSheets(); };
 $("#pPhotoFile").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
@@ -274,6 +277,7 @@ $("#pPhotoFile").onchange = async (e) => {
     cx.filter = "grayscale(1) contrast(1.08)";
     cx.drawImage(bmp, (cw - w) / 2, (ch - h2) / 2, w, h2);
     P.photo = cv.toDataURL("image/jpeg", 0.85);
+    try { localStorage.setItem(memKey(P.id), P.photo); } catch { toast("התמונה תימחק ברענון הדף"); }
     $("#pPhotoDel").hidden = false;
     renderSheets();
   } catch { toast("לא ניתן לטעון תמונה"); }
