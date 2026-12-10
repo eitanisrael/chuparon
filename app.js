@@ -44,7 +44,7 @@ function showSec(k) {
 
 const CORRECTION_LABEL = "הצעת תיקון";
 const pencilBtn = (c) => document.getElementById("correctionDlg") && c.status === "approved" && c.text.length <= S.SUGGESTION_LIMIT
-  ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg></button>` : "";
+  ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg><span class="lbl">${CORRECTION_LABEL}</span></button>` : "";
 function cardHtml(c, i, pick) {
   const mem = c.section === MEM;
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
@@ -55,7 +55,7 @@ function cardHtml(c, i, pick) {
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
     ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
     <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-    <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>${pencilBtn(c)}</div></article>`;
+    <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>${pencilBtn(c)}</div></article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
@@ -72,10 +72,10 @@ function paint() {
 }
 function detailHtml(c) {
   const ok = c.status === "approved";
-  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
+  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}<span class="lbl">הורדה</span></a>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const mem = c.section === MEM;
-  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}</button>${pencilBtn(c)}</div>`;
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span><span class="lbl">לייק</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}<span class="lbl">שמירה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button>${pencilBtn(c)}</div>`;
   return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : colorOf(c.category)}">
     ${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a>
     ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
@@ -459,4 +459,40 @@ const sig = (l) => l.length + ":" + l.reduce((h, c) => (h * 31 + c.id.length + (
     }
   } catch (e) { /* keep what is on screen */ }
   if (S.user && route.t === "me") renderMe();
+})();
+
+// long-press action-name notes (touch)
+(function(){
+ if(window.__tipLP)return; window.__tipLP=1;
+ let timer=null,tip=null,suppress=false;
+ const hide=()=>{if(tip){tip.remove();tip=null}};
+ const show=(b,label)=>{
+  hide();
+  const r=b.getBoundingClientRect();
+  const t=document.createElement('div');
+  t.className='tip-bubble'; t.textContent=label;
+  document.body.append(t);
+  const tw=t.offsetWidth;
+  let x=r.left+r.width/2;
+  x=Math.max(tw/2+6,Math.min(innerWidth-tw/2-6,x));
+  let top=r.top-8;
+  if(top-t.offsetHeight<4) top=r.bottom+8+t.offsetHeight; else t.style.transform='translate(-50%,-100%)';
+  if(top>r.bottom){t.style.transform='translate(-50%,0)'}
+  t.style.left=x+'px'; t.style.top=(top>r.bottom? r.bottom+8 : top)+'px';
+  tip=t;
+ };
+ document.addEventListener('touchstart',e=>{
+  const b=e.target.closest&&e.target.closest('.a,[data-more]');
+  if(!b)return;
+  const label=b.getAttribute('aria-label');
+  if(!label)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{show(b,label);suppress=true;},450);
+ },{passive:true});
+ const cancel=()=>{clearTimeout(timer)};
+ document.addEventListener('touchmove',cancel,{passive:true});
+ document.addEventListener('touchcancel',()=>{cancel();hide();},{passive:true});
+ document.addEventListener('touchend',()=>{cancel();if(tip){const t=tip;setTimeout(()=>{if(tip===t){hide()}},600)}},{passive:true});
+ document.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopPropagation();suppress=false;hide();}},true);
+ document.addEventListener('contextmenu',e=>{if(suppress){e.preventDefault();e.stopPropagation();}},true);
 })();
