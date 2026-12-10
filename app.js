@@ -204,14 +204,15 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false };
+const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
   P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
   P.mem = c.section === MEM;
-  P.photo = null; try { P.photo = localStorage.getItem(memKey(id)) || null; } catch {}
-  $("#pPhoto").hidden = !P.mem; $("#pPhotoDel").hidden = !P.photo;
+  P.photo = null; P.art = null; try { if (P.mem) P.photo = localStorage.getItem(memKey(id)) || null; else P.art = localStorage.getItem(artKey(id)) || null; } catch {}
+  $("#pPhoto").hidden = false; $("#pPhoto").title = $("#pPhoto").ariaLabel = P.mem ? "תמונת נופל" : "איור אישי"; $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art);
   P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
   $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
@@ -233,7 +234,7 @@ function adaptLong() {
   const key = P.iconKeys[P.iconPos];
   sh.querySelectorAll(".note:not(.blank)").forEach((nt) => {
     const over = () => nt.scrollHeight > nt.clientHeight + 2;
-    if (over() && nt.querySelector(".art") && VSCENES[key]) { nt.classList.add("sidart"); nt.querySelector(".art").innerHTML = VSCENES[key]; }
+    if (over() && !nt.classList.contains("pers") && nt.querySelector(".art") && VSCENES[key]) { nt.classList.add("sidart"); nt.querySelector(".art").innerHTML = VSCENES[key]; }
     if (over()) nt.classList.add("noart");
     let fs = parseFloat(nt.style.fontSize);
     while (over() && fs > 8) { fs -= 0.5; nt.style.fontSize = fs + "pt"; }
@@ -256,9 +257,9 @@ function renderSheets() {
   for (let p = 0; p < pages; p++) {
     h += `<div class="sheet${p === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${t.c},1fr)">`;
     for (let i = 0; i < per; i++) {
-      const art = P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
+      const art = P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
       const ph = P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-      if (n < P.qty) { h += `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}" style="height:${hh}mm;font-size:${t.fs}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`; n++; }
+      if (n < P.qty) { h += `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}${P.art ? " sidart pers" : ""}" style="height:${hh}mm;font-size:${t.fs}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`; n++; }
       else h += `<div class="note blank" style="height:${hh}mm"></div>`;
     }
     h += `</div></div>`;
@@ -277,21 +278,22 @@ function fitScale() {
 }
 $("#pGo").onclick = () => window.print();
 $("#pPhoto").onclick = () => $("#pPhotoFile").click();
-$("#pPhotoDel").onclick = () => { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} $("#pPhotoDel").hidden = true; renderSheets(); };
+$("#pPhotoDel").onclick = () => { if (P.mem) { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} } else { P.art = null; try { localStorage.removeItem(artKey(P.id)); } catch {} } $("#pPhotoDel").hidden = true; renderSheets(); };
 $("#pPhotoFile").onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
   try {
     const bmp = await createImageBitmap(f);
-    const cw = 450, ch = 600, cv = document.createElement("canvas");
+    const cw = P.mem ? 450 : 360, ch = P.mem ? 600 : 480, cv = document.createElement("canvas");
     cv.width = cw; cv.height = ch;
     const cx = cv.getContext("2d");
     const sc = Math.max(cw / bmp.width, ch / bmp.height);
     const w = bmp.width * sc, h2 = bmp.height * sc;
     cx.filter = "grayscale(1) contrast(1.08)";
     cx.drawImage(bmp, (cw - w) / 2, (ch - h2) / 2, w, h2);
-    P.photo = cv.toDataURL("image/jpeg", 0.85);
-    try { localStorage.setItem(memKey(P.id), P.photo); } catch { toast("התמונה תימחק ברענון הדף"); }
+    const du = cv.toDataURL("image/jpeg", 0.85);
+    if (P.mem) P.photo = du; else P.art = du;
+    try { localStorage.setItem(P.mem ? memKey(P.id) : artKey(P.id), du); } catch { toast("התמונה תימחק ברענון הדף"); }
     $("#pPhotoDel").hidden = false;
     renderSheets();
   } catch { toast("לא ניתן לטעון תמונה"); }
@@ -323,7 +325,7 @@ $("#sheets").addEventListener("click", (e) => {
 window.addEventListener("resize", () => { if (route.t === "print") fitScale(); });
 
 S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
-S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { P.photo = localStorage.getItem(memKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !P.photo; renderSheets(); } });
+S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 let secDD = null, catDD = null;
