@@ -145,3 +145,10 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .tile.big .n{position:absolute;top:14px;inset-inline-start:14px;background:#fff;border:3px solid var(--ink);border-radius:999px;min-width:44px;text-align:center;padding:4px 10px;font-weight:900;font-size:18px;color:#111;box-shadow:3px 3px 0 var(--ink)}
 .tile.big.mem{background:#111;color:#ffd23f}
 @media(max-width:700px){.menu.big{grid-template-columns:1fr;height:auto}.tile.big{min-height:29vh}}
+
+/* add form: clear hierarchy */
+#addDlg form{gap:14px}
+#addDlg label>span{font-size:15px;font-weight:900}
+#addDlg input,#addDlg textarea{font-size:16px}
+#addDlg .row{justify-content:center;gap:12px;margin-top:2px}
+#addDlg .pill{min-width:52px;min-height:44px}
