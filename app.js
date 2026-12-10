@@ -269,11 +269,30 @@ window.addEventListener("resize", () => { if (route.t === "print") fitScale(); }
 S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
+let secDD = null, catDD = null;
+function wireDD(id, onChange) {
+  const root = $(id), btn = root.querySelector(".ddb"), lab = root.querySelector(".ddv"), list = root.querySelector(".ddl"), inp = root.querySelector("input");
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const willOpen = list.hidden;
+    document.querySelectorAll("#addDlg .ddl").forEach((l) => (l.hidden = true));
+    list.hidden = !willOpen; btn.setAttribute("aria-expanded", String(willOpen));
+  };
+  list.onclick = (e) => {
+    const o = e.target.closest(".ddo"); if (!o) return;
+    inp.value = o.dataset.v; lab.textContent = o.textContent;
+    list.querySelectorAll(".ddo").forEach((x) => x.classList.toggle("on", x === o));
+    list.hidden = true; btn.setAttribute("aria-expanded", "false");
+    onChange?.(inp.value);
+  };
+  return { set(opts) { list.innerHTML = opts.map(([v, l], i) => `<div class="ddo${i === 0 ? " on" : ""}" role="option" data-v="${esc(v)}">${esc(l)}</div>`).join(""); inp.value = opts[0][0]; lab.textContent = opts[0][1]; } };
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".dd")) document.querySelectorAll(".ddl").forEach((l) => (l.hidden = true)); });
 function fillSelects() {
+  if (!secDD) { secDD = wireDD("#secDD", (v) => catDD.set(catsOf(v).map((k) => [k, k]))); catDD = wireDD("#catDD"); }
   const secs = ["טיולים", "לפעולות"];
-  $("#secSel").innerHTML = secs.map((s) => `<option value="${s}">${SEC[s]}</option>`).join("");
-  const upd = () => { $("#catSel").innerHTML = catsOf($("#secSel").value).map((k) => `<option>${esc(k)}</option>`).join(""); };
-  $("#secSel").onchange = upd; upd();
+  secDD.set(secs.map((s) => [s, SEC[s]]));
+  catDD.set(catsOf(secs[0]).map((k) => [k, k]));
 }
 $("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
 $("#cancelAdd").onclick = () => $("#addDlg").close();
