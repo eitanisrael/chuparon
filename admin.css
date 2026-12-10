@@ -61,3 +61,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 .pend textarea{width:100%}
 .gate{text-align:center;padding:80px 16px}
 @media(max-width:560px){.two{grid-template-columns:1fr}.hero{padding:30px 0 26px}.hero p{font-size:16px}.brand{font-size:18px}.card.pick{font-size:18px}}
+.correction-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.correction-compare section{padding:10px;border:1px solid #ddd;border-radius:8px;min-width:0}.correction-compare p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:14em;overflow:auto}.pend button:disabled{opacity:.5}#suggestionStatus:not(:empty){margin:8px 0;font-weight:700}@media(max-width:560px){.correction-compare{grid-template-columns:1fr}}
