@@ -32,5 +32,28 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid && col in ["bookmarks","likes"]
         && request.resource.data.keys().hasOnly(["ts"]);
     }
+    match /suggestions/{id} {
+      function isValidTarget(d) {
+        let target = get(/databases/$(db)/documents/chuparim/$(d.chuparId));
+        return target.data.status == "approved" && target.data.text == d.origText;
+      }
+      function validSuggestion() {
+        let d = request.resource.data;
+        return request.auth != null
+          && d.keys().hasOnly(["chuparId", "origText", "suggestedText", "authorUid", "ts", "status"])
+          && d.authorUid == request.auth.uid && d.status == "pending" && d.ts == request.time
+          && d.chuparId is string && d.chuparId.matches('^[^/]{1,150}$')
+          && d.origText is string && d.origText.size() <= 2500
+          && d.suggestedText is string && d.suggestedText.size() <= 2500
+          && d.suggestedText.matches('[\\s\\S]*\\S[\\s\\S]*') && d.suggestedText != d.origText
+          && isValidTarget(d);
+      }
+      allow create: if validSuggestion();
+      allow read: if admin() || (request.auth != null && resource.data.authorUid == request.auth.uid);
+      allow update: if admin() && resource.data.status == "pending"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["approved", "rejected"];
+      allow delete: if admin();
+    }
   }
 }
