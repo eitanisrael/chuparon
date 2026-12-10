@@ -104,11 +104,14 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note.f-round{border-radius:14mm}
 .note.blank{visibility:hidden}
 .note .brand{position:absolute;bottom:2mm;inset-inline-end:3mm;font-size:7pt;font-weight:900;opacity:.4}
+.note .pic{display:flex;justify-content:center;margin-bottom:2mm}
+.note .pic svg{width:11mm;height:11mm}
+.phint{text-align:center;margin-top:4px}
 @media(max-width:860px){.pcols{grid-template-columns:1fr}}
 @page{size:A4;margin:10mm}
 @media print{
   body{background:#fff}
-  .top,#demoBar,#toast,.pside,.pbar,dialog{display:none!important}
+  .top,#demoBar,#toast,.pside,.pbar,.phint,dialog{display:none!important}
   .wrap{max-width:none;padding:0;margin:0}
   .pcols{display:block;padding:0}
   #pScaler{height:auto!important;overflow:visible}
