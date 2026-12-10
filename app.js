@@ -47,21 +47,19 @@ const pencilBtn = (c) => document.getElementById("correctionDlg") && c.status ==
   ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg><span class="lbl">${CORRECTION_LABEL}</span></button>` : "";
 function cardHtml(c, i, pick) {
   const mem = c.section === MEM;
-  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
   const long = c.text.length > 230 || (c.text.match(/\n/g) || []).length > 4;
   const ok = c.status === "approved";
   const act = ok ? `<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z"/></svg><span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
-    ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
-    <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-    <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>${pencilBtn(c)}</div></article>`;
+    ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
+    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
   const slice = cur.slice(rendered, rendered + BATCH);
   $("#grid").insertAdjacentHTML("beforeend", slice.map((c, i) => cardHtml(c, rendered + i)).join(""));
-  rendered += slice.length; paint();
+  rendered += slice.length; paint(); fitFeed();
 }
 function paint() {
   document.querySelectorAll(".card, .note-actions").forEach((cd) => {
@@ -70,6 +68,38 @@ function paint() {
     cd.querySelector('[data-act="mark"]')?.classList.toggle("on", S.marks.has(id));
   });
 }
+function setP(p, text, more) { p.textContent = text; if (more) p.appendChild(more); }
+function trimWord(full, best) { const i = Math.max(full.lastIndexOf(" ", best), full.lastIndexOf("\n", best)); return i > 0 ? i : best; }
+function truncateCard(card, p, more) {
+  let lo = 0, hi = card.__full.length, best = 0;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; setP(p, card.__full.slice(0, mid) + "… ", more);
+    if (p.scrollHeight <= p.clientHeight + 2) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+  setP(p, card.__full.slice(0, trimWord(card.__full, best)) + "… ", more);
+}
+function fitCard(card) {
+  const p = card.querySelector("p"); if (!p || card.__full == null) return;
+  if (card.__expanded) { setP(p, card.__full, p.querySelector(".more")); return; }
+  let more = p.querySelector(".more");
+  const lineH = parseFloat(getComputedStyle(p).lineHeight), limit = 6 * lineH;
+  card.classList.remove("clamp");
+  setP(p, card.__full, more);
+  if (p.scrollHeight <= limit + 2) { if (more) more.remove(); return; }
+  card.classList.add("clamp");
+  if (!more) { more = document.createElement("button"); more.className = "more"; more.setAttribute("data-more", ""); p.appendChild(more); }
+  more.textContent = "קרא עוד";
+  truncateCard(card, p, more);
+}
+function refitCard(card) {
+  const p = card.querySelector("p"); if (!p || card.__full == null) return;
+  card.__expanded = !card.classList.contains("clamp");
+  const more = p.querySelector(".more");
+  if (card.__expanded) { setP(p, card.__full, more); if (more) more.textContent = "פחות"; }
+  else { if (more) more.textContent = "קרא עוד"; truncateCard(card, p, more); }
+}
+function fitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach((cd) => { if (cd.__full == null) { const p = cd.querySelector("p"); if (!p) return; cd.__full = [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(""); fitCard(cd); } }); }
+function refitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach((cd) => fitCard(cd)); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refitFeed());
+let __fitT; window.addEventListener("resize", () => { clearTimeout(__fitT); __fitT = setTimeout(refitFeed, 200); });
 function detailHtml(c) {
   const ok = c.status === "approved";
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}<span class="lbl">הורדה</span></a>` : "";
@@ -164,7 +194,7 @@ $("#backBtn").onclick = () => (history.length > 1 ? history.back() : (location.h
 
 document.addEventListener("click", async (e) => {
   const mb = e.target.closest("[data-more]");
-  if (mb) { const cd = mb.closest(".card"); cd.classList.toggle("clamp"); mb.textContent = cd.classList.contains("clamp") ? "קרא עוד" : "פחות"; return; }
+  if (mb) { const cd = mb.closest(".card"); cd.classList.toggle("clamp"); refitCard(cd); return; }
   const tb = e.target.closest("[data-tab]");
   if (tb) { meTab = tb.dataset.tab; renderMe(); return; }
   const sb = e.target.closest("[data-sub]");
