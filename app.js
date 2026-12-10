@@ -309,6 +309,7 @@ $("#sheets").addEventListener("click", (e) => {
 window.addEventListener("resize", () => { if (route.t === "print") fitScale(); });
 
 S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { P.photo = localStorage.getItem(memKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !P.photo; renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 let secDD = null, catDD = null;
