@@ -1,5 +1,5 @@
 const IC = {"shield": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/></svg>", "user": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>", "login": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4\"/></svg>", "logout": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4\"/></svg>", "plus": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>", "dice": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/></svg>", "send": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>", "x": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "dl": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/></svg>", "clock": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "empty": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M3 13h5l1 3h6l1-3h5\"/></svg>", "bm": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>", "heart": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z\"/></svg>", "print": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z\"/></svg>", "pencil": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17 3l4 4L8 20l-5 1 1-5z\"/></svg>", "check": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12l5 5L20 6\"/></svg>", "minus": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>", "prev": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>", "next": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg>"};
-import * as S from "./store.js";
+import * as S from "./store.js?v=correction1";
 import * as I from "./icons.js";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -42,6 +42,9 @@ function showSec(k) {
   window.scrollTo(0, 0);
 }
 
+const CORRECTION_LABEL = "הצעת תיקון";
+const pencilBtn = (c) => document.getElementById("correctionDlg") && c.status === "approved" && c.text.length <= S.SUGGESTION_LIMIT
+  ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg></button>` : "";
 function cardHtml(c, i, pick) {
   const mem = c.section === MEM;
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
@@ -52,7 +55,7 @@ function cardHtml(c, i, pick) {
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
     ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
     <div class="f">${long ? `<button class="more" data-more>קרא עוד</button>` : ""}${dl}${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
-    <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div></article>`;
+    <button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>${pencilBtn(c)}</div></article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
@@ -72,7 +75,7 @@ function detailHtml(c) {
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}</a>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const mem = c.section === MEM;
-  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}</button></div>`;
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק">${dl}<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}</button>${pencilBtn(c)}</div>`;
   return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : colorOf(c.category)}">
     ${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a>
     ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
@@ -189,8 +192,67 @@ document.addEventListener("click", async (e) => {
     const txt = textOf(c) + "\n\nהצ'ופרון למדריך: " + location.origin + location.pathname + "#/item/" + c.id;
     S.track(c.id, "share");
     if (navigator.share) { try { await navigator.share({ text: txt }); } catch {} } else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  } else if (t.dataset.act === "correction") { await openCorrection(c);
   } else if (t.dataset.act === "print") { location.hash = "#/print/" + c.id; } else if (t.dataset.act === "download") S.track(c.id, "download");
 });
+
+const correctionDlg = $("#correctionDlg");
+const correctionText = $("#correctionText");
+const correctionSend = $("#correctionSend");
+const correctionStatus = $("#correctionStatus");
+let correction = null, openingCorrection = false, sendingCorrection = false;
+async function openCorrection(c) {
+  if (openingCorrection || correctionDlg.open || sendingCorrection) return;
+  openingCorrection = true;
+  try {
+    if (!S.user) {
+      await S.signIn();
+      if (!S.user) { toast("יש להתחבר כדי להציע תיקון"); return; }
+    }
+    c = all.find((n) => n.id === c.id);
+    if (c?.status !== "approved" || c.text.length > S.SUGGESTION_LIMIT) return;
+    correction = { id: c.id, text: c.text, uid: S.user.uid };
+    correctionText.maxLength = Math.min(S.SUGGESTION_LIMIT, Math.max(1500, c.text.length + 200));
+    correctionText.value = c.text;
+    correctionStatus.textContent = "";
+    correctionSend.disabled = true;
+    correctionDlg.showModal();
+    correctionText.setSelectionRange(0, 0);
+    correctionText.scrollTop = 0;
+  } catch (error) {
+    if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) toast("לא הצלחתי להתחבר");
+  } finally { openingCorrection = false; }
+}
+if (correctionDlg) {
+correctionText.oninput = () => {
+  correctionStatus.textContent = "";
+  if (sendingCorrection) return;
+  correctionSend.disabled = !correctionText.value.trim() || correctionText.value.trim() === correction?.text.trim();
+};
+$("#correctionCancel").onclick = () => correctionDlg.close();
+$("#correctionForm").onsubmit = async (event) => {
+  event.preventDefault();
+  if (!correction || correctionSend.disabled || sendingCorrection) return;
+  const draft = correction, suggested = correctionText.value.trim();
+  if (S.user?.uid !== draft.uid) { correctionDlg.close(); toast("יש להתחבר כדי להציע תיקון"); return; }
+  sendingCorrection = true;
+  correctionText.readOnly = true;
+  correctionSend.disabled = true;
+  correctionStatus.textContent = "שולח…";
+  try {
+    await S.suggestCorrection(draft.id, draft.text, suggested);
+    if (draft === correction && correctionDlg.open) correctionDlg.close();
+    toast("נשלח לבדיקה");
+  } catch (error) {
+    if (draft !== correction || !correctionDlg.open) return;
+    correctionStatus.textContent = ["permission-denied", "stale-suggestion"].includes(error.code || error.message)
+      ? "לא נשלח. רעננו את הדף ובדקו אם הטקסט השתנה."
+      : "לא הצלחתי לשלוח. נסו שוב.";
+    correctionSend.disabled = false;
+  } finally { sendingCorrection = false; correctionText.readOnly = false; }
+};
+
+}
 
 const doSearch = () => { const v = $("#q").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); };
 $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
@@ -391,7 +453,7 @@ const sig = (l) => l.length + ":" + l.reduce((h, c) => (h * 31 + c.id.length + (
   try {
     const fresh = await S.listApproved();
     if (fresh.length) {
-      const changed = sig(fresh) !== sig(all);
+      const changed = sig(fresh) !== sig(all) || fresh.some((c, i) => c.id !== all[i]?.id || c.text !== all[i]?.text);
       all = fresh; home(); if (changed) router();
       try { localStorage.setItem("cache_all", JSON.stringify(fresh.map(({ id, title, text, section, category, sub, file, status, likes }) => ({ id, title, text, section, category, sub, file, status, likes })))); } catch {}
     }
