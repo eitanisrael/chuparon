@@ -199,3 +199,21 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .qty-pop{position:absolute;transform:translateX(-50%);background:#fff;border:2px solid #111;border-radius:10px;box-shadow:3px 3px 0 #111;font-weight:900;font-size:11px;line-height:1.2;padding:2px 6px;pointer-events:none;z-index:60;white-space:nowrap}
 .qty-pop.sm{font-size:9px;padding:2px 4px}
 .qty-pop::after{content:"";position:absolute;top:100%;left:50%;width:8px;height:8px;background:#fff;border-right:2px solid #111;border-bottom:2px solid #111;transform:translate(-50%,-4px) rotate(45deg)}
+
+/* profile area */
+.mehead{display:flex;align-items:center;gap:12px;margin:16px 2px 2px}
+.mehead .av{width:56px;height:56px;border-radius:50%;border:var(--b);background:#ffd23f;display:grid;place-items:center;font-weight:900;font-size:24px;flex:none;object-fit:cover}
+.mehead .nm{font-size:22px;font-weight:900;line-height:1.15}
+.mehead .em{font-size:13px;font-weight:600;opacity:.6}
+.pdtoggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;background:#fff;border:2px dashed var(--ink);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:800;margin:14px 0 4px;cursor:pointer;color:var(--ink)}
+.pdtoggle svg{flex:none}
+.panel2{background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh);padding:4px 16px;margin:10px 0 4px}
+.panel2[hidden]{display:none}
+.pf{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:2px dashed #e5e5e5;font-size:16px}
+.pf:last-child{border-bottom:none}
+.pf .k{font-weight:800;opacity:.65;min-width:104px}
+.pf .v{font-weight:800;flex:1}
+.pf .v input{font:inherit;font-weight:800;width:100%;box-sizing:border-box;border:none;border-bottom:2px dashed var(--ink);background:transparent;outline:none;padding:0;min-width:0}
+.pf .e{background:none;border:none;padding:4px;opacity:.6;color:var(--ink);cursor:pointer}
+.stats{font-size:13px;font-weight:800;opacity:.72;margin-top:10px;border-top:2px dashed rgba(0,0,0,.18);padding-top:8px}
+.fixq{font-size:15px;opacity:.78;margin-top:2px;font-weight:600}
