@@ -32,6 +32,15 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid && col in ["bookmarks","likes"]
         && request.resource.data.keys().hasOnly(["ts"]);
     }
+    // personal profile details: only the owner
+    match /users/{uid}/profile/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["shevet","movement","groupSize"])
+        && request.resource.data.shevet is string && request.resource.data.shevet.size() <= 60
+        && request.resource.data.movement is string && request.resource.data.movement.size() <= 60
+        && request.resource.data.groupSize is int && request.resource.data.groupSize >= 0 && request.resource.data.groupSize <= 500;
+    }
     match /suggestions/{id} {
       function isValidTarget(d) {
         let target = get(/databases/$(db)/documents/chuparim/$(d.chuparId));
