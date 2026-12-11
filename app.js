@@ -188,7 +188,7 @@ const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const IC_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>';
 const PFIELDS = [["shevet", "שבט"], ["movement", "תנועת נוער"], ["groupSize", "חניכים"]];
 const pval = (k) => { const v = S.profile?.[k]; return v || v === 0 ? String(v) : ""; };
-const pdisp = (k) => pval(k) || "—";
+const pdisp = (k) => { const v = pval(k); return v && !(k === "groupSize" && v === "0") ? v : "—"; };
 function meHead() {
   const subs = $("#subs");
   subs.parentNode.querySelectorAll(".mehead,.pdtoggle,.panel2").forEach((x) => x.remove());
