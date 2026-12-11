@@ -16,17 +16,18 @@ async function loadFb() {
     import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
   const a = app.initializeApp(firebaseConfig);
   fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
-  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); });
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); });
   return fb;
 }
 
 export const likes = new Set();
 export const marks = new Set();
+export let profile = null;
 let syncP = Promise.resolve(), wasIn = false;
 export const whenSynced = () => syncP;
 async function syncMine() {
   const f = fb;
-  if (!user) { if (wasIn) { likes.clear(); localStorage.setItem("likes", "[]"); } marks.clear(); wasIn = false; emit(); return; }
+  if (!user) { if (wasIn) { likes.clear(); localStorage.setItem("likes", "[]"); } marks.clear(); profile = null; wasIn = false; emit(); return; }
   wasIn = true;
   try {
     const col = (n) => f.fs.collection(f.db, "users", user.uid, n);
@@ -35,6 +36,7 @@ async function syncMine() {
     for (const id of [...likes]) if (!server.has(id)) await f.fs.setDoc(f.fs.doc(f.db, "users", user.uid, "likes", id), { ts: Date.now() });
     server.forEach((id) => likes.add(id)); localStorage.setItem("likes", JSON.stringify([...likes]));
     marks.clear(); b.docs.forEach((d) => marks.add(d.id));
+    try { const pr = await f.fs.getDoc(f.fs.doc(f.db, "users", user.uid, "profile", "data")); profile = pr.exists() ? pr.data() : null; } catch (e2) { profile = null; }
   } catch (e) { /* personal data is optional */ }
   emit();
 }
@@ -59,8 +61,27 @@ export async function toggleMark(id) {
   } catch (e) { on ? marks.delete(id) : marks.add(id); return null; }
   return on;
 }
+export async function saveProfile(p) {
+  const rec = { shevet: String(p?.shevet || "").slice(0, 60), movement: String(p?.movement || "").slice(0, 60), groupSize: Math.max(0, Math.min(500, parseInt(p?.groupSize, 10) || 0)) };
+  if (demo) { sv("demo_profile", rec); profile = rec; return true; }
+  if (!user) return false;
+  try {
+    const f = await loadFb();
+    await f.fs.setDoc(f.fs.doc(f.db, "users", user.uid, "profile", "data"), rec);
+    profile = rec; return true;
+  } catch (e) { return false; }
+}
+export async function listMySuggestions() {
+  if (!user) return [];
+  if (demo) return ls("demo_suggestions", []).filter((x) => x.authorUid === user.uid).reverse();
+  const { fs, db } = await loadFb();
+  const q = fs.query(fs.collection(db, "suggestions"), fs.where("authorUid", "==", user.uid), fs.limit(100));
+  const s = await fs.getDocs(q);
+  return s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (b.ts?.toMillis?.() || 0) - (a.ts?.toMillis?.() || 0));
+}
 export async function listMine() {
-  if (!user || demo) return [];
+  if (!user) return [];
+  if (demo) return ls("demo_added", []);
   const f = await loadFb();
   const s = await f.fs.getDocs(f.fs.query(f.fs.collection(f.db, "chuparim"), f.fs.where("authorUid", "==", user.uid)));
   return s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
@@ -69,6 +90,7 @@ export async function listMine() {
 const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 ls("likes", []).forEach((x) => likes.add(x));
+if (demo) profile = ls("demo_profile", null);
 
 export async function init() {
   if (demo) {
