@@ -1,6 +1,7 @@
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
 
 export const demo = !firebaseConfig.apiKey;
+export const projectId = firebaseConfig.projectId || "";
 const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
 let fb = null;
 const listeners = [];
@@ -83,6 +84,15 @@ export async function signIn() {
   }
   const f = await loadFb();
   await f.auth.signInWithPopup(f.au, new f.auth.GoogleAuthProvider());
+}
+export async function googleAccessToken(scope) {
+  const f = await loadFb();
+  const provider = new f.auth.GoogleAuthProvider();
+  provider.addScope(scope);
+  const res = await f.auth.signInWithPopup(f.au, provider);
+  const cred = f.auth.GoogleAuthProvider.credentialFromResult(res);
+  if (!cred || !cred.accessToken) throw new Error("no-token");
+  return cred.accessToken;
 }
 export async function signOut() {
   if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
