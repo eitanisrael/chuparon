@@ -80,6 +80,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .pedit{margin-inline-start:auto;width:36px;height:32px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center}
 .seg{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:500;margin-bottom:8px;background:#fff;cursor:pointer;white-space:pre-line}
 .seg.off{background:#eee;color:#999;text-decoration:line-through;border-style:dashed}
+.segmore{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:800;margin-bottom:8px;background:#fff;cursor:pointer;color:var(--ink);width:100%;box-sizing:border-box}
+.segmore svg{flex:none}
 .hint{font-size:12.5px;font-weight:700;opacity:.55}
 #pText{width:100%;border:var(--b);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:500;resize:vertical}
 .frames{display:flex;gap:10px}
