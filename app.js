@@ -241,7 +241,8 @@ function showFixes(list) {
   $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty;
   $("#grid").innerHTML = list.map((s, i) => {
     const t = all.find((c) => c.id === s.chuparId);
-    return `<article class="card" style="--c:${PAL[i % PAL.length]}"><span class="st st-${esc(s.status)}">${FIX_ST[s.status] || esc(s.status)}</span><h3>על: ${esc(t ? t.title || t.category : "צ'ופר")}</h3><p class="fixq">ההצעה שלך: ${esc(s.suggestedText)}</p></article>`;
+    const link = t?.status === "approved";
+    return `<${link ? `a href="#/item/${esc(encodeURIComponent(t.id))}"` : "article"} class="card" style="--c:${PAL[i % PAL.length]}${link ? ";display:block;text-decoration:none;color:inherit" : ""}"><span class="st st-${esc(s.status)}">${FIX_ST[s.status] || esc(s.status)}</span><h3>על: ${esc(t ? t.title || t.category : "צ'ופר")}</h3><p class="fixq">ההצעה שלך: ${esc(s.suggestedText)}</p></${link ? "a" : "article"}>`;
   }).join("");
   window.scrollTo(0, 0);
 }
