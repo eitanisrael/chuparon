@@ -1,5 +1,5 @@
 const IC = {"shield": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/></svg>", "user": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>", "login": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4\"/></svg>", "logout": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4\"/></svg>", "plus": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>", "dice": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/></svg>", "send": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>", "x": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "dl": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/></svg>", "clock": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "empty": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M3 13h5l1 3h6l1-3h5\"/></svg>", "bm": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>", "heart": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z\"/></svg>", "print": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z\"/></svg>", "pencil": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17 3l4 4L8 20l-5 1 1-5z\"/></svg>", "check": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12l5 5L20 6\"/></svg>", "minus": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>", "prev": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>", "next": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg>"};
-import * as S from "./store.js?v=correction1";
+import * as S from "./store.js?v=profile1";
 import * as I from "./icons.js";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,9 +51,10 @@ function cardHtml(c, i, pick) {
   const ok = c.status === "approved";
   const act = ok ? `<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z"/></svg><span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
+  const stats = route.t === "me" && meTab === "mine" && ok ? `<div class="stats">צפיות ${c.views || 0} · העתקות ${c.copies || 0} · אהבו ${c.likes || 0}</div>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
     ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
-    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></article>`;
+    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>${stats}</article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
@@ -116,6 +117,7 @@ async function showItem(id) {
   if (!c && S.user) { try { c = (await S.listMine()).find((x) => x.id === id); } catch {} }
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
   cur = [c]; rendered = 1;
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2").forEach((x) => x.remove());
   $("#home").hidden = true; $("#feed").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
   $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true;
@@ -134,6 +136,7 @@ const vio = new IntersectionObserver((es) => es.forEach((en) => {
 new MutationObserver(() => document.querySelectorAll(".card").forEach((c) => vio.observe(c))).observe($("#grid"), { childList: true });
 
 function showFeed(title, list, subs, emptyMsg) {
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2").forEach((x) => x.remove());
   $("#print").hidden = true;
   $("#grid").classList.remove("one");
   if (!loaded) {
@@ -179,14 +182,75 @@ function router() {
   }
 }
 let meTab = "marks";
-const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send]];
-const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר" };
+const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil]];
+const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים" };
+const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const IC_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>';
+const PFIELDS = [["shevet", "שבט"], ["movement", "תנועת נוער"], ["groupSize", "חניכים"]];
+const pval = (k) => { const v = S.profile?.[k]; return v || v === 0 ? String(v) : ""; };
+const pdisp = (k) => pval(k) || "—";
+function meHead() {
+  const subs = $("#subs");
+  subs.parentNode.querySelectorAll(".mehead,.pdtoggle,.panel2").forEach((x) => x.remove());
+  const u = S.user;
+  const initials = (u.name || u.email || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+  const head = document.createElement("div"); head.className = "mehead";
+  head.innerHTML = (u.photo ? `<img class="av" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<div class="av">${esc(initials)}</div>`)
+    + `<div><div class="nm">${esc(u.name || "")}</div><div class="em">${esc(u.email || "")}</div></div>`;
+  const tg = document.createElement("button"); tg.className = "pdtoggle"; tg.type = "button"; tg.setAttribute("aria-expanded", "false");
+  tg.innerHTML = IC_DOWN + "<span>פרטים אישיים</span>";
+  const panel = document.createElement("div"); panel.className = "panel2"; panel.hidden = true;
+  panel.innerHTML = PFIELDS.map(([k, l]) => `<div class="pf" data-k="${k}"><span class="k">${l}</span><span class="v">${esc(pdisp(k))}</span><button class="e" aria-label="עריכה" title="עריכה">${IC.pencil}</button></div>`).join("");
+  tg.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; tg.setAttribute("aria-expanded", String(open)); tg.innerHTML = (open ? IC_UP : IC_DOWN) + "<span>פרטים אישיים</span>"; });
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest(".e"); if (!b) return;
+    const row = b.closest(".pf"), v = row.querySelector(".v"), k = row.dataset.k;
+    if (row.querySelector("input")) return;
+    const inp = document.createElement("input");
+    inp.value = pval(k);
+    if (k === "groupSize") { inp.type = "number"; inp.min = "0"; inp.max = "500"; inp.inputMode = "numeric"; }
+    v.textContent = ""; v.appendChild(inp); inp.focus(); inp.select();
+    let finished = false;
+    const done = async (save) => {
+      if (finished) return; finished = true;
+      const val = k === "groupSize" ? Math.max(0, Math.min(500, parseInt(inp.value, 10) || 0)) : inp.value.trim().slice(0, 60);
+      inp.remove(); v.textContent = pdisp(k);
+      if (save && String(val) !== pval(k)) {
+        const okSave = await S.saveProfile({ ...(S.profile || {}), [k]: val });
+        if (okSave) { v.textContent = pdisp(k); toast("נשמר"); } else toast("לא הצלחתי לשמור");
+      }
+    };
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); done(true); } else if (ev.key === "Escape") done(false); });
+    inp.addEventListener("blur", () => done(true));
+  });
+  subs.parentNode.insertBefore(head, subs);
+  subs.parentNode.insertBefore(tg, subs);
+  subs.parentNode.insertBefore(panel, subs);
+}
+const FIX_ST = { pending: "ממתין", approved: "אושר", rejected: "נדחה" };
+function showFixes(list) {
+  $("#print").hidden = true; $("#home").hidden = true; $("#feed").hidden = false;
+  $("#grid").classList.remove("one");
+  $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#count").textContent = list.length; $("#randomBtn").hidden = true; $("#meOut").hidden = false;
+  $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty;
+  $("#grid").innerHTML = list.map((s, i) => {
+    const t = all.find((c) => c.id === s.chuparId);
+    return `<article class="card" style="--c:${PAL[i % PAL.length]}"><span class="st st-${esc(s.status)}">${FIX_ST[s.status] || esc(s.status)}</span><h3>על: ${esc(t ? t.title || t.category : "צ'ופר")}</h3><p class="fixq">ההצעה שלך: ${esc(s.suggestedText)}</p></article>`;
+  }).join("");
+  window.scrollTo(0, 0);
+}
 async function renderMe() {
   if (!S.user) { if (S.ready) location.hash = "#/"; return; }
-  const list = meTab === "mine" ? await S.listMine() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
+  const list = meTab === "mine" ? await S.listMine() : meTab === "fixes" ? await S.listMySuggestions() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
   if (route.t !== "me") return;
-  showFeed("", list, null);
-  $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  if (meTab === "fixes") { meHead(); showFixes(list); }
+  else {
+    showFeed("", list, null);
+    meHead();
+    $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  }
   $("#subs").innerHTML = TABS.map(([v, l, i]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}" aria-label="${l}" title="${l}">${i}</button>`).join("");
 }
 window.addEventListener("hashchange", () => { sub = ""; router(); });
@@ -303,6 +367,7 @@ function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
   P.id = id; P.page = 0; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.qty = lsGet("p_qty", null) ?? (S.profile?.groupSize > 0 ? S.profile.groupSize : 24);
   P.mem = c.section === MEM;
   P.photo = null; P.art = null; try { if (P.mem) P.photo = localStorage.getItem(memKey(id)) || null; else P.art = localStorage.getItem(artKey(id)) || null; } catch {}
   $("#pPhoto").hidden = false; $("#pPhoto").title = $("#pPhoto").ariaLabel = P.mem ? "תמונת נופל" : "איור אישי"; $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art);
