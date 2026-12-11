@@ -45,61 +45,6 @@ $("#suggestions")?.addEventListener("click", async (event) => {
   card.remove();
   try { await load(); } catch { $("#suggestionStatus").textContent = "ההחלטה נשמרה, אבל הרשימה לא התרעננה"; }
 });
-
-// ---- Firebase usage meter (Cloud Monitoring, admin-only, read-only scope) ----
-const MON = { scope: "https://www.googleapis.com/auth/monitoring.read", quota: 50000 };
-const fmtInt = (n) => Number(n).toLocaleString("en-US");
-function wallMs(ms, tz) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date(ms));
-  const g = (t) => parts.find((p) => p.type === t).value;
-  return Date.UTC(+g("year"), +g("month") - 1, +g("day"), +g("hour"), +g("minute"), +g("second"));
-}
-function pacificMidnightISO() {
-  const tz = "America/Los_Angeles", now = Date.now();
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(now));
-  const g = (t) => parts.find((p) => p.type === t).value;
-  const target = Date.UTC(+g("year"), +g("month") - 1, +g("day"));
-  let t = target;
-  for (let i = 0; i < 3; i++) t += target - wallMs(t, tz);
-  return new Date(t).toISOString();
-}
-async function monGet(path, token) {
-  const r = await fetch(`https://monitoring.googleapis.com/v3/projects/${S.projectId}/${path}`, { headers: { authorization: `Bearer ${token}` } });
-  if (!r.ok) { const e = new Error("mon-" + r.status); e.status = r.status; throw e; }
-  return r.json();
-}
-function renderUsage(reads) {
-  const pct = Math.min(100, (reads / MON.quota) * 100);
-  $("#usageBody").innerHTML = `<div class="usageRow"><b>קריאות מסמכים (אומדן)</b><b dir="ltr">${fmtInt(reads)} / ${fmtInt(MON.quota)}</b></div>
-    <div class="usageBar"><i style="width:${pct}%"></i></div>
-    <div class="usageNote">המכסה מתאפסת כל יום בחצות (שעון החוף המערבי). מקור: Cloud Monitoring, מתעדכן בהשהיה של כמה דקות.</div>`;
-}
-async function loadUsage() {
-  const body = $("#usageBody");
-  body.innerHTML = '<div class="usageNote">טוען…</div>';
-  try {
-    const token = await S.googleAccessToken(MON.scope);
-    const desc = await monGet("metricDescriptors?filter=" + encodeURIComponent('metric.type = starts_with("firestore.googleapis.com/document/")'), token);
-    const readDesc = (desc.metricDescriptors || []).map((d) => d.type).find((t) => /\/read(s)?_count$/.test(t));
-    if (!readDesc) throw new Error("mon-descriptor");
-    const q = new URLSearchParams({
-      filter: `metric.type = "${readDesc}"`,
-      "interval.startTime": pacificMidnightISO(),
-      "interval.endTime": new Date().toISOString(),
-      "aggregation.alignmentPeriod": "86400s",
-      "aggregation.perSeriesAligner": "ALIGN_SUM",
-    });
-    const ts = await monGet("timeSeries?" + q.toString(), token);
-    let reads = 0;
-    (ts.timeSeries || []).forEach((s) => (s.points || []).forEach((p) => { reads += Number((p.value && (p.value.int64Value ?? p.value.doubleValue)) || 0); }));
-    renderUsage(reads);
-  } catch (err) {
-    window.__usageErr = { status: (err && err.status) || 0, message: String((err && err.message) || err) };
-    const msg = err && err.status === 403 ? "יש לאפשר את Cloud Monitoring API במסוף Google Cloud ולנסות שוב" : "לא הצלחתי לטעון את הנתונים";
-    body.innerHTML = `<div class="usageNote">${msg}</div><button class="btn mini" id="usageLoad">נסיון חוזר</button>`;
-  }
-}
-$("#usagePanel").addEventListener("click", (e) => { if (e.target.closest("#usageLoad")) loadUsage(); });
 const name = (c) => c.title || c.text.slice(0, 50);
 function render() {
   const approved = all.filter((c) => c.status === "approved"), pend = all.filter((c) => c.status === "pending");
@@ -145,7 +90,7 @@ $("#importBtn").onclick = async () => { await S.importSeed((i, n) => ($("#impSta
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 S.onUser((u) => {
   $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").title = u ? (u.name || u.email) : "התחברות";
-  const ok = S.isAdmin(); $("#app").hidden = !ok; $("#gate").hidden = ok; $("#usagePanel").hidden = S.demo;
+  const ok = S.isAdmin(); $("#app").hidden = !ok; $("#gate").hidden = ok;
   if (ok) load();
 });
 (async () => { await S.init(); if (S.demo) $("#demoBar").hidden = false; })();
