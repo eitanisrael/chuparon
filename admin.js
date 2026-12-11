@@ -94,6 +94,7 @@ async function loadUsage() {
     (ts.timeSeries || []).forEach((s) => (s.points || []).forEach((p) => { reads += Number((p.value && (p.value.int64Value ?? p.value.doubleValue)) || 0); }));
     renderUsage(reads);
   } catch (err) {
+    window.__usageErr = { status: (err && err.status) || 0, message: String((err && err.message) || err) };
     const msg = err && err.status === 403 ? "יש לאפשר את Cloud Monitoring API במסוף Google Cloud ולנסות שוב" : "לא הצלחתי לטעון את הנתונים";
     body.innerHTML = `<div class="usageNote">${msg}</div><button class="btn mini" id="usageLoad">נסיון חוזר</button>`;
   }
