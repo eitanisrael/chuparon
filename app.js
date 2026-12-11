@@ -296,13 +296,13 @@ $("#randomBtn").onclick = () => {
 
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false };
+const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
-  P.id = id; P.page = 0; P.editing = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.id = id; P.page = 0; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
   P.mem = c.section === MEM;
   P.photo = null; P.art = null; try { if (P.mem) P.photo = localStorage.getItem(memKey(id)) || null; else P.art = localStorage.getItem(artKey(id)) || null; } catch {}
   $("#pPhoto").hidden = false; $("#pPhoto").title = $("#pPhoto").ariaLabel = P.mem ? "תמונת נופל" : "איור אישי"; $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art);
@@ -317,7 +317,12 @@ function renderSegs() {
     $("#pSegs").innerHTML = `<textarea id="pText" rows="7" aria-label="עריכת טקסט">${esc(P.segs.filter((s) => s.on).map((s) => s.t).join("\n"))}</textarea>`;
     $("#pEdit").innerHTML = IC.check; $("#pEdit").setAttribute("aria-label", "סיום עריכה"); $("#pEdit").title = "סיום עריכה";
   } else {
-    $("#pSegs").innerHTML = P.segs.map((s, i) => `<div class="seg${s.on ? "" : " off"}" data-seg="${i}" role="button" tabindex="0">${esc(s.t)}</div>`).join("") + `<div class="hint">לחיצה על קטע מוציאה אותו מההדפסה</div>`;
+    const COLLAPSE = 6, many = P.segs.length > COLLAPSE, vis = many && !P.segsOpen ? P.segs.slice(0, COLLAPSE) : P.segs;
+    $("#pSegs").innerHTML = vis.map((s, i) => `<div class="seg${s.on ? "" : " off"}" data-seg="${i}" role="button" tabindex="0">${esc(s.t)}</div>`).join("")
+      + (many ? `<button type="button" class="segmore" data-segmore aria-expanded="${P.segsOpen}">${P.segsOpen
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg><span>פחות</span>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>עוד ${P.segs.length - COLLAPSE}</span>`}</button>` : "")
+      + `<div class="hint">לחיצה על קטע מוציאה אותו מההדפסה</div>`;
     $("#pEdit").innerHTML = IC.pencil; $("#pEdit").setAttribute("aria-label", "עריכה"); $("#pEdit").title = "עריכה";
   }
 }
@@ -469,6 +474,7 @@ $("#pFrames").addEventListener("click", (e) => {
   renderSheets();
 });
 $("#pSegs").addEventListener("click", (e) => {
+  if (e.target.closest("[data-segmore]")) { P.segsOpen = !P.segsOpen; renderSegs(); return; }
   const s = e.target.closest("[data-seg]"); if (!s) return;
   const i = +s.dataset.seg; P.segs[i].on = !P.segs[i].on; renderSegs(); renderSheets();
 });
