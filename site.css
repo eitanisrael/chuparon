@@ -218,3 +218,11 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .pf .e{background:none;border:none;padding:4px;opacity:.6;color:var(--ink);cursor:pointer}
 .stats{font-size:13px;font-weight:800;opacity:.72;margin-top:10px;border-top:2px dashed rgba(0,0,0,.18);padding-top:8px}
 .fixq{font-size:15px;opacity:.78;margin-top:2px;font-weight:600}
+
+/* Like and save sit inside the item card, opposite its category. */
+.card.one .detail-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
+.card.one .detail-tag{min-width:0;overflow-wrap:anywhere}
+.card.one .detail-tag :is(.cat,.st){margin-bottom:0}
+.card.one .detail-quick{display:flex;flex:none;gap:8px;margin-inline-start:auto}
+.card.one .detail-quick .a{height:36px;min-width:36px;padding:0 7px;box-shadow:2px 2px 0 var(--ink)}
+.card.one .detail-quick .a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
