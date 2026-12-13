@@ -1,0 +1,676 @@
+const IC = {"shield": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/></svg>", "user": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>", "login": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4\"/></svg>", "logout": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4\"/></svg>", "plus": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>", "dice": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.4\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/></svg>", "send": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/></svg>", "x": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>", "dl": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v12M7 11l5 5 5-5M5 20h14\"/></svg>", "clock": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "empty": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M3 13h5l1 3h6l1-3h5\"/></svg>", "bm": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12v18l-6-4-6 4z\"/></svg>", "heart": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z\"/></svg>", "print": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z\"/></svg>", "pencil": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17 3l4 4L8 20l-5 1 1-5z\"/></svg>", "check": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12l5 5L20 6\"/></svg>", "minus": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>", "prev": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>", "next": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg>"};
+import * as S from "./store-r1.js";
+
+// stable per-note color (deep links, random pick): same note, same color, every load
+const hashId = (s) => ([...(s || "")].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7) >>> 0);
+import * as I from "./icons.js";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PAL = ["#ffd23f", "#7ee0c3", "#ff9ec7", "#9ec5ff", "#ffb36b", "#c9b6ff"];
+const MEM = "משפטים של נופלים ונפגעי פעולות האיבה";
+const SEC = { "טיולים": "טיולים", "לפעולות": "פעולות", [MEM]: "לזכר" };
+let loaded = false, all = [], cur = [], rendered = 0, sub = "", route = { t: "home" };
+const BATCH = 24;
+
+const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); };
+const textOf = (c) => (c.title ? c.title + "\n" : "") + c.text;
+const catsOf = (sec) => [...new Set(all.filter((c) => c.section === sec).map((c) => c.category))];
+const colorOf = (k) => PAL[[...new Set(all.map((c) => c.category))].indexOf(k) % PAL.length];
+
+const TICON = {
+  "פעולות": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M6.2 5.6a12 12 0 0 1 0 12.8M17.8 5.6a12 12 0 0 0 0 12.8"/></svg>',
+  "טיולים": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L9 7l4 7 3-4 5 10z"/><circle cx="18.5" cy="5" r="1.6"/></svg>',
+  "לזכר": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5c1 1 1.7 1.9 1.7 2.9a1.7 1.7 0 0 1-3.4 0c0-1 .7-1.9 1.7-2.9z"/><path d="M8.5 13h7v7h-7z"/><path d="M6.5 20h11"/></svg>',
+};
+function home() {
+  const secs = [...new Set(all.map((c) => c.section))];
+  const order = ["לפעולות", "טיולים", MEM];
+  const list = order.filter((s) => secs.includes(s)).concat(secs.filter((s) => !order.includes(s)));
+  const secC = { "לפעולות": "#ffd23f", "טיולים": "#7ee0c3", [MEM]: "#111" };
+  $("#menu").innerHTML = `<div class="menu big">` + list.map((s) => {
+    const n = all.filter((c) => c.section === s).length;
+    const name = SEC[s] || s, mem = s === MEM;
+    const href = mem ? `#/c/${encodeURIComponent(MEM)}` : `#/s/${encodeURIComponent(s)}`;
+    return `<a class="tile big${mem ? " mem" : ""}" style="--c:${secC[s] || PAL[2]}" href="${href}"><span class="n">${n}</span><span class="tico">${TICON[name] || TICON["פעולות"]}</span><b>${esc(name)}</b></a>`;
+  }).join("") + `</div>`;
+}
+function showSec(k) {
+  route = { t: "sec", k };
+  $("#print").hidden = true; $("#feed").hidden = true; $("#home").hidden = false;
+  $("#title").textContent = SEC[k] || k; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#menu").innerHTML = `<div class="menu">` + catsOf(k).map((cat) => {
+    const n = all.filter((c) => c.category === cat && c.section === k).length;
+    return `<a class="tile" style="--c:${colorOf(cat)}" href="#/c/${encodeURIComponent(cat)}"><b>${esc(cat)}</b><span>${n}</span></a>`;
+  }).join("") + `</div>`;
+  window.scrollTo(0, 0);
+}
+
+const CORRECTION_LABEL = "הצעת תיקון";
+const pencilBtn = (c) => document.getElementById("correctionDlg") && c.status === "approved" && c.text.length <= S.SUGGESTION_LIMIT
+  ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg><span class="lbl">${CORRECTION_LABEL}</span></button>` : "";
+function cardHtml(c, i, pick) {
+  const mem = c.section === MEM;
+  const long = c.text.length > 230 || (c.text.match(/\n/g) || []).length > 4;
+  const ok = c.status === "approved";
+  const act = ok ? `<button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z"/></svg><span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>` : "";
+  const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
+  const stats = route.t === "me" && meTab === "mine" && ok ? `<div class="stats">צפיות ${c.views || 0} · העתקות ${c.copies || 0} · אהבו ${c.likes || 0}</div>` : "";
+  return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
+    ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
+    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>${stats}</article>`;
+}
+function more() {
+  if (rendered >= cur.length) return;
+  const slice = cur.slice(rendered, rendered + BATCH);
+  $("#grid").insertAdjacentHTML("beforeend", slice.map((c, i) => cardHtml(c, rendered + i)).join(""));
+  rendered += slice.length; paint(); fitFeed();
+}
+function paint() {
+  document.querySelectorAll(".card, .note-actions").forEach((cd) => {
+    const id = cd.dataset.id;
+    cd.querySelector('[data-act="like"]')?.classList.toggle("on", S.likes.has(id));
+    cd.querySelector('[data-act="mark"]')?.classList.toggle("on", S.marks.has(id));
+  });
+}
+function setP(p, text, more) { p.textContent = text; if (more) p.appendChild(more); }
+function trimWord(full, best) { const i = Math.max(full.lastIndexOf(" ", best), full.lastIndexOf("\n", best)); return i > 0 ? i : best; }
+function truncateCard(card, p, more) {
+  let lo = 0, hi = card.__full.length, best = 0;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; setP(p, card.__full.slice(0, mid) + "… ", more);
+    if (p.scrollHeight <= p.clientHeight + 2) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+  setP(p, card.__full.slice(0, trimWord(card.__full, best)) + "… ", more);
+}
+function fitCard(card) {
+  const p = card.querySelector("p"); if (!p || card.__full == null) return;
+  if (card.__expanded) { setP(p, card.__full, p.querySelector(".more")); return; }
+  let more = p.querySelector(".more");
+  const lineH = parseFloat(getComputedStyle(p).lineHeight), limit = 6 * lineH;
+  card.classList.remove("clamp");
+  setP(p, card.__full, more);
+  if (p.scrollHeight <= limit + 2) { if (more) more.remove(); return; }
+  card.classList.add("clamp");
+  if (!more) { more = document.createElement("button"); more.className = "more"; more.setAttribute("data-more", ""); p.appendChild(more); }
+  more.textContent = "קרא עוד";
+  truncateCard(card, p, more);
+}
+function refitCard(card) {
+  const p = card.querySelector("p"); if (!p || card.__full == null) return;
+  card.__expanded = !card.classList.contains("clamp");
+  const more = p.querySelector(".more");
+  if (card.__expanded) { setP(p, card.__full, more); if (more) more.textContent = "פחות"; }
+  else { if (more) more.textContent = "קרא עוד"; truncateCard(card, p, more); }
+}
+function fitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach((cd) => { if (cd.__full == null) { const p = cd.querySelector("p"); if (!p) return; cd.__full = [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join(""); fitCard(cd); } }); }
+function refitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach((cd) => fitCard(cd)); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refitFeed());
+let __fitT; window.addEventListener("resize", () => { clearTimeout(__fitT); __fitT = setTimeout(refitFeed, 200); });
+function detailHtml(c, feedIdx) {
+  const ok = c.status === "approved";
+  const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}<span class="lbl">הורדה</span></a>` : "";
+  const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
+  const mem = c.section === MEM;
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק"><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button>${dl}<button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button>${pencilBtn(c)}</div>`;
+  return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[(feedIdx != null && feedIdx >= 0 ? feedIdx : hashId(c.id)) % PAL.length]}">
+    <div class="detail-top"><div class="detail-tag">${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a></div><div class="detail-quick" role="group" aria-label="לייק ושמירה"><button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button></div></div>
+    ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>
+  </article>`;
+}
+async function showItem(id) {
+  const feedIdx = cur.findIndex((x) => x.id === id); // color it had in the feed
+  let c = all.find((x) => x.id === id);
+  if (!c && S.user) { try { c = (await S.listMine()).find((x) => x.id === id && x.status === "pending"); } catch {} }
+  if (route.t !== "item" || route.id !== id || S.contentState !== "ok") return;
+  if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
+  cur = [c]; rendered = 1;
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2").forEach((x) => x.remove());
+  $("#home").hidden = true; $("#feed").hidden = false;
+  $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true;
+  $("#randomBtn").hidden = true; $("#meOut").hidden = true;
+  $("#print").hidden = true;
+  $("#grid").classList.add("one"); $("#grid").innerHTML = detailHtml(c, feedIdx);
+  paint(); window.scrollTo(0, 0);
+}
+const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) more(); }, { rootMargin: "1200px" });
+io.observe($("#sentinel"));
+
+const seen = new Set();
+const vio = new IntersectionObserver((es) => es.forEach((en) => {
+  if (en.isIntersecting) { const id = en.target.dataset.id; if (!seen.has(id)) { seen.add(id); S.track(id, "view"); } vio.unobserve(en.target); }
+}), { threshold: 0.6 });
+new MutationObserver(() => document.querySelectorAll(".card").forEach((c) => vio.observe(c))).observe($("#grid"), { childList: true });
+
+function showFeed(title, list, subs, emptyMsg) {
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2").forEach((x) => x.remove());
+  $("#print").hidden = true;
+  $("#grid").classList.remove("one");
+  if (!loaded) {
+    cur = []; rendered = 0; $("#home").hidden = true; $("#feed").hidden = false;
+    $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+    $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true; $("#randomBtn").hidden = true;
+    $("#grid").innerHTML = PAL.map((c) => `<article class="card sk" style="--c:${c}"><i class="l3"></i><i class="l4"></i><i class="l5"></i><i class="l2"></i></article>`).join("");
+    return;
+  }
+  cur = list; rendered = 0; $("#grid").innerHTML = "";
+  $("#home").hidden = true; $("#feed").hidden = false;
+  $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#subs").innerHTML = subs && subs.length > 1 ? [["", "הכל"], ...subs.map((x) => [x, x])].map(([v, l]) => `<button class="chip ${v === sub ? "on" : ""}" data-sub="${esc(v)}">${esc(l)}</button>`).join("") : "";
+  $("#count").textContent = list.length;
+  $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty; $("#randomBtn").hidden = route.t === "me"; $("#meOut").hidden = route.t !== "me";
+  window.scrollTo(0, 0); more(); more();
+}
+function router() {
+  const h = decodeURIComponent(location.hash.slice(1) || "/");
+  if (h.startsWith("/c/")) {
+    const k = h.slice(3); route = { t: "cat", k };
+    const items = all.filter((c) => c.category === k);
+    const subs = [...new Set(items.map((c) => c.sub).filter(Boolean))];
+    showFeed(k === MEM ? "לזכר" : k, sub ? items.filter((c) => c.sub === sub) : items, subs);
+  } else if (h.startsWith("/print/")) {
+    const id = h.slice(7); route = { t: "print", id };
+    showPrint(id);
+  } else if (h.startsWith("/s/")) {
+    const k = h.slice(3); showSec(k);
+  } else if (h.startsWith("/item/")) {
+    const id = h.slice(6); route = { t: "item", id };
+    showItem(id);
+  } else if (h === "/me") {
+    route = { t: "me" }; renderMe();
+  } else if (h.startsWith("/q/")) {
+    const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
+    showFeed(`"${decodeURIComponent(h.slice(3))}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
+  } else {
+    route = { t: "home" }; sub = ""; home();
+    $("#print").hidden = true;
+    $("#home").hidden = false; $("#feed").hidden = true; $("#title").hidden = true; $("#logo").hidden = false; $("#backBtn").hidden = true;
+    window.scrollTo(0, 0);
+  }
+}
+let meTab = "marks";
+const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil]];
+const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים" };
+const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const IC_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>';
+const PFIELDS = [["shevet", "שבט"], ["movement", "תנועת נוער"], ["groupSize", "חניכים"]];
+const pval = (k) => { const v = S.profile?.[k]; return v || v === 0 ? String(v) : ""; };
+const pdisp = (k) => { const v = pval(k); return v && !(k === "groupSize" && v === "0") ? v : "—"; };
+function meHead() {
+  const subs = $("#subs");
+  subs.parentNode.querySelectorAll(".mehead,.pdtoggle,.panel2").forEach((x) => x.remove());
+  const u = S.user;
+  const initials = (u.name || u.email || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
+  const head = document.createElement("div"); head.className = "mehead";
+  head.innerHTML = (u.photo ? `<img class="av" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<div class="av">${esc(initials)}</div>`)
+    + `<div><div class="nm">${esc(u.name || "")}</div><div class="em">${esc(u.email || "")}</div></div>`;
+  const tg = document.createElement("button"); tg.className = "pdtoggle"; tg.type = "button"; tg.setAttribute("aria-expanded", "false");
+  tg.innerHTML = IC_DOWN + "<span>פרטים אישיים</span>";
+  const panel = document.createElement("div"); panel.className = "panel2"; panel.hidden = true;
+  panel.innerHTML = PFIELDS.map(([k, l]) => `<div class="pf" data-k="${k}"><span class="k">${l}</span><span class="v">${esc(pdisp(k))}</span><button class="e" aria-label="עריכה" title="עריכה">${IC.pencil}</button></div>`).join("");
+  tg.addEventListener("click", () => { const open = panel.hidden; panel.hidden = !open; tg.setAttribute("aria-expanded", String(open)); tg.innerHTML = (open ? IC_UP : IC_DOWN) + "<span>פרטים אישיים</span>"; });
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest(".e"); if (!b) return;
+    const row = b.closest(".pf"), v = row.querySelector(".v"), k = row.dataset.k;
+    if (row.querySelector("input")) return;
+    const inp = document.createElement("input");
+    inp.value = pval(k);
+    if (k === "groupSize") { inp.type = "number"; inp.min = "0"; inp.max = "500"; inp.inputMode = "numeric"; }
+    v.textContent = ""; v.appendChild(inp); inp.focus(); inp.select();
+    let finished = false;
+    const done = async (save) => {
+      if (finished) return; finished = true;
+      const val = k === "groupSize" ? Math.max(0, Math.min(500, parseInt(inp.value, 10) || 0)) : inp.value.trim().slice(0, 60);
+      inp.remove(); v.textContent = pdisp(k);
+      if (save && String(val) !== pval(k)) {
+        const okSave = await S.saveProfile({ ...(S.profile || {}), [k]: val });
+        if (okSave) { v.textContent = pdisp(k); toast("נשמר"); } else toast("לא הצלחתי לשמור");
+      }
+    };
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); done(true); } else if (ev.key === "Escape") done(false); });
+    inp.addEventListener("blur", () => done(true));
+  });
+  subs.parentNode.insertBefore(head, subs);
+  subs.parentNode.insertBefore(tg, subs);
+  subs.parentNode.insertBefore(panel, subs);
+}
+const FIX_ST = { pending: "ממתין", approved: "אושר", rejected: "נדחה" };
+function showFixes(list) {
+  $("#print").hidden = true; $("#home").hidden = true; $("#feed").hidden = false;
+  $("#grid").classList.remove("one");
+  $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#count").textContent = list.length; $("#randomBtn").hidden = true; $("#meOut").hidden = false;
+  $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty;
+  $("#grid").innerHTML = list.map((s, i) => {
+    const t = all.find((c) => c.id === s.chuparId);
+    const link = t?.status === "approved";
+    return `<${link ? `a href="#/item/${esc(encodeURIComponent(t.id))}"` : "article"} class="card" style="--c:${PAL[i % PAL.length]}${link ? ";display:block;text-decoration:none;color:inherit" : ""}"><span class="st st-${esc(s.status)}">${FIX_ST[s.status] || esc(s.status)}</span><h3>על: ${esc(t ? t.title || t.category : "צ'ופר")}</h3><p class="fixq">ההצעה שלך: ${esc(s.suggestedText)}</p></${link ? "a" : "article"}>`;
+  }).join("");
+  window.scrollTo(0, 0);
+}
+async function renderMe() {
+  if (!S.user) { if (S.ready) location.hash = "#/"; return; }
+  const list = meTab === "mine" ? await S.listMine() : meTab === "fixes" ? await S.listMySuggestions() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
+  if (route.t !== "me") return;
+  if (meTab === "fixes") { meHead(); showFixes(list); }
+  else {
+    showFeed("", list, null);
+    meHead();
+    $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  }
+  $("#subs").innerHTML = TABS.map(([v, l, i]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}" aria-label="${l}" title="${l}">${i}</button>`).join("");
+}
+window.addEventListener("hashchange", () => { sub = ""; router(); });
+$("#backBtn").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
+
+document.addEventListener("click", async (e) => {
+  const mb = e.target.closest("[data-more]");
+  if (mb) { const cd = mb.closest(".card"); cd.classList.toggle("clamp"); refitCard(cd); return; }
+  const tb = e.target.closest("[data-tab]");
+  if (tb) { meTab = tb.dataset.tab; renderMe(); return; }
+  const sb = e.target.closest("[data-sub]");
+  if (sb) { sub = sb.dataset.sub; router(); return; }
+  if (!e.target.closest("[data-act]")) {
+    const cd = e.target.closest(".card[data-id]");
+    if (cd && route.t !== "item" && !cd.classList.contains("sk")) { location.hash = "#/item/" + cd.dataset.id; return; }
+  }
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const c = all.find((x) => x.id === t.dataset.id); if (!c) return;
+  if (t.dataset.act === "like") {
+    const p = S.toggleLike(c.id); const on = S.likes.has(c.id);
+    c.likes = Math.max(0, (c.likes || 0) + (on ? 1 : -1));
+    document.querySelectorAll(`[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
+    paint(); await p; if (route.t === "me" && meTab === "likes" && !on) renderMe();
+  } else if (t.dataset.act === "mark") {
+    if (!S.user) { await S.signIn(); await new Promise((r) => setTimeout(r, 500)); await S.whenSynced(); if (!S.user) return; if (S.marks.has(c.id)) { toast("כבר שמור"); paint(); return; } }
+    const on = await S.toggleMark(c.id); paint();
+    if (on === null) toast("לא הצלחתי לשמור"); else toast(on ? "נשמר" : "הוסר מהשמורים");
+    if (route.t === "me" && meTab === "marks" && on === false) renderMe();
+  } else if (t.dataset.act === "copy") {
+    try { await navigator.clipboard.writeText(textOf(c)); toast("הועתק"); } catch { toast("לא הצלחתי להעתיק"); }
+    S.track(c.id, "copy");
+  } else if (t.dataset.act === "share") {
+    const txt = textOf(c) + "\n\nהצ'ופרון למדריך: " + location.origin + location.pathname + "#/item/" + c.id;
+    S.track(c.id, "share");
+    if (navigator.share) { try { await navigator.share({ text: txt }); } catch {} } else window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+  } else if (t.dataset.act === "correction") { await openCorrection(c);
+  } else if (t.dataset.act === "print") { location.hash = "#/print/" + c.id; } else if (t.dataset.act === "download") S.track(c.id, "download");
+});
+
+const correctionDlg = $("#correctionDlg");
+const correctionText = $("#correctionText");
+const correctionSend = $("#correctionSend");
+const correctionStatus = $("#correctionStatus");
+let correction = null, openingCorrection = false, sendingCorrection = false;
+async function openCorrection(c) {
+  if (openingCorrection || correctionDlg.open || sendingCorrection) return;
+  openingCorrection = true;
+  try {
+    if (!S.user) {
+      await S.signIn();
+      if (!S.user) { toast("יש להתחבר כדי להציע תיקון"); return; }
+    }
+    c = all.find((n) => n.id === c.id);
+    if (c?.status !== "approved" || c.text.length > S.SUGGESTION_LIMIT) return;
+    correction = { id: c.id, text: c.text, uid: S.user.uid };
+    correctionText.maxLength = Math.min(S.SUGGESTION_LIMIT, Math.max(1500, c.text.length + 200));
+    correctionText.value = c.text;
+    correctionStatus.textContent = "";
+    correctionSend.disabled = true;
+    correctionDlg.showModal();
+    correctionText.setSelectionRange(0, 0);
+    correctionText.scrollTop = 0;
+  } catch (error) {
+    if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) toast("לא הצלחתי להתחבר");
+  } finally { openingCorrection = false; }
+}
+if (correctionDlg) {
+correctionText.oninput = () => {
+  correctionStatus.textContent = "";
+  if (sendingCorrection) return;
+  correctionSend.disabled = !correctionText.value.trim() || correctionText.value.trim() === correction?.text.trim();
+};
+$("#correctionCancel").onclick = () => correctionDlg.close();
+$("#correctionForm").onsubmit = async (event) => {
+  event.preventDefault();
+  if (!correction || correctionSend.disabled || sendingCorrection) return;
+  const draft = correction, suggested = correctionText.value.trim();
+  if (S.user?.uid !== draft.uid) { correctionDlg.close(); toast("יש להתחבר כדי להציע תיקון"); return; }
+  sendingCorrection = true;
+  correctionText.readOnly = true;
+  correctionSend.disabled = true;
+  correctionStatus.textContent = "שולח…";
+  try {
+    await S.suggestCorrection(draft.id, draft.text, suggested);
+    if (draft === correction && correctionDlg.open) correctionDlg.close();
+    toast("נשלח לבדיקה");
+  } catch (error) {
+    if (draft !== correction || !correctionDlg.open) return;
+    correctionStatus.textContent = ["permission-denied", "stale-suggestion"].includes(error.code || error.message)
+      ? "לא נשלח. רעננו את הדף ובדקו אם הטקסט השתנה."
+      : "לא הצלחתי לשלוח. נסו שוב.";
+    correctionSend.disabled = false;
+  } finally { sendingCorrection = false; correctionText.readOnly = false; }
+};
+
+}
+
+const doSearch = () => { const v = $("#q").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); };
+$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
+$("#qgo").addEventListener("click", doSearch);
+$("#randomBtn").onclick = () => {
+  const pool = (route.t === "cat" ? all.filter((c) => c.category === route.k) : all).filter((c) => c.section !== MEM || route.k === MEM);
+  const c = pool[Math.floor(Math.random() * pool.length)]; if (!c) return;
+  $("#grid").innerHTML = cardHtml(c, hashId(c.id), true); rendered = cur.length; $("#count").textContent = "1";
+  S.track(c.id, "random"); window.scrollTo(0, 0);
+};
+
+// ---- print screen ----
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false };
+const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
+const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
+function showPrint(id) {
+  const c = all.find((x) => x.id === id);
+  if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
+  P.id = id; P.page = 0; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.qty = lsGet("p_qty", null) ?? (S.profile?.groupSize > 0 ? S.profile.groupSize : 24);
+  P.mem = c.section === MEM;
+  P.photo = null; P.art = null; try { if (P.mem) P.photo = localStorage.getItem(memKey(id)) || null; else P.art = localStorage.getItem(artKey(id)) || null; } catch {}
+  $("#pPhoto").hidden = false; $("#pPhoto").title = $("#pPhoto").ariaLabel = P.mem ? "תמונת נופל" : "איור אישי"; $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art);
+  P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
+  $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
+  $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
+  document.querySelectorAll("#pFrames [data-frame]").forEach((b) => b.classList.toggle("on", b.dataset.frame === P.frame));
+  renderSegs(); renderSheets(); if (!P.art) firstFitting(); window.scrollTo(0, 0);
+}
+function renderSegs() {
+  if (P.editing) {
+    $("#pSegs").innerHTML = `<textarea id="pText" rows="7" aria-label="עריכת טקסט">${esc(P.segs.filter((s) => s.on).map((s) => s.t).join("\n"))}</textarea>`;
+    $("#pEdit").innerHTML = IC.check; $("#pEdit").setAttribute("aria-label", "סיום עריכה"); $("#pEdit").title = "סיום עריכה";
+  } else {
+    const COLLAPSE = 6, many = P.segs.length > COLLAPSE, vis = many && !P.segsOpen ? P.segs.slice(0, COLLAPSE) : P.segs;
+    $("#pSegs").innerHTML = vis.map((s, i) => `<div class="seg${s.on ? "" : " off"}" data-seg="${i}" role="button" tabindex="0">${esc(s.t)}</div>`).join("")
+      + (many ? `<button type="button" class="segmore" data-segmore aria-expanded="${P.segsOpen}">${P.segsOpen
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg><span>פחות</span>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>עוד ${P.segs.length - COLLAPSE}</span>`}</button>` : "")
+      + `<div class="hint">לחיצה על קטע מוציאה אותו מההדפסה</div>`;
+    $("#pEdit").innerHTML = IC.pencil; $("#pEdit").setAttribute("aria-label", "עריכה"); $("#pEdit").title = "עריכה";
+  }
+}
+const VSCENES = { candle: '<svg viewBox="20 118 150 392" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M35 505 h120"/><path d="M70 505 V225 h50 V505"/><ellipse cx="95" cy="225" rx="25" ry="9"/><path d="M95 225 v-14"/><path d="M95 211 C112 193 112 170 95 148 C78 170 78 193 95 211 Z"/><path d="M48 143 v14 M41 150 h14 M142 123 v14 M135 130 h14"/><path d="M70 270 c-7 12 -7 26 0 36 M120 335 c7 12 7 26 0 36"/></svg>' };
+function artVisible() {
+  const nt = document.querySelector("#sheets .sheet.cur .note:not(.blank)");
+  return !!(nt && !nt.classList.contains("noart") && nt.querySelector(".art"));
+}
+function firstFitting() {
+  const total = P.iconKeys.length + 1;
+  for (let i = 0; i < total; i++) {
+    if (P.iconPos === P.iconKeys.length || artVisible()) return;
+    P.iconPos = (P.iconPos + 1) % total;
+    renderSheets();
+  }
+}
+const P_FS = 11, P_GAP = 8, P_AVAIL = 267, P_MM = 96 / 25.4;
+const hasSceneArt = () => !P.art && !P.photo && P.iconPos < P.iconKeys.length;
+function cardHTML(body, h, j) {
+  const art = P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
+  const ph = P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
+  return `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}${P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
+}
+function measureCardH(body, cols) {
+  const sh = $("#sheets");
+  sh.classList.add("measuring");
+  const probe = document.createElement("div");
+  probe.className = "sheet cur";
+  probe.innerHTML = `<div class="notes" style="grid-template-columns:repeat(${cols},1fr)">${cardHTML(body, "auto")}</div>`;
+  sh.appendChild(probe);
+  const mm = probe.querySelector(".note").offsetHeight / P_MM;
+  probe.remove();
+  sh.classList.remove("measuring");
+  return mm;
+}
+function renderSheets() {
+  const text = P.segs.filter((s) => s.on).map((s) => s.t).join("\n");
+  if (!text) { $("#sheets").innerHTML = ""; $("#pMeta").textContent = ""; $("#pPage").textContent = ""; $("#pScaler").style.height = "120px"; return; }
+  const lines = text.split("\n");
+  const chunks = [];
+  if (measureCardH(lines.map(esc).join("<br>"), 1) <= P_AVAIL) chunks.push(lines);
+  else {
+    let cur = [];
+    for (const ln of lines) {
+      cur.push(ln);
+      if (measureCardH(cur.map(esc).join("<br>"), 1) > P_AVAIL && cur.length > 1) { cur.pop(); chunks.push(cur); cur = [ln]; }
+    }
+    if (cur.length) chunks.push(cur);
+  }
+  const jobs = chunks.map((ch) => {
+    const body = ch.map(esc).join("<br>");
+    const cand = [];
+    for (const c of [1, 2]) { const h = measureCardH(body, c) + (hasSceneArt() ? 4 : 0); if (h <= P_AVAIL) cand.push({ c, h, per: c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (h + P_GAP))) }); }
+    if (!cand.length) cand.push({ c: 1, h: P_AVAIL, per: 1 });
+    cand.sort((a, b) => b.per - a.per || b.c - a.c);
+    return { body, c: cand[0].c, h: cand[0].h, per: cand[0].per };
+  });
+  const pages = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
+  P.page = Math.min(Math.max(0, P.page), pages - 1);
+  $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pages} ${pages > 1 ? "עמודים" : "עמוד"}` : `${pages} ${pages > 1 ? "עמודים" : "עמוד"}`;
+  $("#pN").textContent = P.qty;
+  if (qtyPop) { qtyPop.textContent = P.qty; qtyPop.classList.toggle("sm", String(P.qty).length >= 3); placeQtyPop(); }
+  const buildHTML = () => {
+    let h = "", pi = 0;
+    for (let ji = 0; ji < jobs.length; ji++) {
+      const job = jobs[ji];
+      const pagesJ = Math.max(1, Math.ceil(P.qty / job.per));
+      for (let p = 0; p < pagesJ; p++) {
+        h += `<div class="sheet${pi === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
+        for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2), ji) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
+        h += `</div></div>`;
+        pi++;
+      }
+    }
+    return h;
+  };
+  $("#sheets").innerHTML = buildHTML();
+  // growth guard: if a card still overflows on the real device, grow it (and repack to fewer cards) instead of clipping; text never shrinks
+  const sh2 = $("#sheets");
+  sh2.classList.add("measuring");
+  for (let iter = 0; iter < 3; iter++) {
+    let grew = false;
+    for (let ji = 0; ji < jobs.length; ji++) {
+      const job = jobs[ji];
+      let worst = 0;
+      sh2.querySelectorAll(`.note[data-j="${ji}"]`).forEach((n) => {
+        const nx = n.querySelector(".ntx");
+        worst = Math.max(worst, nx.scrollHeight - nx.clientHeight, n.scrollHeight - n.clientHeight);
+      });
+      if (worst > 1) { job.h += worst / P_MM + 2; job.per = job.c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (job.h + P_GAP))); grew = true; }
+    }
+    if (!grew) break;
+    $("#sheets").innerHTML = buildHTML();
+  }
+  sh2.classList.remove("measuring");
+  const pagesG = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
+  P.page = Math.min(Math.max(0, P.page), pagesG - 1);
+  $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}` : `${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}`;
+  $("#pPage").textContent = `${P.page + 1}/${pagesG}`;
+  fitScale();
+}
+function fitScale() {
+  const sc = $("#pScaler"), sh = sc.querySelector(".sheet.cur");
+  if (!sh) return;
+  const s = Math.min(1, sc.clientWidth / sh.offsetWidth);
+  $("#sheets").style.transform = `scale(${s})`;
+  sc.style.height = sh.offsetHeight * s + 24 + "px";
+}
+$("#pGo").onclick = () => window.print();
+$("#pPhoto").onclick = () => $("#pPhotoFile").click();
+$("#pPhotoDel").onclick = () => { if (P.mem) { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} } else { P.art = null; try { localStorage.removeItem(artKey(P.id)); } catch {} P.iconPos = 0; } $("#pPhotoDel").hidden = true; renderSheets(); firstFitting(); };
+$("#pPhotoFile").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const cw = P.mem ? 450 : 360, ch = P.mem ? 600 : 480, cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    const cx = cv.getContext("2d");
+    const sc = Math.max(cw / bmp.width, ch / bmp.height);
+    const w = bmp.width * sc, h2 = bmp.height * sc;
+    cx.filter = "grayscale(1) contrast(1.08)";
+    cx.drawImage(bmp, (cw - w) / 2, (ch - h2) / 2, w, h2);
+    const du = cv.toDataURL("image/jpeg", 0.85);
+    if (P.mem) P.photo = du; else P.art = du;
+    try { localStorage.setItem(P.mem ? memKey(P.id) : artKey(P.id), du); } catch { toast("התמונה תימחק ברענון הדף"); }
+    $("#pPhotoDel").hidden = false;
+    renderSheets();
+  } catch { toast("לא ניתן לטעון תמונה"); }
+};
+$("#pEdit").onclick = () => {
+  P.editing = !P.editing;
+  if (!P.editing) { const v = $("#pText").value; P.segs = v.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true })); }
+  renderSegs(); renderSheets();
+};
+let qtyPop = null;
+const placeQtyPop = () => { if (!qtyPop) return; const pn = $("#pN"), row = pn.closest(".qty"); qtyPop.style.left = (pn.offsetLeft + pn.offsetWidth / 2) + "px"; qtyPop.style.bottom = (row.clientHeight - pn.offsetTop + 8) + "px"; };
+const qtyPopShow = () => { if (qtyPop) return; const pn = $("#pN"); qtyPop = document.createElement("span"); qtyPop.className = "qty-pop"; qtyPop.textContent = pn.textContent; qtyPop.classList.toggle("sm", qtyPop.textContent.length >= 3); pn.closest(".qty").appendChild(qtyPop); placeQtyPop(); };
+const qtyPopHide = () => { if (qtyPop) { qtyPop.remove(); qtyPop = null; } };
+const qtyStep = (d) => { P.qty = Math.min(999, Math.max(1, P.qty + d)); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
+const holdQty = (id, d) => { const b = $(id); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv); t = iv = null; qtyPopHide(); }; b.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; e.preventDefault(); qtyStep(d); stop(); qtyPopShow(); t = setTimeout(() => { iv = setInterval(() => qtyStep(d), 90); }, 350); }); ["pointerup", "pointerleave", "pointercancel"].forEach((k) => b.addEventListener(k, stop)); b.addEventListener("contextmenu", (e) => e.preventDefault()); };
+holdQty("#pMinus", -1); holdQty("#pPlus", 1);
+$("#pPrev").onclick = () => { P.page--; renderSheets(); };
+$("#pNext").onclick = () => { P.page++; renderSheets(); };
+$("#pFrames").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-frame]"); if (!b) return;
+  P.frame = b.dataset.frame; try { localStorage.setItem("p_frame", JSON.stringify(P.frame)); } catch {}
+  document.querySelectorAll("#pFrames [data-frame]").forEach((x) => x.classList.toggle("on", x === b));
+  renderSheets();
+});
+$("#pSegs").addEventListener("click", (e) => {
+  if (e.target.closest("[data-segmore]")) { P.segsOpen = !P.segsOpen; renderSegs(); return; }
+  const s = e.target.closest("[data-seg]"); if (!s) return;
+  const i = +s.dataset.seg; P.segs[i].on = !P.segs[i].on; renderSegs(); renderSheets();
+});
+$("#sheets").addEventListener("click", (e) => {
+  if (!e.target.closest(".note")) return;
+  if (P.art) return;
+  P.iconPos = (P.iconPos + 1) % (P.iconKeys.length + 1);
+  renderSheets(); firstFitting();
+});
+window.addEventListener("resize", () => { if (route.t === "print") fitScale(); });
+
+S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
+$("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
+$("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
+let secDD = null, catDD = null;
+function wireDD(id, onChange) {
+  const root = $(id), btn = root.querySelector(".ddb"), lab = root.querySelector(".ddv"), list = root.querySelector(".ddl"), inp = root.querySelector("input");
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const willOpen = list.hidden;
+    document.querySelectorAll("#addDlg .ddl").forEach((l) => (l.hidden = true));
+    if (willOpen) { const r = btn.getBoundingClientRect(); const dlg = root.closest("dialog"); const db = dlg ? dlg.getBoundingClientRect() : { top: 0, bottom: innerHeight }; list.classList.toggle("up", r.bottom + 240 > db.bottom && r.top - 240 > db.top); }
+    list.hidden = !willOpen; btn.setAttribute("aria-expanded", String(willOpen));
+  };
+  list.onclick = (e) => {
+    e.preventDefault(); // keep the wrapping <label> from re-triggering the button
+    const o = e.target.closest(".ddo"); if (!o) return;
+    inp.value = o.dataset.v; lab.textContent = o.textContent;
+    list.querySelectorAll(".ddo").forEach((x) => x.classList.toggle("on", x === o));
+    list.hidden = true; btn.setAttribute("aria-expanded", "false");
+    onChange?.(inp.value);
+  };
+  return { set(opts) { list.innerHTML = opts.map(([v, l], i) => `<div class="ddo${i === 0 ? " on" : ""}" role="option" data-v="${esc(v)}">${esc(l)}</div>`).join(""); inp.value = opts[0][0]; lab.textContent = opts[0][1]; } };
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".dd")) document.querySelectorAll(".ddl").forEach((l) => (l.hidden = true)); });
+function fillSelects() {
+  if (!secDD) {
+    secDD = wireDD("#secDD", (v) => {
+      const mem = v === MEM;
+      $("#catL").hidden = mem; $("#titleL").hidden = mem; $("#nameL").hidden = !mem;
+      $("#textL span").textContent = mem ? "המשפט" : "הרעיון";
+      if (mem) { $("#catDD input").value = MEM; } else catDD.set(catsOf(v).map((k) => [k, k]));
+    });
+    catDD = wireDD("#catDD");
+  }
+  const secs = ["טיולים", "לפעולות", MEM];
+  secDD.set(secs.map((s) => [s, SEC[s]]));
+  $("#catL").hidden = false; $("#titleL").hidden = false; $("#nameL").hidden = true;
+  $("#textL span").textContent = "הרעיון";
+  catDD.set(catsOf(secs[0]).map((k) => [k, k]));
+}
+$("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
+$("#cancelAdd").onclick = () => $("#addDlg").close();
+$("#addForm").addEventListener("submit", async (e) => {
+  const f = new FormData(e.target); const sec = f.get("section");
+  let text = String(f.get("text") || "").trim(); if (!text) return;
+  if (sec === MEM) {
+    const fallen = String(f.get("fallen") || "").trim();
+    if (!fallen) { toast("חסר שם הנופל"); e.preventDefault(); return; }
+    text = `"${text.replace(/^[“”״"']+|[“”״"']+$/g, "")}" (${fallen})`;
+  }
+  await S.submit({ title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null });
+  e.target.reset(); toast("נשלח לאישור");
+});
+
+(async () => {
+  // Never paint the old seed or legacy cache before RTDB confirms current visibility.
+  try { localStorage.removeItem("cache_all"); } catch {}
+  let unavailable = false;
+  const refresh = (fresh, state) => {
+    const recovering = unavailable;
+    unavailable = state !== "ok";
+    const changed = JSON.stringify(all) !== JSON.stringify(fresh);
+    all = fresh;
+    if (loaded && !recovering && !changed && !unavailable) return;
+    loaded = true;
+    if (unavailable || ((route.t === "item" || route.t === "print") && !all.some(c => c.id === route.id))) {
+      $("#grid").replaceChildren();
+      $("#pSegs").replaceChildren();
+      $("#sheets").replaceChildren();
+      P.segs = [];
+      $("#print").hidden = true;
+      if (unavailable) { $("#feed").hidden = true; home(); $("#home").hidden = false; return; }
+    }
+    home(); router();
+  };
+  S.init().catch(() => {});
+  if (S.demo) $("#demoBar").hidden = false;
+  refresh(await S.listApproved(), S.contentState);
+  S.watchContent(refresh);
+})();
+
+// long-press action-name notes (touch)
+(function(){
+ if(window.__tipLP)return; window.__tipLP=1;
+ let timer=null,tip=null,suppress=false;
+ const hide=()=>{if(tip){tip.remove();tip=null}};
+ const show=(b,label)=>{
+  hide();
+  const r=b.getBoundingClientRect();
+  const t=document.createElement('div');
+  t.className='tip-bubble'; t.textContent=label;
+  document.body.append(t);
+  const tw=t.offsetWidth;
+  let x=r.left+r.width/2;
+  x=Math.max(tw/2+6,Math.min(innerWidth-tw/2-6,x));
+  let top=r.top-8;
+  if(top-t.offsetHeight<4) top=r.bottom+8+t.offsetHeight; else t.style.transform='translate(-50%,-100%)';
+  if(top>r.bottom){t.style.transform='translate(-50%,0)'}
+  t.style.left=x+'px'; t.style.top=(top>r.bottom? r.bottom+8 : top)+'px';
+  tip=t;
+ };
+ document.addEventListener('touchstart',e=>{
+  const b=e.target.closest&&e.target.closest('.a,[data-more]');
+  if(!b)return;
+  const label=b.getAttribute('aria-label');
+  if(!label)return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{show(b,label);suppress=true;},450);
+ },{passive:true});
+ const cancel=()=>{clearTimeout(timer)};
+ document.addEventListener('touchmove',cancel,{passive:true});
+ document.addEventListener('touchcancel',()=>{cancel();hide();},{passive:true});
+ document.addEventListener('touchend',()=>{cancel();if(tip){const t=tip;setTimeout(()=>{if(tip===t){hide()}},600)}},{passive:true});
+ document.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopPropagation();suppress=false;hide();}},true);
+ document.addEventListener('contextmenu',e=>{if(suppress){e.preventDefault();e.stopPropagation();}},true);
+})();
