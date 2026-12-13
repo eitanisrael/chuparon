@@ -1,0 +1,399 @@
+import { firebaseConfig, ADMIN_EMAIL, ADMIN_UID, RTDB_URL, USAGE_BUDGET_BYTES, USAGE_OVERHEAD_BYTES, USAGE_WARN_FRACTION, USAGE_CONSOLE_URL } from "./config-r1.js";
+export { USAGE_BUDGET_BYTES, USAGE_WARN_FRACTION, USAGE_CONSOLE_URL };
+
+export const demo = !firebaseConfig.apiKey;
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+let fb = null;
+const listeners = [];
+export let user = null;
+export let ready = false;
+export const isAdmin = () => !!user && (demo ? user.email === ADMIN_EMAIL : user.uid === ADMIN_UID);
+export const onUser = (f) => { listeners.push(f); f(user); };
+const emit = () => listeners.forEach((f) => f(user));
+
+async function loadFb() {
+  if (fb) return fb;
+  const [app, auth, fs] = await Promise.all([
+    import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+  const a = app.initializeApp(firebaseConfig);
+  fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); });
+  return fb;
+}
+
+// ---- RTDB REST (content authority) ----
+let RTDB = RTDB_URL, NSQ = "";
+export const __setRtdb = (base, ns) => { RTDB = base; NSQ = ns ? `?ns=${encodeURIComponent(ns)}` : ""; }; // test seam, unused in production
+const SV_INC = { ".sv": { increment: 1 } };
+
+let testToken = null;
+export const __setToken = (t) => { testToken = t; }; // test seam, unused in production
+export const __setUser = (u) => { user = u; }; // test seam, unused in production
+async function idToken() {
+  if (testToken) return testToken;
+  const f = await loadFb();
+  const u = f.au.currentUser;
+  return u ? u.getIdToken() : null;
+}
+function qs(extra) {
+  const p = new URLSearchParams(NSQ.slice(1));
+  if (extra) for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+// one RTDB request; accounts its cost to /usage (fire-and-forget). Throws on HTTP error.
+async function rtdb(path, { method = "GET", body, token, etag, ifNoneMatch, ifMatch, countUsage = true } = {}) {
+  const headers = {};
+  if (etag) headers["X-Firebase-ETag"] = "true";
+  if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
+  if (ifMatch) headers["If-Match"] = ifMatch;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${RTDB}${path === "" ? "/" : path}.json${qs(token ? { auth: token } : null)}`, { method, cache: "no-store", signal: AbortSignal.timeout(10000), headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  if (res.status === 304) { if (countUsage) usageAdd(0); return { status: 304, data: null, etag: res.headers.get("ETag") }; }
+  const text = await res.text();
+  if (!res.ok) { const err = new Error(res.status === 412 ? "stale-suggestion" : `rtdb-${res.status}`); err.status = res.status; throw err; }
+  if (countUsage) usageAdd(new TextEncoder().encode(text).length);
+  return { status: res.status, data: text ? JSON.parse(text) : null, etag: res.headers.get("ETag") };
+}
+const rtdbGet = (p, o) => rtdb(p, o).then((r) => r.data);
+
+// ---- usage self-accounting (estimate; never authoritative) ----
+function usageAdd(payloadBytes) {
+  if (demo) return;
+  const month = new Date().toISOString().slice(0, 7);
+  const inc = payloadBytes + 2 * USAGE_OVERHEAD_BYTES + 64;
+  rtdb(`/usage/${month}`, { method: "PATCH", body: { bytes: { ".sv": { increment: inc } }, requests: { ".sv": { increment: 1 } } }, countUsage: false }).catch(() => {});
+}
+export async function getUsage() {
+  if (!isAdmin()) return null;
+  const token = await idToken();
+  const month = new Date().toISOString().slice(0, 7);
+  const u = await rtdbGet(`/usage/${month}`, { token });
+  return { month, bytes: u?.bytes || 0, requests: u?.requests || 0 };
+}
+
+// ---- personal data (Firestore users/*, unchanged) ----
+export const likes = new Set();
+export const marks = new Set();
+export let profile = null;
+let syncP = Promise.resolve(), wasIn = false;
+export const whenSynced = () => syncP;
+async function syncMine() {
+  const f = fb;
+  if (!user) { if (wasIn) { likes.clear(); localStorage.setItem("likes", "[]"); } marks.clear(); profile = null; wasIn = false; emit(); return; }
+  wasIn = true;
+  try {
+    const col = (n) => f.fs.collection(f.db, "users", user.uid, n);
+    const [l, b] = await Promise.all([f.fs.getDocs(col("likes")), f.fs.getDocs(col("bookmarks"))]);
+    const server = new Set(l.docs.map((d) => d.id));
+    for (const id of [...likes]) if (!server.has(id)) await f.fs.setDoc(f.fs.doc(f.db, "users", user.uid, "likes", id), { ts: Date.now() });
+    server.forEach((id) => likes.add(id)); localStorage.setItem("likes", JSON.stringify([...likes]));
+    marks.clear(); b.docs.forEach((d) => marks.add(d.id));
+    try { const pr = await f.fs.getDoc(f.fs.doc(f.db, "users", user.uid, "profile", "data")); profile = pr.exists() ? pr.data() : null; } catch (e2) { profile = null; }
+  } catch (e) { /* personal data is optional */ }
+  emit();
+}
+export async function toggleLike(id) {
+  const on = !likes.has(id); on ? likes.add(id) : likes.delete(id);
+  localStorage.setItem("likes", JSON.stringify([...likes]));
+  if (demo) return on;
+  try {
+    const f = await loadFb();
+    rtdb(`/counters/${id}/likes`, { method: "PUT", body: { ".sv": { increment: on ? 1 : -1 } } }).catch(() => {});
+    if (user) { const r = f.fs.doc(f.db, "users", user.uid, "likes", id); on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r); }
+    if (on) track(id, "like");
+  } catch (e) { /* keep the local state */ }
+  return on;
+}
+export async function toggleMark(id) {
+  if (!user || demo) return null;
+  const on = !marks.has(id); on ? marks.add(id) : marks.delete(id);
+  try {
+    const f = await loadFb(); const r = f.fs.doc(f.db, "users", user.uid, "bookmarks", id);
+    on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r);
+  } catch (e) { on ? marks.delete(id) : marks.add(id); return null; }
+  return on;
+}
+export async function saveProfile(p) {
+  const rec = { shevet: String(p?.shevet || "").slice(0, 60), movement: String(p?.movement || "").slice(0, 60), groupSize: Math.max(0, Math.min(500, parseInt(p?.groupSize, 10) || 0)) };
+  if (demo) { sv("demo_profile", rec); profile = rec; return true; }
+  if (!user) return false;
+  try {
+    const f = await loadFb();
+    await f.fs.setDoc(f.fs.doc(f.db, "users", user.uid, "profile", "data"), rec);
+    profile = rec; return true;
+  } catch (e) { return false; }
+}
+
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+ls("likes", []).forEach((x) => likes.add(x));
+if (demo) profile = ls("demo_profile", null);
+
+export async function init() {
+  if (demo) { user = ls("demo_user", null); emit(); } else await loadFb();
+}
+export async function signIn() {
+  if (demo) {
+    user = { uid: "demo", email: ADMIN_EMAIL, name: "מצב הדגמה", emailVerified: true };
+    sv("demo_user", user); emit(); return;
+  }
+  const f = await loadFb();
+  await f.auth.signInWithPopup(f.au, new f.auth.GoogleAuthProvider());
+}
+export async function signOut() {
+  if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
+  const f = await loadFb(); await f.auth.signOut(f.au);
+}
+
+// ---- content (RTDB) ----
+let seed = null;
+async function seedData() {
+  if (!seed) seed = await (await fetch("chuparim.json")).json();
+  return seed;
+}
+export let contentState = "ok"; // "ok" | "unverifiable" (fail-closed)
+const objToList = (o) => Object.entries(o || {}).map(([id, n]) => ({ id, ...n }));
+const withCounters = (list, counters) => list.map((c) => ({ views: 0, copies: 0, shares: 0, downloads: 0, likes: 0, ...(counters?.[c.id] || {}), ...c }));
+
+async function fetchNotes() {
+  let cachedEtag;
+  try { cachedEtag = localStorage.getItem("rtdb_notes_etag"); } catch {}
+  const r = await rtdb("/notes", { etag: true, ifNoneMatch: cachedEtag || undefined });
+  if (r.status === 304) {
+    const cached = localStorage.getItem("rtdb_notes");
+    if (cached == null) { // cache lost but etag known: force a full fetch
+      localStorage.removeItem("rtdb_notes_etag");
+      return fetchNotes();
+    }
+    return JSON.parse(cached) || {};
+  }
+  const body = r.data || {};
+  try { localStorage.setItem("rtdb_notes", JSON.stringify(body)); if (r.etag) localStorage.setItem("rtdb_notes_etag", r.etag); } catch (e) { /* cache is best-effort */ }
+  return body;
+}
+async function fetchCounters() {
+  let cachedEtag;
+  try { cachedEtag = localStorage.getItem("rtdb_counters_etag"); } catch {}
+  const r = await rtdb("/counters", { etag: true, ifNoneMatch: cachedEtag || undefined });
+  if (r.status === 304) {
+    try { return JSON.parse(localStorage.getItem("rtdb_counters")) || {}; } catch { localStorage.removeItem("rtdb_counters_etag"); return fetchCounters(); }
+  }
+  const body = r.data || {};
+  try { localStorage.setItem("rtdb_counters", JSON.stringify(body)); if (r.etag) localStorage.setItem("rtdb_counters_etag", r.etag); } catch (e) { /* best-effort */ }
+  return body;
+}
+
+export async function listApproved() {
+  if (demo) {
+    const base = (await seedData()).map((c) => ({ ...c, status: "approved" }));
+    const extra = ls("demo_added", []).filter((c) => c.status === "approved");
+    const ov = ls("demo_overrides", {});
+    return [...base, ...extra].map((c) => ({ ...c, ...(ov[c.id] || {}) })).filter((c) => c.status !== "rejected" && c.status !== "pending");
+  }
+  try {
+    const [notes, counters] = await Promise.all([fetchNotes(), fetchCounters()]);
+    contentState = "ok";
+    return withCounters(objToList(notes), counters).map((c) => ({ ...c, status: "approved" }));
+  } catch (e) {
+    contentState = "unverifiable"; // fail closed: show nothing when content state cannot be verified
+    return [];
+  }
+}
+
+// already-open page: re-verify content every 2 minutes and on tab refocus
+let watching = false;
+export function watchContent(cb) {
+  if (watching || demo) return; watching = true;
+  let checking = false, lastVersion, down = false, fails = 0;
+  const check = async () => {
+    if (checking) return;
+    checking = true;
+    try {
+      const v = await rtdbGet("/meta/version"); // tiny poll; full refetch only on version change or recovery
+      fails = 0;
+      const wasDown = down; down = false;
+      if (lastVersion === undefined) { lastVersion = v; return; }
+      if (v !== lastVersion || wasDown) {
+        lastVersion = v;
+        const notes = await listApproved();
+        cb(notes, contentState);
+      }
+    } catch (e) {
+      fails += 1;
+      if (fails >= 2) { down = true; fails = 0; cb([], "unverifiable"); }
+    } finally { checking = false; }
+  };
+  check(); // baseline version at registration (runs right after the app's initial load)
+  setInterval(() => { if (!document.hidden) check(); }, 120000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+}
+
+// ---- admin views (RTDB) ----
+let adminCache = [];
+export async function listAll() {
+  if (demo) {
+    const base = (await seedData()).map((c) => ({ ...c, status: "approved" }));
+    const ov = ls("demo_overrides", {});
+    return [...base, ...ls("demo_added", [])].map((c) => ({ ...c, ...(ov[c.id] || {}) }));
+  }
+  const token = await idToken();
+  const [notes, hidden, pending, counters] = await Promise.all([
+    rtdbGet("/notes", { token }), rtdbGet("/hidden", { token }), rtdbGet("/pending", { token }), rtdbGet("/counters"),
+  ]);
+  const list = [
+    ...objToList(notes).map((c) => ({ ...c, status: "approved" })),
+    ...objToList(hidden).map((c) => ({ ...c, status: "rejected" })),
+    ...objToList(pending).map((c) => ({ ...c })),
+  ];
+  adminCache = withCounters(list, counters);
+  return adminCache;
+}
+
+// ---- writes (RTDB, admin where noted) ----
+export async function submit(c) {
+  const rec = { ...c, status: "pending", authorUid: user?.uid || "", authorName: user?.name || "", authorEmail: user?.email || "", createdAt: Date.now() };
+  if (demo) {
+    const a = ls("demo_added", []); a.push({ id: "u" + Date.now(), ...rec }); sv("demo_added", a); return;
+  }
+  const token = await idToken();
+  const r = await rtdb("/pending", { method: "POST", body: rec, token });
+  const id = r.data.name;
+  await rtdb(`/pending_by_user/${user.uid}/${id}`, { method: "PUT", body: { ...rec, id }, token });
+}
+
+async function multiPatch(patch) {
+  const token = await idToken();
+  await rtdb("", { method: "PATCH", body: patch, token }); // "" = root multi-path update
+}
+
+export async function setStatus(id, patch) {
+  if (demo) {
+    const added = ls("demo_added", []); const i = added.findIndex((c) => c.id === id);
+    if (i >= 0) { added[i] = { ...added[i], ...patch }; sv("demo_added", added); return; }
+    const ov = ls("demo_overrides", {}); ov[id] = { ...(ov[id] || {}), ...patch }; sv("demo_overrides", ov); return;
+  }
+  const cur = adminCache.find((c) => c.id === id);
+  if (patch.status === "rejected" && cur?.status === "approved") {
+    const fresh = await rtdbGet(`/notes/${id}`, { token: await idToken() });
+    if (!fresh) throw new Error("already-moved");
+    await multiPatch({ [`/notes/${id}`]: null, [`/hidden/${id}`]: fresh, "/meta/version": SV_INC });
+  } else if (patch.status === "approved" && cur?.status === "rejected") {
+    const token = await idToken();
+    const rec = await rtdbGet(`/hidden/${id}`, { token });
+    await multiPatch({ [`/hidden/${id}`]: null, [`/notes/${id}`]: rec, "/meta/version": SV_INC });
+  } else if (patch.status === "approved" && cur?.status === "pending") {
+    const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now() };
+    await multiPatch({
+      [`/notes/${id}`]: pub,
+      [`/pending/${id}`]: null,
+      ...(cur.authorUid ? { [`/pending_by_user/${cur.authorUid}/${id}/status`]: "approved" } : {}),
+      "/meta/version": SV_INC,
+    });
+  } else if (patch.status === "rejected" && cur?.status === "pending") {
+    await multiPatch({
+      [`/pending/${id}/status`]: "rejected",
+      ...(cur.authorUid ? { [`/pending_by_user/${cur.authorUid}/${id}/status`]: "rejected" } : {}),
+    });
+  } else if (patch.text != null && cur?.status === "approved") {
+    await multiPatch({ [`/notes/${id}/text`]: patch.text, "/meta/version": SV_INC });
+  } else {
+    throw new Error("unsupported-status-change");
+  }
+}
+
+// click tracking: Firestore events (admin analytics) + RTDB counter (public)
+export async function track(id, type) {
+  const day = new Date().toISOString().slice(0, 10);
+  if (demo) {
+    const e = ls("demo_events", []); e.push({ chuparId: id, type, day, ts: Date.now() }); sv("demo_events", e.slice(-5000)); return;
+  }
+  const field = { view: "views", copy: "copies", share: "shares", download: "downloads" }[type];
+  if (field && id && !id.startsWith("__")) rtdb(`/counters/${id}/${field}`, { method: "PUT", body: SV_INC }).catch(() => {});
+  try {
+    const f = await loadFb();
+    await f.fs.addDoc(f.fs.collection(f.db, "events"), { chuparId: id, type, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
+  } catch (e) { /* tracking never blocks the UI */ }
+}
+export async function listEvents(days = 30) {
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  if (demo) return ls("demo_events", []).filter((e) => e.day >= since);
+  const f = await loadFb();
+  const q = f.fs.query(f.fs.collection(f.db, "events"), f.fs.where("day", ">=", since));
+  const s = await f.fs.getDocs(q);
+  return s.docs.map((d) => d.data());
+}
+
+export async function listMine() {
+  if (!user) return [];
+  if (demo) return ls("demo_added", []);
+  const token = await idToken();
+  const o = await rtdbGet(`/pending_by_user/${user.uid}`, { token });
+  return objToList(o).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+// one-time import is a migration-script job in Design R; demo keeps its local behavior
+export async function importSeed(progress) {
+  if (!demo) throw new Error("use-migration-script");
+  const data = await seedData();
+  sv("demo_added", []); progress?.(data.length, data.length);
+}
+
+// ---- correction suggestions (RTDB) ----
+export const SUGGESTION_LIMIT = 2500;
+export async function suggestCorrection(chuparId, origText, suggestedText) {
+  if (!user || !suggestedText.trim() || origText === suggestedText || origText.length > SUGGESTION_LIMIT || suggestedText.length > SUGGESTION_LIMIT) throw new Error("invalid-suggestion");
+  const rec = { chuparId, origText, suggestedText, authorUid: user.uid, status: "pending", ts: { ".sv": "timestamp" } };
+  if (demo) {
+    const target = (await listApproved()).find((c) => c.id === chuparId);
+    if (!target || target.text !== origText) throw new Error("stale-suggestion");
+    sv("demo_suggestions", [...ls("demo_suggestions", []), { ...rec, id: crypto.randomUUID(), ts: Date.now() }]);
+    return;
+  }
+  const token = await idToken();
+  const r = await rtdb("/suggestions_admin", { method: "POST", body: rec, token });
+  const id = r.data.name;
+  await rtdb(`/suggestions_by_user/${user.uid}/${id}`, { method: "PUT", body: { ...rec, id }, token });
+}
+export async function listMySuggestions() {
+  if (!user) return [];
+  if (demo) return ls("demo_suggestions", []).filter((x) => x.authorUid === user.uid).reverse();
+  const token = await idToken();
+  const o = await rtdbGet(`/suggestions_by_user/${user.uid}`, { token });
+  return objToList(o).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+export async function listSuggestions() {
+  if (!isAdmin()) return [];
+  if (demo) return ls("demo_suggestions", []).filter((x) => x.status === "pending").reverse();
+  const token = await idToken();
+  const o = await rtdbGet("/suggestions_admin", { token });
+  return objToList(o).filter((x) => x.status === "pending").sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(0, 100);
+}
+export async function reviewSuggestion(id, accept) {
+  if (!isAdmin()) throw new Error("access-denied");
+  const status = accept ? "approved" : "rejected";
+  if (demo) {
+    const all = ls("demo_suggestions", []), s = all.find((x) => x.id === id);
+    const target = accept && s ? (await listApproved()).find((c) => c.id === s.chuparId) : null;
+    if (!s || s.status !== "pending") throw new Error("already-reviewed");
+    if (accept && (target?.status !== "approved" || target?.text !== s.origText)) throw new Error("stale-suggestion");
+    if (accept) await setStatus(s.chuparId, { text: s.suggestedText });
+    s.status = status; sv("demo_suggestions", all); return;
+  }
+  const token = await idToken();
+  const s = await rtdbGet(`/suggestions_admin/${id}`, { token });
+  if (!s || s.status !== "pending") throw new Error("already-reviewed");
+  const patch = {
+    [`/suggestions_admin/${id}/status`]: status,
+    [`/suggestions_by_user/${s.authorUid}/${id}/status`]: status,
+  };
+  if (accept) {
+    const cur = await rtdb(`/notes/${s.chuparId}`, { token, etag: true });
+    const target = cur.data;
+    if (!target || target.text !== s.origText) throw new Error("stale-suggestion");
+    // atomic check-and-set: a concurrent edit/hide changes the ETag and this PUT fails with stale-suggestion
+    await rtdb(`/notes/${s.chuparId}`, { method: "PUT", body: { ...target, text: s.suggestedText }, token, ifMatch: cur.etag });
+    patch["/meta/version"] = SV_INC;
+  }
+  await multiPatch(patch);
+  }
