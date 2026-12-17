@@ -173,7 +173,12 @@ function showFeed(title, list, subs, emptyMsg) {
   $("#title").textContent = title; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
   $("#subs").innerHTML = subs && subs.length > 1 ? [["", "הכל"], ...subs.map((x) => [x, x])].map(([v, l]) => `<button class="chip ${v === sub ? "on" : ""}" data-sub="${esc(v)}">${esc(l)}</button>`).join("") : "";
   $("#count").textContent = list.length;
-  $("#empty").hidden = list.length > 0; $("#empty").innerHTML = IC.empty; $("#randomBtn").hidden = route.t === "me"; $("#meOut").hidden = route.t !== "me";
+  $("#empty").hidden = list.length > 0;
+  $("#empty").innerHTML = emptyMsg
+    ? `${IC.empty}<span class="emsg">${emptyMsg}</span><button class="bigplus" id="emptyAdd" type="button">${IC.plus}<span>הוספת צ'ופר</span></button>`
+    : IC.empty;
+  const ea = $("#emptyAdd"); if (ea) ea.onclick = () => $("#addBtn").click();
+  $("#randomBtn").hidden = route.t === "me" || !!emptyMsg; $("#meOut").hidden = route.t !== "me";
   window.scrollTo(0, 0); more(); more();
 }
 function router() {
@@ -196,7 +201,9 @@ function router() {
     route = { t: "me" }; renderMe();
   } else if (h.startsWith("/q/")) {
     const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
-    showFeed(`"${decodeURIComponent(h.slice(3))}"`, all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q)), null);
+    const found = all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q));
+    if (!found.length && lastLoggedSearch !== q) { lastLoggedSearch = q; S.logSearch(decodeURIComponent(h.slice(3))); }
+    showFeed(`"${decodeURIComponent(h.slice(3))}"`, found, null, found.length ? null : "אין עדיין צ'ופרים כאלה.<br>יש לכם אחד? מוזמנים להעלות.");
   } else {
     route = { t: "home" }; sub = ""; home();
     $("#print").hidden = true;
@@ -205,6 +212,7 @@ function router() {
   }
 }
 let meTab = "marks";
+let lastLoggedSearch = "";
 const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil]];
 const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים" };
 const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';

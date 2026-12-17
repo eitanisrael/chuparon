@@ -315,6 +315,19 @@ export async function track(id, type) {
     await f.fs.addDoc(f.fs.collection(f.db, "events"), { chuparId: id, type, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
   } catch (e) { /* tracking never blocks the UI */ }
 }
+// תיעוד חיפוש בלי תוצאות בלבד, למסך הנתונים
+export async function logSearch(query) {
+  const q = String(query || "").trim().slice(0, 80);
+  if (!q) return;
+  const day = new Date().toISOString().slice(0, 10);
+  if (demo) {
+    const e = ls("demo_events", []); e.push({ type: "search", query: q, results: 0, day, ts: Date.now() }); sv("demo_events", e.slice(-5000)); return;
+  }
+  try {
+    const f = await loadFb();
+    await f.fs.addDoc(f.fs.collection(f.db, "events"), { type: "search", query: q, results: 0, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
+  } catch (e) { /* tracking never blocks the UI */ }
+}
 export async function listEvents(days = 30) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   if (demo) return ls("demo_events", []).filter((e) => e.day >= since);

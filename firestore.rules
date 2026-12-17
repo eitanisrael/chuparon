@@ -22,8 +22,13 @@ service cloud.firestore {
       allow delete: if admin();
     }
     match /events/{id} {
-      allow create: if request.resource.data.keys().hasOnly(["chuparId","type","day","ts","uid"])
-        && request.resource.data.type in ["view","copy","share","download","random","like"];
+      allow create: if (request.resource.data.keys().hasOnly(["chuparId","type","day","ts","uid"])
+          && request.resource.data.type in ["view","copy","share","download","random","like"])
+        || (request.resource.data.keys().hasOnly(["type","query","results","day","ts","uid"])
+          && request.resource.data.type == "search"
+          && request.resource.data.query is string
+          && request.resource.data.query.size() > 0 && request.resource.data.query.size() <= 80
+          && request.resource.data.results == 0);
       allow read: if admin();
     }
     // personal bookmarks and likes: only the owner

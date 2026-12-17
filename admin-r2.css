@@ -65,3 +65,30 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .empty{text-align:center;color:var(--mut);padding:40px 0;font-size:15px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--y);font-weight:700;padding:10px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.dlegend{font-size:11px;color:var(--mut);margin:-6px 2px 8px}
+.delta{display:block;font-size:11px;font-weight:800;margin-top:2px}
+.delta.up{color:#1f6f5c}.delta.down{color:#b03a1e}
+.crow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--sep);font-size:15px}
+.crow .cn{font-weight:700;width:64px;flex:none}
+.cbar{flex:1;height:12px;background:#f0e6c8;border-radius:99px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--y);border-radius:99px}
+.crow .ns{font-size:13px;color:var(--mut);white-space:nowrap}
+.crow .ns b{color:var(--ink)}
+
+/* עמודות מספרים קבועות: צפיות | העתקות, מופרדות בקו */
+.legend,.nums{display:grid;grid-template-columns:52px 1px 52px;column-gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.legend{font-size:11px;color:var(--mut);margin-inline-start:auto;width:fit-content;padding:4px 2px 2px}
+.legend span{text-align:center}
+.nums{white-space:nowrap}
+.nums b{font-weight:800;color:var(--ink);text-align:center}
+.nums span{font-weight:500;color:var(--mut);text-align:center}
+.nums .sep{width:1px;height:16px;background:var(--sep)}
+
+.cread{display:flex;gap:18px;align-items:baseline;min-height:24px;padding:10px 2px 0;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cread>b{color:var(--ink);font-weight:800}
+.cread span b{color:var(--ink);font-weight:800}
+.chart{touch-action:pan-y}
+.chart i{cursor:pointer;transition:opacity .15s}
+.chart i.dim{opacity:.16}
+.chart i.sel{background:var(--y);outline:2px solid var(--ink);outline-offset:-2px}

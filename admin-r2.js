@@ -96,25 +96,63 @@ function viewFix(id) {
 
 function viewStats() {
   const approved = all.filter((c) => c.status === "approved");
-  const cnt = (t) => ev.filter((e) => e.type === t).length;
-  const days = []; for (let i = 29; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));
-  const per = days.map((d) => ev.filter((e) => e.day === d).length), mx = Math.max(1, ...per);
-  const by = {}; ev.forEach((e) => { (by[e.chuparId] ||= { view: 0, copy: 0, share: 0, download: 0 })[e.type]++; });
-  const rows = approved.map((c) => ({ c, s: by[c.id] || {} })).filter((r) => (r.s.view || 0) + (r.s.copy || 0) + (r.s.share || 0) > 0)
-    .sort((a, b) => ((b.s.copy || 0) + (b.s.share || 0)) * 3 + (b.s.view || 0) - (((a.s.copy || 0) + (a.s.share || 0)) * 3 + (a.s.view || 0))).slice(0, 10);
+  const dayStr = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const cur = ev.filter((e) => e.day >= dayStr(29));
+  const prev = ev.filter((e) => e.day >= dayStr(59) && e.day < dayStr(29));
+  const cnt = (arr, t) => arr.filter((e) => e.type === t).length;
+  const delta = (t) => { const a = cnt(cur, t), b = cnt(prev, t); if (!b) return "";
+    const p = Math.round(((a - b) / b) * 100);
+    return `<small class="delta ${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</small>`; };
+  const days = []; for (let i = 29; i >= 0; i--) days.push(dayStr(i));
+  const per = days.map((d) => cur.filter((e) => e.day === d && e.type !== "search").length), mx = Math.max(1, ...per);
+  const by = {}; cur.forEach((e) => { if (e.chuparId) (by[e.chuparId] ||= { view: 0, copy: 0, share: 0 })[e.type] = ((by[e.chuparId] || {})[e.type] || 0) + 1; });
+  const rows = approved.map((c) => ({ c, s: by[c.id] || {} })).filter((r) => (r.s.view || 0) > 0)
+    .sort((a, b) => (b.s.view || 0) - (a.s.view || 0)).slice(0, 5);
+  const cats = {};
+  approved.forEach((c) => { const s = by[c.id] || {}; const k = c.category || "אחר";
+    (cats[k] ||= { view: 0, copy: 0 }); cats[k].view += s.view || 0; cats[k].copy += s.copy || 0; });
+  const catRows = Object.entries(cats).sort((a, b) => b[1].view - a[1].view);
+  const cmx = Math.max(1, ...catRows.map(([, v]) => v.view));
+  const dead = approved.filter((c) => !(by[c.id] && by[c.id].view));
+  const searches = {};
+  cur.filter((e) => e.type === "search" && e.results === 0).forEach((e) => { searches[e.query] = (searches[e.query] || 0) + 1; });
+  const sRows = Object.entries(searches).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const wd = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
+  const conv = cnt(cur, "view") ? Math.round(((cnt(cur, "copy") + cnt(cur, "share")) / cnt(cur, "view")) * 100) : 0;
   $("#app").innerHTML = `<h1>30 הימים האחרונים</h1>
+    ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
     <div class="stats">
-      <div class="stat"><b>${cnt("view").toLocaleString("he-IL")}</b><span>צפיות</span></div>
-      <div class="stat"><b>${cnt("copy")}</b><span>העתקות</span></div>
-      <div class="stat"><b>${cnt("share")}</b><span>שיתופים</span></div>
-      <div class="stat"><b>${approved.reduce((n, c) => n + Math.max(0, c.likes || 0), 0)}</b><span>לייקים</span></div>
+      <div class="stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span>צפיות</span>${delta("view")}</div>
+      <div class="stat"><b>${cnt(cur, "copy")}</b><span>העתקות</span>${delta("copy")}</div>
+      <div class="stat"><b>${cnt(cur, "share")}</b><span>שיתופים</span>${delta("share")}</div>
+      <div class="stat"><b>${conv}%</b><span>העתיקו או שיתפו מהצופים</span></div>
     </div>
-    <div class="chart">${per.map((n) => `<i style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}</div>
+    <div class="cread" id="cread"></div>
+    <div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}</div>
     <div class="days">${days.map((d, i) => `<span>${i % 7 === 0 ? wd[new Date(d).getDay()] : ""}</span>`).join("")}</div>
-    <h2>הפופולריים</h2>
-    <div>${rows.length ? rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="ns"><b>${s.view || 0}</b> צפיות · <b>${s.copy || 0}</b> העתקות · <b>${Math.max(0, c.likes || 0)}</b> לייקים</span></div>`).join("") : '<div class="empty">עדיין אין נתונים</div>'}</div>
+    <h2>לפי קטגוריה</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
+    <div>${catRows.map(([k, v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${Math.round((v.view / cmx) * 100)}%"></i></span><span class="nums"><b>${v.view}</b><i class="sep"></i><span>${v.copy}</span></span></div>`).join("")}</div>
+    <h2>הפופולריים</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
+    <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${s.view || 0}</b><i class="sep"></i><span>${s.copy || 0}</span></span></div>`).join("")}</div>
+    <h2>חיפושים בלי תוצאות</h2>
+    <div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>
+    <h2>בלי צפיות ב-30 יום (${dead.length})</h2>
+    <div>${dead.length ? dead.map((c) => `<div class="tr"><span class="nm">${esc(nameOf(c))}</span><span class="ns">${esc(c.category || "")}</span></div>`).join("") : '<div class="empty">אין</div>'}</div>
     <div class="foot">${usageLine()}</div>`;
+  const bars = [...document.querySelectorAll("#chart i")];
+  const dayNums = days.map((d) => { const de = cur.filter((e) => e.day === d);
+    return { d, view: cnt(de, "view"), copy: cnt(de, "copy"), share: cnt(de, "share") }; });
+  const pick = (i) => {
+    bars.forEach((b, j) => { b.classList.toggle("sel", j === i); b.classList.toggle("dim", j !== i); });
+    const n = dayNums[i], dt = new Date(n.d + "T12:00:00");
+    const label = i === days.length - 1 ? "היום" : `יום ${wd[dt.getDay()]}׳ · ${dt.getDate()}.${dt.getMonth() + 1}`;
+    $("#cread").innerHTML = `<b>${label}</b><span><b>${n.view}</b> צפיות</span><span><b>${n.copy}</b> העתקות</span><span><b>${n.share}</b> שיתופים</span>`;
+  };
+  bars.forEach((b, i) => {
+    b.addEventListener("pointerenter", () => pick(i));
+    b.addEventListener("pointerdown", () => pick(i));
+  });
+  pick(days.length - 1);
 }
 const usageLine = () => {
   if (!usage) return "";
@@ -154,7 +192,7 @@ window.addEventListener("hashchange", route);
 
 async function load() {
   all = await S.listAll();
-  S.listEvents(30).then((rows) => { ev = rows; if ((location.hash || "").startsWith("#/stats")) viewStats(); }).catch(() => {});
+  S.listEvents(60).then((rows) => { ev = rows; if ((location.hash || "").startsWith("#/stats")) viewStats(); }).catch(() => {});
   try { sugs = await S.listSuggestions(); } catch { sugs = []; }
   try { usage = await S.getUsage(); } catch { usage = null; }
 }
