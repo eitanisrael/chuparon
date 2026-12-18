@@ -6,6 +6,7 @@ const IC_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 let all = [], ev = [], sugs = [], sugsAll = [], usage = null;
 let moreOpen = false; // "עוד נתונים" בתוך כרטיס הסטטיסטיקות
 let ready = false, evReady = false; // שלד מוצג עד שהנתונים באמת הגיעו
+let defaulted = false; // בחירת מסך ברירת מחדל – פעם אחת בכניסה
 const openSec = { overview: true, cats: false, pop: false, search: false, dead: false }; // העיקר פתוח, המשני מקופל
 
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); };
@@ -295,6 +296,10 @@ async function load() {
     S.getUsage().catch(() => null),
   ]);
   all = a; sugs = s; sugsAll = sa; usage = u; ready = true;
+  // כניסה בלי hash מפורש ואין מה לטפל – נפתח בנתונים, לא בטיפול ריק
+  if (!defaulted) { defaulted = true;
+    if ((!location.hash || location.hash === "#/") && !queueItems().length)
+      history.replaceState(null, "", "#/stats"); }
   route();
   await pEv;
 }
