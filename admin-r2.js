@@ -39,7 +39,8 @@ function queueItems() {
 const skRows = (n) => Array.from({ length: n }, () => '<div class="skrow"><i class="skb w60"></i><i class="skb w18"></i></div>').join("");
 function viewSkeleton(kind) {
   const body = kind === "stats"
-    ? `<div class="skcard"><div class="skstats">${'<div><i class="skb num"></i><i class="skb lab"></i></div>'.repeat(4)}</div></div>
+    ? `<div class="skcard"><div class="skhero"><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div>
+       <div class="skrow3">${'<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(2)}<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div></div></div>
        <div class="skcard"><i class="skb cardttl"></i>
          <div class="skchart">${[35, 55, 40, 70, 48, 62, 100, 58, 44, 66, 52, 74, 46, 60].map((h) => `<i style="height:${h}%"></i>`).join("")}</div>
          <div class="skday">${'<div><i class="skb dnum"></i><i class="skb lab"></i></div>'.repeat(3)}</div></div>
@@ -124,7 +125,8 @@ function viewStats() {
   const cur = ev.filter((e) => e.day >= dayStr(29));
   const prev = ev.filter((e) => e.day >= dayStr(59) && e.day < dayStr(29));
   const cnt = (arr, t) => arr.filter((e) => e.type === t).length;
-  const delta = (t) => { const a = cnt(cur, t), b = cnt(prev, t); if (!b) return "";
+  const delta = (t) => { const a = cnt(cur, t), b = cnt(prev, t);
+    if (!b) return '<small class="delta none">▲ 0%</small>'; // מקום שמור, היישור לא זז
     const p = Math.round(((a - b) / b) * 100);
     return `<small class="delta ${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</small>`; };
   const days = []; for (let i = 29; i >= 0; i--) days.push(dayStr(i));
@@ -147,12 +149,14 @@ function viewStats() {
   $("#app").innerHTML = `<h1>30 הימים האחרונים</h1>
     ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
     ${sec("overview", "סיכום וגרף", "", `<div class="ov">
-    <div class="card statscard"><div class="stats">
-      <div class="stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span>צפיות</span>${delta("view")}</div>
-      <div class="stat"><b>${cnt(cur, "copy")}</b><span>העתקות</span>${delta("copy")}</div>
-      <div class="stat"><b>${cnt(cur, "share")}</b><span>שיתופים</span>${delta("share")}</div>
-      <div class="stat"><b>${conv}%</b><span>העתיקו/שיתפו</span></div>
-    </div></div>
+    <div class="card statscard">
+      <div class="hero stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span class="lab">צפיות</span>${delta("view")}</div>
+      <div class="row3">
+        <div class="stat"><b>${cnt(cur, "copy").toLocaleString("he-IL")}</b><span class="lab">העתקות</span>${delta("copy")}</div><i class="vsep"></i>
+        <div class="stat"><b>${cnt(cur, "share").toLocaleString("he-IL")}</b><span class="lab">שיתופים</span>${delta("share")}</div><i class="vsep"></i>
+        <div class="stat"><b>${conv}%</b><span class="lab">העתיקו/שיתפו</span><small class="delta none">▲ 0%</small></div>
+      </div>
+    </div>
     <div class="card chartcard">
       <div class="cardttl">לפי יום</div>
       <div class="chartwrap"><div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}<div class="ctip" id="ctip"></div></div></div>
