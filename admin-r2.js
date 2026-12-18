@@ -4,6 +4,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const IC_LOGIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>';
 const IC_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg>';
 let all = [], ev = [], sugs = [], usage = null;
+let ready = false, evReady = false; // שלד מוצג עד שהנתונים באמת הגיעו
+const openSec = { overview: true, cats: false, pop: false, search: false, dead: false }; // העיקר פתוח, המשני מקופל
 
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); };
 const tsOf = (c) => { const v = c.createdAt || c.ts || 0; return typeof v === "number" ? v : (Date.parse(v) || 0); };
@@ -32,6 +34,28 @@ function queueItems() {
   const f = sugs.map((s) => ({ kind: "fix", id: s.id, ts: s.ts || 0, s }));
   return [...p, ...f].sort((a, b) => b.ts - a.ts);
 }
+
+// שלד טעינה בצורת המסך האמיתי, כמו שלד הצ'ופרים באתר
+const skRows = (n) => Array.from({ length: n }, () => '<div class="skrow"><i class="skb w60"></i><i class="skb w18"></i></div>').join("");
+function viewSkeleton(kind) {
+  const body = kind === "stats"
+    ? `<div class="skcard"><div class="skstats">${'<div><i class="skb num"></i><i class="skb lab"></i></div>'.repeat(4)}</div></div>
+       <div class="skcard"><i class="skb cardttl"></i>
+         <div class="skchart">${[35, 55, 40, 70, 48, 62, 100, 58, 44, 66, 52, 74, 46, 60].map((h) => `<i style="height:${h}%"></i>`).join("")}</div>
+         <div class="skday">${'<div><i class="skb dnum"></i><i class="skb lab"></i></div>'.repeat(3)}</div></div>
+       ${'<div class="sksec"><i class="skb w40"></i><i class="skb chev"></i></div>'.repeat(4)}`
+    : (kind === "content" ? '<div class="sksearch"></div>' : "") + skRows(6);
+  $("#app").innerHTML = `<div class="skwrap" aria-busy="true" aria-label="טוען"><i class="skb title"></i>${body}</div>`;
+}
+
+// מקטע מתקפל במסך הנתונים: כותרת + חץ, גוף נפתח/נסגר
+const sec = (id, title, hint, body) => `
+  <section class="sec ${openSec[id] ? "open" : ""}" data-sec="${id}">
+    <button class="sechead" data-secbtn="${id}" aria-expanded="${openSec[id]}">
+      <span class="secttl">${title}</span>${hint ? `<span class="sechint">${hint}</span>` : ""}<span class="sechev" aria-hidden="true"></span>
+    </button>
+    <div class="secbody"><div class="secinner">${body}</div></div>
+  </section>`;
 
 function viewQueue() {
   const items = queueItems();
@@ -119,25 +143,28 @@ function viewStats() {
   const sRows = Object.entries(searches).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const wd = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
   const conv = cnt(cur, "view") ? Math.round(((cnt(cur, "copy") + cnt(cur, "share")) / cnt(cur, "view")) * 100) : 0;
+  const sTotal = sRows.reduce((a, [, n]) => a + n, 0);
   $("#app").innerHTML = `<h1>30 הימים האחרונים</h1>
     ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
-    <div class="stats">
+    ${sec("overview", "סיכום וגרף", "", `<div class="ov">
+    <div class="card statscard"><div class="stats">
       <div class="stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span>צפיות</span>${delta("view")}</div>
       <div class="stat"><b>${cnt(cur, "copy")}</b><span>העתקות</span>${delta("copy")}</div>
       <div class="stat"><b>${cnt(cur, "share")}</b><span>שיתופים</span>${delta("share")}</div>
       <div class="stat"><b>${conv}%</b><span>העתיקו/שיתפו</span></div>
-    </div>
-    <div class="cread" id="cread"></div>
-    <div class="chartwrap"><div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}<div class="ctip" id="ctip"></div></div></div>
-    <div class="days">${days.map((d, i) => { const dt = new Date(d + "T12:00:00"); return `<span>${i % 7 === 0 ? dt.getDate() + "." + (dt.getMonth() + 1) : ""}</span>`; }).join("")}</div>
-    <h2>לפי קטגוריה</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
-    <div>${catRows.map(([k, v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${v.view ? `max(12px,${Math.round((v.view / cmx) * 100)}%)` : 0}"></i></span><span class="nums"><b>${v.view.toLocaleString("he-IL")}</b><i class="sep"></i><span>${v.copy.toLocaleString("he-IL")}</span></span></div>`).join("")}</div>
-    <h2>הפופולריים</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
-    <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${(s.view || 0).toLocaleString("he-IL")}</b><i class="sep"></i><span>${(s.copy || 0).toLocaleString("he-IL")}</span></span></div>`).join("")}</div>
-    <h2>חיפושים בלי תוצאות</h2>
-    <div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>
-    <h2>בלי צפיות ב-30 יום (${dead.length})</h2>
-    <div>${dead.length ? dead.map((c) => `<div class="tr"><span class="nm">${esc(nameOf(c))}</span><span class="ns">${esc(c.category || "")}</span></div>`).join("") : '<div class="empty">אין</div>'}</div>
+    </div></div>
+    <div class="card chartcard">
+      <div class="cardttl">לפי יום</div>
+      <div class="chartwrap"><div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}<div class="ctip" id="ctip"></div></div></div>
+      <div class="days">${days.map((d, i) => { const dt = new Date(d + "T12:00:00"); return `<span>${i % 7 === 0 ? dt.getDate() + "." + (dt.getMonth() + 1) : ""}</span>`; }).join("")}</div>
+      <div class="cread" id="cread"></div>
+    </div></div>`)}
+    ${sec("cats", "לפי קטגוריה", "", `<div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
+    <div>${catRows.map(([k, v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${v.view ? `max(12px,${Math.round((v.view / cmx) * 100)}%)` : 0}"></i></span><span class="nums"><b>${v.view.toLocaleString("he-IL")}</b><i class="sep"></i><span>${v.copy.toLocaleString("he-IL")}</span></span></div>`).join("")}</div>`)}
+    ${sec("pop", "הפופולריים", "", `<div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
+    <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${(s.view || 0).toLocaleString("he-IL")}</b><i class="sep"></i><span>${(s.copy || 0).toLocaleString("he-IL")}</span></span></div>`).join("")}</div>`)}
+    ${sec("search", "חיפושים בלי תוצאות", sTotal || "", `<div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
+    ${sec("dead", "בלי צפיות ב-30 יום", dead.length || "", `<div>${dead.length ? dead.map((c) => `<div class="tr"><span class="nm">${esc(nameOf(c))}</span><span class="ns">${esc(c.category || "")}</span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
     <div class="foot">${usageLine()}</div>`;
   const bars = [...document.querySelectorAll("#chart i")];
   const dayNums = days.map((d) => { const de = cur.filter((e) => e.day === d);
@@ -165,6 +192,13 @@ function viewStats() {
   $("#chart").addEventListener("pointerdown", pickAt);
   $("#chart").addEventListener("pointermove", pickAt);
   pick(days.length - 1);
+  document.querySelectorAll("[data-secbtn]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.secbtn;
+    openSec[id] = !openSec[id];
+    b.setAttribute("aria-expanded", openSec[id]);
+    b.closest(".sec").classList.toggle("open", openSec[id]);
+    if (id === "overview" && openSec[id]) { curPick = -1; pick(days.length - 1); } // מיקום תווית התאריך מחושב מחדש
+  });
 }
 const usageLine = () => {
   if (!usage) return "";
@@ -193,6 +227,7 @@ function route() {
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on",
     (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content"))));
   $("#app").onclick = null;
+  if (!ready || (h.startsWith("#/stats") && !evReady)) { viewSkeleton(h.startsWith("#/stats") ? "stats" : h.startsWith("#/content") ? "content" : "queue"); return; }
   if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
   else if (h.startsWith("#/stats")) viewStats();
@@ -203,10 +238,17 @@ function route() {
 window.addEventListener("hashchange", route);
 
 async function load() {
-  all = await S.listAll();
-  S.listEvents(60).then((rows) => { ev = rows; if ((location.hash || "").startsWith("#/stats")) viewStats(); }).catch(() => {});
-  try { sugs = await S.listSuggestions(); } catch { sugs = []; }
-  try { usage = await S.getUsage(); } catch { usage = null; }
+  // הכול במקביל, לא בזה אחר זה; כל חלק מחליף את השלד כשהוא מגיע
+  const pEv = S.listEvents(60).then((rows) => { ev = rows; evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); })
+    .catch(() => { evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); });
+  const [a, s, u] = await Promise.all([
+    S.listAll(),
+    S.listSuggestions().catch(() => []),
+    S.getUsage().catch(() => null),
+  ]);
+  all = a; sugs = s; usage = u; ready = true;
+  route();
+  await pEv;
 }
 
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
@@ -215,6 +257,7 @@ S.onUser((u) => {
   $("#authBtn").title = u ? (u.name || u.email || "") : "התחברות";
   const ok = S.isAdmin();
   $("#app").hidden = !ok; $("#gate").hidden = ok; $("#nav").hidden = !ok;
-  if (ok) load().then(route).catch(() => {});
+  if (ok) { route(); load().catch(() => {}); } // שלד מיד, נתונים כשיגיעו
+  else { ready = false; evReady = false; }
 });
 (async () => { await S.init(); if (S.demo) $("#demoBar").hidden = false; })();
