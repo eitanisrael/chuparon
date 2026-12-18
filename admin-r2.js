@@ -125,15 +125,15 @@ function viewStats() {
       <div class="stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span>צפיות</span>${delta("view")}</div>
       <div class="stat"><b>${cnt(cur, "copy")}</b><span>העתקות</span>${delta("copy")}</div>
       <div class="stat"><b>${cnt(cur, "share")}</b><span>שיתופים</span>${delta("share")}</div>
-      <div class="stat"><b>${conv}%</b><span>העתיקו או שיתפו מהצופים</span></div>
+      <div class="stat"><b>${conv}%</b><span>העתיקו/שיתפו</span></div>
     </div>
     <div class="cread" id="cread"></div>
-    <div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}</div>
-    <div class="days">${days.map((d, i) => `<span>${i % 7 === 0 ? wd[new Date(d).getDay()] : ""}</span>`).join("")}</div>
+    <div class="chartwrap"><div class="chart" id="chart">${per.map((n, i) => `<i data-i="${i}" style="height:${Math.max(2, (n / mx) * 100)}%"></i>`).join("")}<div class="ctip" id="ctip"></div></div></div>
+    <div class="days">${days.map((d, i) => { const dt = new Date(d + "T12:00:00"); return `<span>${i % 7 === 0 ? dt.getDate() + "." + (dt.getMonth() + 1) : ""}</span>`; }).join("")}</div>
     <h2>לפי קטגוריה</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
-    <div>${catRows.map(([k, v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${Math.round((v.view / cmx) * 100)}%"></i></span><span class="nums"><b>${v.view}</b><i class="sep"></i><span>${v.copy}</span></span></div>`).join("")}</div>
+    <div>${catRows.map(([k, v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${v.view ? `max(12px,${Math.round((v.view / cmx) * 100)}%)` : 0}"></i></span><span class="nums"><b>${v.view.toLocaleString("he-IL")}</b><i class="sep"></i><span>${v.copy.toLocaleString("he-IL")}</span></span></div>`).join("")}</div>
     <h2>הפופולריים</h2><div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>
-    <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${s.view || 0}</b><i class="sep"></i><span>${s.copy || 0}</span></span></div>`).join("")}</div>
+    <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${(s.view || 0).toLocaleString("he-IL")}</b><i class="sep"></i><span>${(s.copy || 0).toLocaleString("he-IL")}</span></span></div>`).join("")}</div>
     <h2>חיפושים בלי תוצאות</h2>
     <div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>
     <h2>בלי צפיות ב-30 יום (${dead.length})</h2>
@@ -142,16 +142,28 @@ function viewStats() {
   const bars = [...document.querySelectorAll("#chart i")];
   const dayNums = days.map((d) => { const de = cur.filter((e) => e.day === d);
     return { d, view: cnt(de, "view"), copy: cnt(de, "copy"), share: cnt(de, "share") }; });
+  let curPick = -1;
   const pick = (i) => {
+    if (i === curPick) return;
+    curPick = i;
     bars.forEach((b, j) => { b.classList.toggle("sel", j === i); b.classList.toggle("dim", j !== i); });
     const n = dayNums[i], dt = new Date(n.d + "T12:00:00");
-    const label = i === days.length - 1 ? "היום" : `יום ${wd[dt.getDay()]}׳ · ${dt.getDate()}.${dt.getMonth() + 1}`;
-    $("#cread").innerHTML = `<b>${label}</b><span><b>${n.view}</b> צפיות</span><span><b>${n.copy}</b> העתקות</span><span><b>${n.share}</b> שיתופים</span>`;
+    const label = i === days.length - 1 ? "היום" : `${wd[dt.getDay()]}׳ · ${dt.getDate()}.${dt.getMonth() + 1}`;
+    $("#cread").innerHTML = `<div class="cnums"><span><b>${n.view.toLocaleString("he-IL")}</b><small>צפיות</small></span><span><b>${n.copy}</b><small>העתקות</small></span><span><b>${n.share}</b><small>שיתופים</small></span></div>`;
+    const tip = $("#ctip");
+    tip.textContent = label;
+    const cw = $("#chart").clientWidth, half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(cw - half - 2, Math.max(half + 2, ((i + 0.5) / days.length) * cw)) + "px";
+    tip.style.bottom = `calc(${Math.max(2, (per[i] / mx) * 100)}% + 6px)`;
   };
-  bars.forEach((b, i) => {
-    b.addEventListener("pointerenter", () => pick(i));
-    b.addEventListener("pointerdown", () => pick(i));
-  });
+  // גרירת אצבע: במגע pointerenter לא עובר בין עמודות (implicit pointer capture),
+  // לכן מחשבים את היום ממיקום האצבע על הגרף עצמו
+  const pickAt = (e) => {
+    const r = $("#chart").getBoundingClientRect();
+    pick(Math.min(days.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * days.length))));
+  };
+  $("#chart").addEventListener("pointerdown", pickAt);
+  $("#chart").addEventListener("pointermove", pickAt);
   pick(days.length - 1);
 }
 const usageLine = () => {
