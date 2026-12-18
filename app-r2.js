@@ -202,7 +202,7 @@ function router() {
   } else if (h.startsWith("/q/")) {
     const q = decodeURIComponent(h.slice(3)).toLowerCase(); route = { t: "q", q };
     const found = all.filter((c) => (c.title + " " + c.text + " " + c.category).toLowerCase().includes(q));
-    if (!found.length && lastLoggedSearch !== q) { lastLoggedSearch = q; S.logSearch(decodeURIComponent(h.slice(3))); }
+    if (loaded) S.logSearch(decodeURIComponent(h.slice(3)), found.length); // פעם אחת לשאילתה בסשן, בתוך store
     showFeed(`"${decodeURIComponent(h.slice(3))}"`, found, null, found.length ? null : "אין עדיין צ'ופרים כאלה.<br>יש לכם אחד? מוזמנים להעלות.");
   } else {
     route = { t: "home" }; sub = ""; home();
@@ -212,7 +212,6 @@ function router() {
   }
 }
 let meTab = "marks";
-let lastLoggedSearch = "";
 const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil]];
 const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים" };
 const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -660,6 +659,7 @@ $("#addForm").addEventListener("submit", async (e) => {
     home(); router();
   };
   S.init().catch(() => {});
+  S.logEnter(); // כניסה אחת לסשן בלבד, למסך הנתונים
   if (S.demo) $("#demoBar").hidden = false;
   refresh(await S.listApproved(), S.contentState);
   S.watchContent(refresh);

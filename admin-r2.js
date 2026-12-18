@@ -3,7 +3,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const IC_LOGIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>';
 const IC_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg>';
-let all = [], ev = [], sugs = [], usage = null;
+let all = [], ev = [], sugs = [], sugsAll = [], usage = null;
+let moreOpen = false; // "עוד נתונים" בתוך כרטיס הסטטיסטיקות
 let ready = false, evReady = false; // שלד מוצג עד שהנתונים באמת הגיעו
 const openSec = { overview: true, cats: false, pop: false, search: false, dead: false }; // העיקר פתוח, המשני מקופל
 
@@ -39,8 +40,9 @@ function queueItems() {
 const skRows = (n) => Array.from({ length: n }, () => '<div class="skrow"><i class="skb w60"></i><i class="skb w18"></i></div>').join("");
 function viewSkeleton(kind) {
   const body = kind === "stats"
-    ? `<div class="skcard"><div class="skhero"><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div>
-       <div class="skrow3">${'<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(2)}<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div></div></div>
+    ? `<div class="skcard"><div class="skheroes">${'<div><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(1)}<div><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div></div>
+       <div class="skrow3">${'<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(2)}<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div></div>
+       <div class="skmore"><i class="skb w40"></i><i class="skb chev"></i></div></div>
        <div class="skcard"><i class="skb cardttl"></i>
          <div class="skchart">${[35, 55, 40, 70, 48, 62, 100, 58, 44, 66, 52, 74, 46, 60].map((h) => `<i style="height:${h}%"></i>`).join("")}</div>
          <div class="skday">${'<div><i class="skb dnum"></i><i class="skb lab"></i></div>'.repeat(3)}</div></div>
@@ -125,12 +127,19 @@ function viewStats() {
   const cur = ev.filter((e) => e.day >= dayStr(29));
   const prev = ev.filter((e) => e.day >= dayStr(59) && e.day < dayStr(29));
   const cnt = (arr, t) => arr.filter((e) => e.type === t).length;
-  const delta = (t) => { const a = cnt(cur, t), b = cnt(prev, t);
+  // שינוי מול התקופה הקודמת; invert = ירידה היא טוב (חיפושים בלי תוצאות)
+  const deltaVal = (a, b, invert = false) => {
     if (!b) return '<small class="delta none">▲ 0%</small>'; // מקום שמור, היישור לא זז
     const p = Math.round(((a - b) / b) * 100);
-    return `<small class="delta ${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</small>`; };
+    const good = invert ? p <= 0 : p >= 0;
+    return `<small class="delta ${good ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</small>`; };
+  const delta = (t, invert = false) => deltaVal(cnt(cur, t), cnt(prev, t), invert);
+  const fmt = (n) => n.toLocaleString("he-IL");
+  const stat = (v, lab, d) => `<div class="stat"><b>${v}</b><span class="lab">${lab}</span>${d || '<small class="delta none">▲ 0%</small>'}</div>`;
+  const row3 = (a, b, c) => `<div class="row3">${a}<i class="vsep"></i>${b}<i class="vsep"></i>${c}</div>`;
   const days = []; for (let i = 29; i >= 0; i--) days.push(dayStr(i));
-  const per = days.map((d) => cur.filter((e) => e.day === d && e.type !== "search").length), mx = Math.max(1, ...per);
+  const GRAPH_TYPES = ["view", "copy", "share", "download", "random", "like"]; // כמו קודם; כניסות/מועדפים/חיפושים לא מנפחים את הגרף
+  const per = days.map((d) => cur.filter((e) => e.day === d && GRAPH_TYPES.includes(e.type)).length), mx = Math.max(1, ...per);
   const by = {}; cur.forEach((e) => { if (e.chuparId) (by[e.chuparId] ||= { view: 0, copy: 0, share: 0 })[e.type] = ((by[e.chuparId] || {})[e.type] || 0) + 1; });
   const rows = approved.map((c) => ({ c, s: by[c.id] || {} })).filter((r) => (r.s.view || 0) > 0)
     .sort((a, b) => (b.s.view || 0) - (a.s.view || 0)).slice(0, 5);
@@ -144,17 +153,49 @@ function viewStats() {
   cur.filter((e) => e.type === "search" && e.results === 0).forEach((e) => { searches[e.query] = (searches[e.query] || 0) + 1; });
   const sRows = Object.entries(searches).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const wd = ["א", "ב", "ג", "ד", "ה", "ו", "ש"];
-  const conv = cnt(cur, "view") ? Math.round(((cnt(cur, "copy") + cnt(cur, "share")) / cnt(cur, "view")) * 100) : 0;
-  const sTotal = sRows.reduce((a, [, n]) => a + n, 0);
+  const convOf = (arr) => cnt(arr, "view") ? Math.round(((cnt(arr, "copy") + cnt(arr, "share")) / cnt(arr, "view")) * 100) : 0;
+  const conv = convOf(cur);
+  const zeroOf = (arr) => arr.filter((e) => e.type === "search" && e.results === 0).length;
+  const sTotal = zeroOf(cur);
+  // כניסות ומבקרים: מאירועי enter בלבד (אחד לסשן, עם מזהה מבקר מקומי)
+  const visitorsOf = (arr) => new Set(arr.filter((e) => e.type === "enter" && e.vid).map((e) => e.vid)).size;
+  // יחס פעולה: אחוז סשני הכניסה בתקופה שהייתה בהם העתקה או שיתוף באותו סשן
+  const actionOf = (arr) => {
+    const entered = new Set(arr.filter((e) => e.type === "enter" && e.sid).map((e) => e.sid));
+    if (!entered.size) return 0;
+    const acted = new Set(arr.filter((e) => (e.type === "copy" || e.type === "share") && entered.has(e.sid)).map((e) => e.sid));
+    return Math.round((acted.size / entered.size) * 100);
+  };
+  const inPeriod = (ts, from, to) => ts >= from && ts < to;
+  const now = Date.now(), d30 = 30 * 864e5;
+  const newOf = (from, to) => approved.filter((c) => inPeriod(tsOf(c), from, to)).length;
+  const sugOf = (from, to) => sugsAll.filter((x) => inPeriod(x.ts || 0, from, to));
+  const sugCur = sugOf(now - d30, now + 864e5);
+  const sugApproved = sugCur.filter((x) => x.status === "approved").length;
+  const topCat = catRows.length && catRows[0][1].view ? catRows[0][0] : "—";
+  const pendingCount = all.filter((c) => c.status === "pending").length;
   $("#app").innerHTML = `<h1>30 הימים האחרונים</h1>
     ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
     ${sec("overview", "סיכום וגרף", "", `<div class="ov">
     <div class="card statscard">
-      <div class="hero stat"><b>${cnt(cur, "view").toLocaleString("he-IL")}</b><span class="lab">צפיות</span>${delta("view")}</div>
-      <div class="row3">
-        <div class="stat"><b>${cnt(cur, "copy").toLocaleString("he-IL")}</b><span class="lab">העתקות</span>${delta("copy")}</div><i class="vsep"></i>
-        <div class="stat"><b>${cnt(cur, "share").toLocaleString("he-IL")}</b><span class="lab">שיתופים</span>${delta("share")}</div><i class="vsep"></i>
-        <div class="stat"><b>${conv}%</b><span class="lab">העתיקו/שיתפו</span><small class="delta none">▲ 0%</small></div>
+      <div class="heroes">
+        ${stat(fmt(cnt(cur, "view")), "צפיות", delta("view"))}<i class="vsep"></i>
+        ${stat(fmt(cnt(cur, "enter")), "כניסות", delta("enter"))}
+      </div>
+      ${row3(
+        stat(fmt(visitorsOf(cur)), "מבקרים", deltaVal(visitorsOf(cur), visitorsOf(prev))),
+        stat(actionOf(cur) + "%", "יחס פעולה", deltaVal(actionOf(cur), actionOf(prev))),
+        stat(fmt(cnt(cur, "copy")), "העתקות", delta("copy")))}
+      <div class="more ${moreOpen ? "open" : ""}" id="moreStats">
+        <button class="morehead" id="moreBtn" aria-expanded="${moreOpen}">
+          <span class="secttl">עוד נתונים</span><span class="sechev" aria-hidden="true"></span>
+        </button>
+        <div class="morebody"><div class="moreinner">
+          <div class="morerow">${stat(fmt(cnt(cur, "share")), "שיתופים", delta("share"))}<i class="vsep"></i>${stat(conv + "%", "העתיקו/שיתפו", deltaVal(conv, convOf(prev)))}<i class="vsep"></i>${stat(fmt(cnt(cur, "download")), "הורדות", delta("download"))}</div>
+          <div class="morerow">${stat(fmt(cnt(cur, "random")), "הגרלה", delta("random"))}<i class="vsep"></i>${stat(fmt(cnt(cur, "search")), "חיפושים", delta("search"))}<i class="vsep"></i>${stat(fmt(sTotal), "בלי תוצאות", deltaVal(zeroOf(cur), zeroOf(prev), true))}</div>
+          <div class="morerow">${stat(fmt(cnt(cur, "like")), "לייקים", delta("like"))}<i class="vsep"></i>${stat(fmt(cnt(cur, "bookmark")), "מועדפים", delta("bookmark"))}<i class="vsep"></i>${stat(fmt(newOf(now - d30, now + 864e5)), "צ'ופרים חדשים", deltaVal(newOf(now - d30, now + 864e5), newOf(now - 2 * d30, now - d30)))}</div>
+          <div class="morerow">${stat(fmt(pendingCount), "ממתינים")}<i class="vsep"></i>${stat(sugApproved + "/" + sugCur.length, "הצעות אושרו")}<i class="vsep"></i><div class="stat"><b class="txt">${esc(topCat)}</b><span class="lab">קטגוריה מובילה</span><small class="delta none">▲ 0%</small></div></div>
+        </div></div>
       </div>
     </div>
     <div class="card chartcard">
@@ -203,6 +244,8 @@ function viewStats() {
     b.closest(".sec").classList.toggle("open", openSec[id]);
     if (id === "overview" && openSec[id]) { curPick = -1; pick(days.length - 1); } // מיקום תווית התאריך מחושב מחדש
   });
+  const mb = $("#moreBtn");
+  if (mb) mb.onclick = () => { moreOpen = !moreOpen; $("#moreStats").classList.toggle("open", moreOpen); mb.setAttribute("aria-expanded", moreOpen); };
 }
 const usageLine = () => {
   if (!usage) return "";
@@ -245,12 +288,13 @@ async function load() {
   // הכול במקביל, לא בזה אחר זה; כל חלק מחליף את השלד כשהוא מגיע
   const pEv = S.listEvents(60).then((rows) => { ev = rows; evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); })
     .catch(() => { evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); });
-  const [a, s, u] = await Promise.all([
+  const [a, s, sa, u] = await Promise.all([
     S.listAll(),
     S.listSuggestions().catch(() => []),
+    S.listAllSuggestions().catch(() => []),
     S.getUsage().catch(() => null),
   ]);
-  all = a; sugs = s; usage = u; ready = true;
+  all = a; sugs = s; sugsAll = sa; usage = u; ready = true;
   route();
   await pEv;
 }

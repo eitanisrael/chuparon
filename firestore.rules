@@ -6,29 +6,40 @@ service cloud.firestore {
         && request.auth.token.email == "eitanisrael461@gmail.com"
         && request.auth.token.email_verified == true;
     }
+    // TEMPORARY FREEZE (Dec 2026): no new chuparim or suggestions accepted until the user re-enables them. To unfreeze, restore the original chuparim/suggestions rules from the rules version before this one.
     match /chuparim/{id} {
-      // approved items are public; authors can also read their own submissions
       allow read: if resource.data.status == "approved" || admin()
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
-      allow create: if admin() || (request.auth != null
-        && request.resource.data.status == "pending"
-        && request.resource.data.authorUid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500);
-      // anyone may bump a single counter
+      allow create: if false;
       allow update: if admin() || (resource.data.status == "approved"
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views","copies","shares","downloads","likes"])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1);
       allow delete: if admin();
     }
     match /events/{id} {
-      allow create: if (request.resource.data.keys().hasOnly(["chuparId","type","day","ts","uid"])
-          && request.resource.data.type in ["view","copy","share","download","random","like"])
-        || (request.resource.data.keys().hasOnly(["type","query","results","day","ts","uid"])
+      // sid = מזהה סשן אקראי, לקישור כניסה לפעולה; vid = מזהה מבקר מקומי אקראי
+      function validSid() {
+        return !("sid" in request.resource.data)
+          || (request.resource.data.sid is string
+            && request.resource.data.sid.size() >= 8 && request.resource.data.sid.size() <= 64);
+      }
+      allow create: if (request.resource.data.keys().hasOnly(["chuparId","type","sid","day","ts","uid"])
+          && request.resource.data.type in ["view","copy","share","download","random","like","bookmark"]
+          && request.resource.data.chuparId is string && request.resource.data.chuparId.size() <= 150
+          && validSid())
+        || (request.resource.data.keys().hasOnly(["type","query","results","sid","day","ts","uid"])
           && request.resource.data.type == "search"
           && request.resource.data.query is string
           && request.resource.data.query.size() > 0 && request.resource.data.query.size() <= 80
-          && request.resource.data.results == 0);
+          && request.resource.data.results is int
+          && request.resource.data.results >= 0 && request.resource.data.results <= 100000
+          && validSid())
+        || (request.resource.data.keys().hasOnly(["type","vid","sid","day","ts","uid"])
+          && request.resource.data.type == "enter"
+          && request.resource.data.vid is string
+          && request.resource.data.vid.size() >= 8 && request.resource.data.vid.size() <= 64
+          && request.resource.data.sid is string
+          && request.resource.data.sid.size() >= 8 && request.resource.data.sid.size() <= 64);
       allow read: if admin();
     }
     // personal bookmarks and likes: only the owner
@@ -47,27 +58,8 @@ service cloud.firestore {
         && request.resource.data.groupSize is int && request.resource.data.groupSize >= 0 && request.resource.data.groupSize <= 500;
     }
     match /suggestions/{id} {
-      function isValidTarget(d) {
-        let target = get(/databases/$(db)/documents/chuparim/$(d.chuparId));
-        return target.data.status == "approved" && target.data.text == d.origText;
-      }
-      function validSuggestion() {
-        let d = request.resource.data;
-        return request.auth != null
-          && d.keys().hasOnly(["chuparId", "origText", "suggestedText", "authorUid", "ts", "status"])
-          && d.authorUid == request.auth.uid && d.status == "pending" && d.ts == request.time
-          && d.chuparId is string && d.chuparId.matches('^[^/]{1,150}$')
-          && d.origText is string && d.origText.size() <= 2500
-          && d.suggestedText is string && d.suggestedText.size() <= 2500
-          && d.suggestedText.matches('[\\s\\S]*\\S[\\s\\S]*') && d.suggestedText != d.origText
-          && isValidTarget(d);
-      }
-      allow create: if validSuggestion();
       allow read: if admin() || (request.auth != null && resource.data.authorUid == request.auth.uid);
-      allow update: if admin() && resource.data.status == "pending"
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
-        && request.resource.data.status in ["approved", "rejected"];
-      allow delete: if admin();
+      allow create, update, delete: if false;
     }
   }
 }

@@ -160,3 +160,40 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .skb.w60{width:58%;height:16px}
 .skb.w18{width:52px;height:13px;flex:none}
 .sksearch{height:42px;border-radius:99px;background:rgba(17,17,17,.13);margin:2px 0 14px}
+
+/* כרטיס מורחב: שני מספרים ראשיים שווים, עוד נתונים מקופל בתוך הכרטיס */
+.heroes{display:grid;grid-template-columns:1fr 1px 1fr;align-items:start;padding-bottom:13px;border-bottom:1px solid var(--sep)}
+.heroes .stat{padding-inline:14px}
+.heroes .stat:first-child{padding-inline-start:0}
+.heroes .stat:last-child{padding-inline-end:0}
+.heroes .stat b{font-size:36px;letter-spacing:-.5px}
+.heroes .lab{font-size:12px}
+.heroes .delta{font-size:13px}
+.heroes .vsep{width:1px;align-self:stretch;background:var(--sep)}
+.more{margin-top:13px;border-top:1px solid var(--sep)}
+.morehead{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;font:inherit;padding:12px 0 2px;color:var(--ink);text-align:start;cursor:pointer}
+.morehead .secttl{font-size:14px}
+.more .sechev{transform:rotate(45deg)}
+.more.open .sechev{transform:rotate(135deg)}
+.morebody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.more.open .morebody{grid-template-rows:1fr}
+.moreinner{overflow:hidden;min-height:0}
+.morerow{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;align-items:start;padding:12px 0 2px}
+.morerow+.morerow{border-top:1px solid var(--sep);margin-top:10px}
+.morerow .stat{padding-inline:12px}
+.morerow .stat:first-child{padding-inline-start:0}
+.morerow .stat:last-child{padding-inline-end:0}
+.morerow .stat b{font-size:20px}
+.morerow .stat b.txt{font-size:19px;line-height:1.32;overflow:hidden;text-overflow:ellipsis}
+.morerow .vsep{width:1px;align-self:stretch;background:var(--sep)}
+
+/* שלד בצורת הכרטיס המורחב */
+.skheroes{display:grid;grid-template-columns:1fr 1px 1fr;align-items:start;padding-bottom:13px;border-bottom:1px solid var(--sep)}
+.skheroes>div{padding-inline:14px}
+.skheroes>div:first-child{padding-inline-start:0}
+.skheroes>div:last-child{padding-inline-end:0}
+.skheroes .heronum{width:110px;max-width:90%;height:40px;margin-bottom:7px}
+.skheroes .lab{width:44px;height:11px;margin-bottom:5px}
+.skmore{display:flex;align-items:center;justify-content:space-between;margin-top:13px;border-top:1px solid var(--sep);padding-top:14px}
+.sec.open .more .sechev{transform:rotate(45deg)}
+.sec.open .more.open .sechev{transform:rotate(135deg)}

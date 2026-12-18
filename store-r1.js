@@ -106,11 +106,13 @@ export async function toggleLike(id) {
   return on;
 }
 export async function toggleMark(id) {
-  if (!user || demo) return null;
   const on = !marks.has(id); on ? marks.add(id) : marks.delete(id);
+  if (demo) { if (on) track(id, "bookmark"); return on; } // הדגמה: מקומי בלבד, בלי שרת
+  if (!user) { on ? marks.delete(id) : marks.add(id); return null; }
   try {
     const f = await loadFb(); const r = f.fs.doc(f.db, "users", user.uid, "bookmarks", id);
     on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r);
+    if (on) track(id, "bookmark"); // מועדפים: סופרים הוספה בלבד, לא הסרה
   } catch (e) { on ? marks.delete(id) : marks.add(id); return null; }
   return on;
 }
@@ -302,31 +304,63 @@ export async function setStatus(id, patch) {
   }
 }
 
+// ---- analytics ids (quota limits: one entry per session, one search per query per session) ----
+const randId = () => { try { return crypto.randomUUID().replace(/-/g, ""); } catch { return Math.random().toString(36).slice(2) + Date.now().toString(36); } };
+// מזהה מבקר קבוע במכשיר: אקראי, בלי פרטים אישיים; נועד רק לספור מבקרים ייחודיים
+function visitorId() {
+  try {
+    let v = localStorage.getItem("vid");
+    if (!v) { v = randId(); localStorage.setItem("vid", v); }
+    return v;
+  } catch { return randId(); }
+}
+// מזהה סשן: חי כל עוד הלשונית פתוחה; מקשר כניסה לפעולות באותו ביקור (יחס פעולה)
+function sessionId() {
+  try {
+    let s = sessionStorage.getItem("sid");
+    if (!s) { s = randId(); sessionStorage.setItem("sid", s); }
+    return s;
+  } catch { return randId(); }
+}
+const demoEvent = (rec) => { const e = ls("demo_events", []); e.push({ ...rec, ts: Date.now() }); sv("demo_events", e.slice(-5000)); };
+async function addEvent(rec) {
+  if (demo) { demoEvent(rec); return; }
+  try {
+    const f = await loadFb();
+    await f.fs.addDoc(f.fs.collection(f.db, "events"), { ...rec, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
+  } catch (e) { /* tracking never blocks the UI */ }
+}
+// כניסה לאתר: אירוע אחד לסשן בלבד, רפרוש לא סופר שוב (מגבלת מכסה)
+export async function logEnter() {
+  try {
+    if (sessionStorage.getItem("entered")) return false;
+    sessionStorage.setItem("entered", "1"); // מסמנים לפני הכתיבה, שלא ייכתב פעמיים
+  } catch { /* בלי sessionStorage אי אפשר להגביל לסשן; לא כותבים */ return false; }
+  await addEvent({ type: "enter", vid: visitorId(), sid: sessionId(), day: new Date().toISOString().slice(0, 10) });
+  return true;
+}
+
 // click tracking: Firestore events (admin analytics) + RTDB counter (public)
 export async function track(id, type) {
   const day = new Date().toISOString().slice(0, 10);
-  if (demo) {
-    const e = ls("demo_events", []); e.push({ chuparId: id, type, day, ts: Date.now() }); sv("demo_events", e.slice(-5000)); return;
+  if (!demo) {
+    const field = { view: "views", copy: "copies", share: "shares", download: "downloads" }[type];
+    if (field && id && !id.startsWith("__")) rtdb(`/counters/${id}/${field}`, { method: "PUT", body: SV_INC }).catch(() => {});
   }
-  const field = { view: "views", copy: "copies", share: "shares", download: "downloads" }[type];
-  if (field && id && !id.startsWith("__")) rtdb(`/counters/${id}/${field}`, { method: "PUT", body: SV_INC }).catch(() => {});
-  try {
-    const f = await loadFb();
-    await f.fs.addDoc(f.fs.collection(f.db, "events"), { chuparId: id, type, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
-  } catch (e) { /* tracking never blocks the UI */ }
+  await addEvent({ chuparId: id, type, sid: sessionId(), day });
 }
-// תיעוד חיפוש בלי תוצאות בלבד, למסך הנתונים
-export async function logSearch(query) {
+// תיעוד חיפוש: פעם אחת לכל שאילתה בסשן (לא בכל הקלדה), כולל תוצאות>0; בלי תוצאות מסומן results=0
+export async function logSearch(query, results = 0) {
   const q = String(query || "").trim().slice(0, 80);
-  if (!q) return;
-  const day = new Date().toISOString().slice(0, 10);
-  if (demo) {
-    const e = ls("demo_events", []); e.push({ type: "search", query: q, results: 0, day, ts: Date.now() }); sv("demo_events", e.slice(-5000)); return;
-  }
+  if (!q) return false;
+  const key = q.toLowerCase();
   try {
-    const f = await loadFb();
-    await f.fs.addDoc(f.fs.collection(f.db, "events"), { type: "search", query: q, results: 0, day, ts: f.fs.serverTimestamp(), uid: user?.uid || "" });
-  } catch (e) { /* tracking never blocks the UI */ }
+    const seen = JSON.parse(sessionStorage.getItem("searched") || "[]");
+    if (seen.includes(key)) return false;
+    sessionStorage.setItem("searched", JSON.stringify([...seen, key].slice(-100)));
+  } catch { /* בלי sessionStorage אי אפשר להגביל; לא כותבים */ return false; }
+  await addEvent({ type: "search", query: q, results: Math.max(0, Math.min(100000, parseInt(results, 10) || 0)), sid: sessionId(), day: new Date().toISOString().slice(0, 10) });
+  return true;
 }
 export async function listEvents(days = 30) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
@@ -381,6 +415,14 @@ export async function listSuggestions() {
   const token = await idToken();
   const o = await rtdbGet("/suggestions_admin", { token });
   return objToList(o).filter((x) => x.status === "pending").sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(0, 100);
+}
+// כל ההצעות בכל סטטוס, לסטטיסטיקת "הצעות אושרו" במסך הנתונים
+export async function listAllSuggestions() {
+  if (!isAdmin()) return [];
+  if (demo) return ls("demo_suggestions", []);
+  const token = await idToken();
+  const o = await rtdbGet("/suggestions_admin", { token });
+  return objToList(o);
 }
 export async function reviewSuggestion(id, accept) {
   if (!isAdmin()) throw new Error("access-denied");
