@@ -110,7 +110,9 @@ export async function toggleMark(id) {
   if (demo) { if (on) track(id, "bookmark"); return on; } // הדגמה: מקומי בלבד, בלי שרת
   if (!user) { on ? marks.delete(id) : marks.add(id); return null; }
   try {
-    const f = await loadFb(); const r = f.fs.doc(f.db, "users", user.uid, "bookmarks", id);
+    const f = await loadFb();
+    rtdb(`/counters/${id}/saves`, { method: "PUT", body: { ".sv": { increment: on ? 1 : -1 } } }).catch(() => {});
+    const r = f.fs.doc(f.db, "users", user.uid, "bookmarks", id);
     on ? await f.fs.setDoc(r, { ts: Date.now() }) : await f.fs.deleteDoc(r);
     if (on) track(id, "bookmark"); // מועדפים: סופרים הוספה בלבד, לא הסרה
   } catch (e) { on ? marks.delete(id) : marks.add(id); return null; }
@@ -156,7 +158,7 @@ async function seedData() {
 }
 export let contentState = "ok"; // "ok" | "unverifiable" (fail-closed)
 const objToList = (o) => Object.entries(o || {}).map(([id, n]) => ({ id, ...n }));
-const withCounters = (list, counters) => list.map((c) => ({ views: 0, copies: 0, shares: 0, downloads: 0, likes: 0, ...(counters?.[c.id] || {}), ...c }));
+const withCounters = (list, counters) => list.map((c) => ({ views: 0, copies: 0, shares: 0, downloads: 0, likes: 0, saves: 0, ...(counters?.[c.id] || {}), ...c }));
 
 async function fetchNotes() {
   let cachedEtag;
@@ -285,7 +287,10 @@ export async function setStatus(id, patch) {
     const rec = await rtdbGet(`/hidden/${id}`, { token });
     await multiPatch({ [`/hidden/${id}`]: null, [`/notes/${id}`]: rec, "/meta/version": SV_INC });
   } else if (patch.status === "approved" && cur?.status === "pending") {
-    const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(), ...(cur.authorName ? { authorName: cur.authorName } : {}) };
+    const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(),
+      ...(cur.authorName ? { authorName: cur.authorName } : {}), ...(cur.authorUid ? { authorUid: cur.authorUid } : {}),
+      ...((cur.photoAttach?.url || cur.photoAttach?.dataUrl) ? { photos: [{ src: cur.photoAttach.url || cur.photoAttach.dataUrl, by: cur.authorName || "" }] } : {}),
+      ...(cur.fileAttach?.name ? { fileName: cur.fileAttach.name, fileSize: cur.fileAttach.size || 0, ...(cur.fileAttach.url ? { file: cur.fileAttach.url } : {}) } : {}) };
     await multiPatch({
       [`/notes/${id}`]: pub,
       [`/pending/${id}`]: null,
@@ -452,3 +457,57 @@ export async function reviewSuggestion(id, accept) {
   }
   await multiPatch(patch);
   }
+
+// ---- guide photos: pending admin approval, like suggestions ----
+export async function submitPhoto(noteId, dataUrl, blob) {
+  const url = blob ? await uploadToStorage(blob, `photos/${noteId}/${user?.uid || "anon"}-${Date.now()}.webp`) : null;
+  const rec = { noteId, ...(url ? { url } : { dataUrl }), status: "pending", authorUid: user?.uid || "", authorName: user?.name || "", createdAt: Date.now() };
+  if (demo) { const a = ls("demo_photo_pending", []); a.push({ id: "ph" + Date.now(), ...rec }); sv("demo_photo_pending", a); return; }
+  const token = await idToken();
+  await rtdb("/photo_pending", { method: "POST", body: rec, token });
+}
+
+// ---- photo approval (admin) ----
+export async function listPhotoPending() {
+  if (!isAdmin()) throw new Error("access-denied");
+  if (demo) return ls("demo_photo_pending", []).slice().reverse();
+  const token = await idToken();
+  const o = await rtdbGet("/photo_pending", { token });
+  return objToList(o).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+export async function reviewPhoto(id, accept) {
+  if (!isAdmin()) throw new Error("access-denied");
+  if (demo) {
+    const a = ls("demo_photo_pending", []), ph = a.find((x) => x.id === id);
+    if (!ph) throw new Error("already-reviewed");
+    if (accept) {
+      const note = (await listAll()).find((c) => c.id === ph.noteId);
+      if (!note) throw new Error("note-missing");
+      const photos = [...(note.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "" }];
+      const ov = ls("demo_overrides", {}); ov[ph.noteId] = { ...(ov[ph.noteId] || {}), photos }; sv("demo_overrides", ov);
+    }
+    sv("demo_photo_pending", a.filter((x) => x.id !== id)); return;
+  }
+  const token = await idToken();
+  const ph = await rtdbGet(`/photo_pending/${id}`, { token });
+  if (!ph) throw new Error("already-reviewed");
+  if (accept) {
+    const cur = await rtdb(`/notes/${ph.noteId}`, { token, etag: true });
+    if (!cur.data) throw new Error("note-missing");
+    const photos = [...(cur.data.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "" }];
+    await rtdb(`/notes/${ph.noteId}`, { method: "PUT", body: { ...cur.data, photos }, token, ifMatch: cur.etag });
+  }
+  await multiPatch({ [`/photo_pending/${id}`]: null, ...(accept ? { "/meta/version": SV_INC } : {}) });
+}
+
+// ---- Firebase Storage upload (ready; bucket not enabled yet -> caller falls back to dataUrl) ----
+export async function uploadToStorage(blob, path) {
+  if (demo || !blob) return null;
+  try {
+    const f = await loadFb();
+    const st = await import(FB + "firebase-storage.js");
+    const ref = st.ref(st.getStorage(f.a), path);
+    await st.uploadBytes(ref, blob, { contentType: blob.type || "application/octet-stream" });
+    return await st.getDownloadURL(ref);
+  } catch { return null; }
+}

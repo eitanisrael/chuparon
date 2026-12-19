@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const IC_LOGIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>';
 const IC_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg>';
-let all = [], ev = [], sugs = [], sugsAll = [], usage = null;
+let all = [], ev = [], sugs = [], sugsAll = [], usage = null, photos = [];
 let moreOpen = false; // "עוד נתונים" בתוך כרטיס הסטטיסטיקות
 let ready = false, evReady = false; // שלד מוצג עד שהנתונים באמת הגיעו
 let defaulted = false; // בחירת מסך ברירת מחדל – פעם אחת בכניסה
@@ -269,17 +269,35 @@ function viewContent() {
   };
 }
 
+function viewPhotos() {
+  $("#app").innerHTML = `<h1>${photos.length ? `${photos.length} תמונות ממתינות לאישור` : "תמונות"}</h1>` + (photos.length
+    ? photos.map((ph) => {
+        const note = all.find((x) => x.id === ph.noteId);
+        return `<div class="phcard"><img src="${esc(ph.url || ph.dataUrl || "")}" alt="תמונה ממתינה לאישור">
+          <div class="phmeta"><b>${esc(note ? nameOf(note) : "צ'ופר לא זמין")}</b><small>${esc(ph.authorName || "")}${ph.createdAt ? " · " + relTime(ph.createdAt) : ""}</small></div>
+          <div class="phbtns"><button class="mbtn ok" data-ph="${esc(ph.id)}" data-a="accept">אישור</button><button class="mbtn" data-ph="${esc(ph.id)}" data-a="reject">דחייה</button></div></div>`;
+      }).join("")
+    : `<div class="empty">אין תמונות ממתינות</div>`);
+  $("#app").onclick = async (e) => {
+    const b = e.target.closest("[data-ph]"); if (!b) return;
+    b.disabled = true;
+    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר"); photos = await S.listPhotoPending().catch(() => []); await load(); }
+    catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
+  };
+}
+
 function route() {
   if (!S.isAdmin()) return;
   const h = location.hash || "#/";
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on",
-    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content"))));
+    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content") && !h.startsWith("#/photos")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content")) || (a.dataset.v === "photos" && h.startsWith("#/photos"))));
   $("#app").onclick = null;
   if (!ready || (h.startsWith("#/stats") && !evReady)) { viewSkeleton(h.startsWith("#/stats") ? "stats" : h.startsWith("#/content") ? "content" : "queue"); return; }
   if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
   else if (h.startsWith("#/stats")) viewStats();
   else if (h.startsWith("#/content")) viewContent();
+  else if (h.startsWith("#/photos")) viewPhotos();
   else viewQueue();
   window.scrollTo(0, 0);
 }
@@ -289,13 +307,14 @@ async function load() {
   // הכול במקביל, לא בזה אחר זה; כל חלק מחליף את השלד כשהוא מגיע
   const pEv = S.listEvents(60).then((rows) => { ev = rows; evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); })
     .catch(() => { evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); });
-  const [a, s, sa, u] = await Promise.all([
+  const [a, s, sa, u, ph] = await Promise.all([
     S.listAll(),
     S.listSuggestions().catch(() => []),
     S.listAllSuggestions().catch(() => []),
     S.getUsage().catch(() => null),
+    S.listPhotoPending().catch(() => []),
   ]);
-  all = a; sugs = s; sugsAll = sa; usage = u; ready = true;
+  all = a; sugs = s; sugsAll = sa; usage = u; photos = ph; ready = true;
   // כניסה בלי hash מפורש ואין מה לטפל – נפתח בנתונים, לא בטיפול ריק
   if (!defaulted) { defaulted = true;
     if ((!location.hash || location.hash === "#/") && !queueItems().length)

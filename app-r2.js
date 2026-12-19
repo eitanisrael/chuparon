@@ -104,16 +104,97 @@ function fitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach(
 function refitFeed() { document.querySelectorAll("#grid:not(.one) .card").forEach((cd) => fitCard(cd)); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refitFeed());
 let __fitT; window.addEventListener("resize", () => { clearTimeout(__fitT); __fitT = setTimeout(refitFeed, 200); });
+
+// ---- points: current-state, approved only, self like/save excluded ----
+const PTS={chupar:20,fix:15,save:2,like:1};
+const LEVELS=[[200,"אלוף הצ'ופרים"],[100,"תורם קבוע"],[50,"תורם"]];
+const levelOf=(pts)=>{const l=LEVELS.find(([n])=>pts>=n);return l?l[1]:null};
+const nextLevel=(pts)=>{const t=[50,100,200].find(n=>pts<n);return t||null};
+function pointsBreakdown(uid,mine,fixes){
+  const approved=(mine||[]).filter(c=>c.status==="approved").length;
+  const fixOk=(fixes||[]).filter(x=>x.status==="approved").length;
+  const own=all.filter(c=>c.authorUid&&c.authorUid===uid&&c.status==="approved");
+  let saves=0,likes=0;
+  for(const c of own){
+    saves+=Math.max(0,(c.saves||0)-(S.marks.has(c.id)?1:0));
+    likes+=Math.max(0,(c.likes||0)-(S.likes.has(c.id)?1:0));
+  }
+  const rows=[["צ'ופרים שאושרו",approved,approved*PTS.chupar],["תיקונים שאושרו",fixOk,fixOk*PTS.fix],["שמירות",saves,saves*PTS.save],["לייקים",likes,likes*PTS.like]];
+  return {rows,total:rows.reduce((a,r)=>a+r[2],0)};
+}
+// level for credit line: from public data only (approved count + likes/saves by authorUid)
+function authorLevel(c){
+  if(!c.authorUid)return null;
+  const own=all.filter(x=>x.authorUid===c.authorUid&&x.status==="approved");
+  const pts=own.length*PTS.chupar+own.reduce((a,x)=>a+(x.saves||0)*PTS.save+(x.likes||0),0);
+  return levelOf(pts);
+}
+function pointsHtml(b){
+  const lvl=levelOf(b.total),next=nextLevel(b.total);
+  const pct=next?Math.min(100,Math.round(b.total/next*100)):100;
+  return `<section class="points" aria-label="נקודות"><div class="pts-top"><div><div class="pts-num">${b.total}</div><div class="pts-lbl">נקודות</div></div>${lvl?`<span class="lvlbadge">${esc(lvl)}</span>`:""}</div>
+  <div class="pts-bar"><i style="width:${pct}%"></i></div>
+  <div class="pts-next">${next?`עוד ${next-b.total} נקודות לדרגה הבאה (${next})`:"הגעת לדרגה הגבוהה ביותר"}</div>
+  <div class="pts-rows">${b.rows.map(([l,n,v])=>`<div class="pts-row"><span>${esc(l)} · ${n}</span><b>${v}</b></div>`).join("")}</div></section>`;
+}
+
+// ---- photos: compress in browser to WebP, max 1600px, quality 80% ----
+const fmtKB=(n)=>n>=1048576?(n/1048576).toFixed(1)+" מגה":Math.max(1,Math.round(n/1024))+" קילו";
+async function compressImage(file){
+  const bmp=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement("canvas");
+  cv.width=Math.round(bmp.width*scale); cv.height=Math.round(bmp.height*scale);
+  cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/webp",0.8));
+  const dataUrl=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+  return {blob,dataUrl,before:file.size,after:blob.size,w:cv.width,h:cv.height};
+}
+function photosHtml(c){
+  const ph=c.photos||[];
+  const items=ph.map(p=>`<figure class="ph"><img src="${esc(p.src)}" alt="תמונה של מדריך" loading="lazy">${p.by?`<figcaption>${esc(p.by)}</figcaption>`:""}</figure>`).join("");
+  return `<section class="photos" aria-label="תמונות מהשטח"><h2 class="relh">הכנת את זה? שתף תמונה</h2>
+  ${ph.length?`<div class="phg">${items}</div>`:`<p class="phempty">עוד אין תמונות. הראשון שתשתף יופיע כאן.</p>`}
+  <label class="attachbtn phup"><input type="file" accept="image/*" hidden data-photo-up="${esc(c.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>העלאת תמונה</span></label>
+  <div class="phstatus" role="status"></div></section>`;
+}
+document.addEventListener("change",async(e)=>{
+  const inp=e.target.closest("[data-photo-up]"); if(!inp||!inp.files[0])return;
+  if(!S.user){await S.signIn(); if(!S.user){inp.value="";return}}
+  const st=inp.closest(".photos").querySelector(".phstatus");
+  st.textContent="מדחס תמונה…";
+  try{
+    const r=await compressImage(inp.files[0]);
+    await S.submitPhoto(inp.dataset.photoUp,r.dataUrl,r.blob);
+    st.innerHTML=`נשלח לאישור מנהל · ${fmtKB(r.before)} ← <b>${fmtKB(r.after)}</b> (WebP)`;
+    toast("התמונה נשלחה לאישור");
+  }catch{st.textContent="ההעלאה נכשלה, נסה שוב"}
+  inp.value="";
+});
+let addPhotoAttach=null,addFileAttach=null;
+document.addEventListener("change",async(e)=>{
+  if(e.target.id==="addPhoto"&&e.target.files[0]){
+    const f=e.target.files[0],prev=$("#addPhotoPrev");prev.hidden=false;prev.textContent="מדחס תמונה…";
+    const r=await compressImage(f); addPhotoAttach={dataUrl:r.dataUrl,blob:r.blob};
+    prev.innerHTML=`<img src="${r.dataUrl}" alt=""><span>תמונה לגלריה · ${fmtKB(r.before)} ← <b>${fmtKB(r.after)}</b> (WebP)</span>`;
+  }
+  if(e.target.id==="addDoc"&&e.target.files[0]){
+    const f=e.target.files[0],prev=$("#addDocPrev");prev.hidden=false;
+    addFileAttach={name:f.name,size:f.size,file:f};
+    prev.innerHTML=`<span>קובץ להורדה · ${esc(f.name)} · ${fmtKB(f.size)}</span>`;
+  }
+});
+
 function detailHtml(c, feedIdx) {
   const ok = c.status === "approved";
   const dl = c.file ? `<a class="a" href="${esc(c.file)}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}<span class="lbl">הורדה</span></a>` : "";
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const mem = c.section === MEM;
-  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק"><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button>${dl}<button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button>${pencilBtn(c)}</div>`;
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק"><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button>${pencilBtn(c)}</div>`;
   return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[(feedIdx != null && feedIdx >= 0 ? feedIdx : hashId(c.id)) % PAL.length]}">
     <div class="detail-top"><div class="detail-tag">${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a></div><div class="detail-quick" role="group" aria-label="לייק ושמירה"><button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button></div></div>
-    ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>${c.authorName ? `<div class="credit">נתרם על ידי <b>${esc(c.authorName)}</b></div>` : ""}
-  </article>`;
+    ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>${c.authorName ? `<div class="credit">נתרם על ידי <b>${esc(c.authorName)}</b>${authorLevel(c) ? ` <span class="lvlbadge">${esc(authorLevel(c))}</span>` : ""}</div>` : ""}
+  </article>${(c.file||c.fileName) ? `<a class="dlbtn" href="${esc(c.file||"#")}" ${c.file?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}">${IC.dl}<span>הורדת קובץ מוכן${c.fileName?` · ${esc(c.fileName)}`:""}</span></a>` : ""}${photosHtml(c)}`;
 }
 const engScore = (c) => (c.likes || 0) * 3 + (c.copies || 0) * 2 + (c.views || 0);
 function relatedItemsHtml(c) {
@@ -138,7 +219,7 @@ async function showItem(id) {
   if (route.t !== "item" || route.id !== id || S.contentState !== "ok") return;
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
   cur = [c]; rendered = 1;
-  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2,#feed .rel").forEach((x) => x.remove());
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2,#feed .points,#feed .rel").forEach((x) => x.remove());
   $("#home").hidden = true; $("#feed").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
   $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true;
@@ -158,7 +239,7 @@ const vio = new IntersectionObserver((es) => es.forEach((en) => {
 new MutationObserver(() => document.querySelectorAll(".card").forEach((c) => vio.observe(c))).observe($("#grid"), { childList: true });
 
 function showFeed(title, list, subs, emptyMsg) {
-  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2,#feed .rel").forEach((x) => x.remove());
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2,#feed .points,#feed .rel").forEach((x) => x.remove());
   $("#print").hidden = true;
   $("#grid").classList.remove("one");
   if (!loaded) {
@@ -219,9 +300,9 @@ const IC_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const PFIELDS = [["shevet", "שבט"], ["movement", "תנועת נוער"], ["groupSize", "חניכים"]];
 const pval = (k) => { const v = S.profile?.[k]; return v || v === 0 ? String(v) : ""; };
 const pdisp = (k) => { const v = pval(k); return v && !(k === "groupSize" && v === "0") ? v : "—"; };
-function meHead() {
+function meHead(pts) {
   const subs = $("#subs");
-  subs.parentNode.querySelectorAll(".mehead,.pdtoggle,.panel2").forEach((x) => x.remove());
+  subs.parentNode.querySelectorAll(".mehead,.pdtoggle,.panel2,.points").forEach((x) => x.remove());
   const u = S.user;
   const initials = (u.name || u.email || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("");
   const head = document.createElement("div"); head.className = "mehead";
@@ -254,6 +335,7 @@ function meHead() {
     inp.addEventListener("blur", () => done(true));
   });
   subs.parentNode.insertBefore(head, subs);
+  if (pts) { const pp=document.createElement("div"); pp.innerHTML=pointsHtml(pts); subs.parentNode.insertBefore(pp.firstElementChild, subs); }
   subs.parentNode.insertBefore(tg, subs);
   subs.parentNode.insertBefore(panel, subs);
 }
@@ -274,12 +356,14 @@ function showFixes(list) {
 }
 async function renderMe() {
   if (!S.user) { if (S.ready) location.hash = "#/"; return; }
-  const list = meTab === "mine" ? await S.listMine() : meTab === "fixes" ? await S.listMySuggestions() : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
+  const [mine, fixes] = await Promise.all([S.listMine().catch(()=>[]), S.listMySuggestions().catch(()=>[])]);
+  const list = meTab === "mine" ? mine : meTab === "fixes" ? fixes : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
   if (route.t !== "me") return;
-  if (meTab === "fixes") { meHead(); showFixes(list); }
+  const pts = pointsBreakdown(S.user.uid, mine, fixes);
+  if (meTab === "fixes") { meHead(pts); showFixes(list); }
   else {
     showFeed("", list, null);
-    meHead();
+    meHead(pts);
     $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
   }
   $("#subs").innerHTML = TABS.map(([v, l, i]) => `<button class="chip ${v === meTab ? "on" : ""}" data-tab="${v}" aria-label="${l}" title="${l}">${i}</button>`).join("");
@@ -287,6 +371,14 @@ async function renderMe() {
 window.addEventListener("hashchange", () => { sub = ""; router(); });
 $("#backBtn").onclick = () => (history.length > 1 ? history.back() : (location.hash = "#/"));
 
+// הסרת כרטיס מהרשימה באזור האישי מיד עם ביטול לייק/שמירה
+function removeMeCard(id) {
+  document.querySelectorAll(`#grid .card[data-id="${CSS.escape(id)}"]`).forEach((el) => el.remove());
+  const left = document.querySelectorAll("#grid .card").length;
+  $("#count").textContent = left;
+  $("#empty").hidden = left > 0;
+  if (!left) $("#empty").innerHTML = IC.empty;
+}
 document.addEventListener("click", async (e) => {
   const mb = e.target.closest("[data-more]");
   if (mb) { const cd = mb.closest(".card"); cd.classList.toggle("clamp"); refitCard(cd); return; }
@@ -304,12 +396,20 @@ document.addEventListener("click", async (e) => {
     const p = S.toggleLike(c.id); const on = S.likes.has(c.id);
     c.likes = Math.max(0, (c.likes || 0) + (on ? 1 : -1));
     document.querySelectorAll(`[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
-    paint(); await p; if (route.t === "me" && meTab === "likes" && !on) renderMe();
+    paint();
+    // באזור האישי: הסרה מיידית מהרשימה, בלי לחכות לשרת
+    if (route.t === "me" && meTab === "likes" && !on) removeMeCard(c.id);
+    await p; if (route.t === "me") renderMe(); // נקודות ומונים מעודכנים
   } else if (t.dataset.act === "mark") {
     if (!S.user) { await S.signIn(); await new Promise((r) => setTimeout(r, 500)); await S.whenSynced(); if (!S.user) return; if (S.marks.has(c.id)) { toast("כבר שמור"); paint(); return; } }
-    const on = await S.toggleMark(c.id); paint();
-    if (on === null) toast("לא הצלחתי לשמור"); else toast(on ? "נשמר" : "הוסר מהשמורים");
-    if (route.t === "me" && meTab === "marks" && on === false) renderMe();
+    const p = S.toggleMark(c.id); const onNow = S.marks.has(c.id);
+    c.saves = Math.max(0, (c.saves || 0) + (onNow ? 1 : -1));
+    paint();
+    if (route.t === "me" && meTab === "marks" && !onNow) removeMeCard(c.id);
+    const on = await p;
+    if (on === null) { c.saves = Math.max(0, (c.saves || 0) + (onNow ? -1 : 1)); toast("לא הצלחתי לשמור"); }
+    else toast(on ? "נשמר" : "הוסר מהשמורים");
+    if (route.t === "me") renderMe(); // נקודות ומונים מעודכנים, ושחזור אם נכשל
   } else if (t.dataset.act === "copy") {
     try { await navigator.clipboard.writeText(textOf(c)); toast("הועתק"); } catch { toast("לא הצלחתי להעתיק"); }
     S.track(c.id, "copy");
@@ -633,7 +733,11 @@ $("#addForm").addEventListener("submit", async (e) => {
     if (!fallen) { toast("חסר שם הנופל"); e.preventDefault(); return; }
     text = `"${text.replace(/^[“”״"']+|[“”״"']+$/g, "")}" (${fallen})`;
   }
-  await S.submit({ title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null });
+  // Storage אם מופעל, אחרת dataUrl/שם בלבד כמו היום
+  const pa = addPhotoAttach ? { dataUrl: addPhotoAttach.dataUrl, ...(await S.uploadToStorage(addPhotoAttach.blob, `photos/new/${S.user?.uid||"anon"}-${Date.now()}.webp`).then(u=>u?{url:u}:{})) } : null;
+  const fa = addFileAttach ? { name: addFileAttach.name, size: addFileAttach.size, ...(await S.uploadToStorage(addFileAttach.file, `files/${S.user?.uid||"anon"}-${Date.now()}-${addFileAttach.name}`).then(u=>u?{url:u}:{})) } : null;
+  await S.submit({ title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null, ...(pa?{photoAttach:pa}:{}), ...(fa?{fileAttach:fa}:{}) });
+  addPhotoAttach=null; addFileAttach=null; $("#addPhotoPrev").hidden=true; $("#addDocPrev").hidden=true;
   e.target.reset(); toast("נשלח לאישור");
 });
 
