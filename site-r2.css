@@ -249,3 +249,6 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .mi::after{content:attr(aria-label)}
 .mi svg{display:block;flex:none}
 .topmenu #authBtn{display:flex}
+
+.card.one .credit{margin-top:14px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.18);font-size:13px;color:rgba(0,0,0,.55)}
+.card.one .credit b{font-weight:700;color:rgba(0,0,0,.75)}

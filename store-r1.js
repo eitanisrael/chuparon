@@ -285,7 +285,7 @@ export async function setStatus(id, patch) {
     const rec = await rtdbGet(`/hidden/${id}`, { token });
     await multiPatch({ [`/hidden/${id}`]: null, [`/notes/${id}`]: rec, "/meta/version": SV_INC });
   } else if (patch.status === "approved" && cur?.status === "pending") {
-    const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now() };
+    const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(), ...(cur.authorName ? { authorName: cur.authorName } : {}) };
     await multiPatch({
       [`/notes/${id}`]: pub,
       [`/pending/${id}`]: null,
