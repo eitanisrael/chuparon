@@ -240,3 +240,12 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .bigplus{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:900;font-size:18px;background:#ffd23f;color:#111;border:3px solid #111;border-radius:16px;padding:14px 30px;box-shadow:4px 4px 0 #111;cursor:pointer}
 .bigplus svg{width:26px;height:26px;opacity:1}
 .bigplus:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #111}
+.menuwrap{position:relative}
+.topmenu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;background:#fff;border:var(--b);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:6px;min-width:190px;display:flex;flex-direction:column;gap:2px;z-index:30}
+.topmenu[hidden]{display:none}
+.mi{display:flex;align-items:center;gap:10px;font:inherit;font-weight:800;font-size:15px;color:var(--ink);background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;text-decoration:none;text-align:start;width:100%}
+.mi:hover,.mi:focus-visible{background:#fff6dc}
+.mi[hidden]{display:none}
+.mi::after{content:attr(aria-label)}
+.mi svg{display:block;flex:none}
+.topmenu #authBtn{display:flex}
