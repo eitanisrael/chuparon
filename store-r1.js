@@ -274,7 +274,9 @@ async function multiPatch(patch) {
 export async function setStatus(id, patch) {
   if (demo) {
     const added = ls("demo_added", []); const i = added.findIndex((c) => c.id === id);
-    if (i >= 0) { added[i] = { ...added[i], ...patch }; sv("demo_added", added); return; }
+    if (i >= 0) { const was = added[i].status; added[i] = { ...added[i], ...patch }; sv("demo_added", added);
+      if (patch.status === "approved" && was !== "approved") await pushNotif(added[i].authorUid, "chupar", "הצ'ופר שלך אושר", "#/item/" + id);
+      return; }
     const ov = ls("demo_overrides", {}); ov[id] = { ...(ov[id] || {}), ...patch }; sv("demo_overrides", ov); return;
   }
   const cur = adminCache.find((c) => c.id === id);
@@ -289,7 +291,7 @@ export async function setStatus(id, patch) {
   } else if (patch.status === "approved" && cur?.status === "pending") {
     const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(),
       ...(cur.authorName ? { authorName: cur.authorName } : {}), ...(cur.authorUid ? { authorUid: cur.authorUid } : {}),
-      ...((cur.photoAttach?.url || cur.photoAttach?.dataUrl) ? { photos: [{ src: cur.photoAttach.url || cur.photoAttach.dataUrl, by: cur.authorName || "" }] } : {}),
+      ...((cur.photoAttach?.url || cur.photoAttach?.dataUrl) ? { photos: [{ src: cur.photoAttach.url || cur.photoAttach.dataUrl, by: cur.authorName || "", uid: cur.authorUid || "" }] } : {}),
       ...(cur.fileAttach?.name ? { fileName: cur.fileAttach.name, fileSize: cur.fileAttach.size || 0, ...(cur.fileAttach.url ? { file: cur.fileAttach.url } : {}) } : {}) };
     await multiPatch({
       [`/notes/${id}`]: pub,
@@ -297,6 +299,7 @@ export async function setStatus(id, patch) {
       ...(cur.authorUid ? { [`/pending_by_user/${cur.authorUid}/${id}/status`]: "approved" } : {}),
       "/meta/version": SV_INC,
     });
+    await pushNotif(cur.authorUid, "chupar", "הצ'ופר שלך אושר", "#/item/" + id);
   } else if (patch.status === "rejected" && cur?.status === "pending") {
     await multiPatch({
       [`/pending/${id}/status`]: "rejected",
@@ -438,7 +441,9 @@ export async function reviewSuggestion(id, accept) {
     if (!s || s.status !== "pending") throw new Error("already-reviewed");
     if (accept && (target?.status !== "approved" || target?.text !== s.origText)) throw new Error("stale-suggestion");
     if (accept) await setStatus(s.chuparId, { text: s.suggestedText });
-    s.status = status; sv("demo_suggestions", all); return;
+    s.status = status; sv("demo_suggestions", all);
+    if (accept) await pushNotif(s.authorUid, "fix", "התיקון שלך אושר", "#/item/" + s.chuparId);
+    return;
   }
   const token = await idToken();
   const s = await rtdbGet(`/suggestions_admin/${id}`, { token });
@@ -456,15 +461,46 @@ export async function reviewSuggestion(id, accept) {
     patch["/meta/version"] = SV_INC;
   }
   await multiPatch(patch);
+  if (accept) await pushNotif(s.authorUid, "fix", "התיקון שלך אושר", "#/item/" + s.chuparId);
   }
 
 // ---- guide photos: pending admin approval, like suggestions ----
 export async function submitPhoto(noteId, dataUrl, blob) {
   const url = blob ? await uploadToStorage(blob, `photos/${noteId}/${user?.uid || "anon"}-${Date.now()}.webp`) : null;
   const rec = { noteId, ...(url ? { url } : { dataUrl }), status: "pending", authorUid: user?.uid || "", authorName: user?.name || "", createdAt: Date.now() };
-  if (demo) { const a = ls("demo_photo_pending", []); a.push({ id: "ph" + Date.now(), ...rec }); sv("demo_photo_pending", a); return; }
+  if (demo) { const id = "ph" + Date.now(); const a = ls("demo_photo_pending", []); a.push({ id, ...rec }); sv("demo_photo_pending", a);
+    const mine = ls("demo_my_photos", []); mine.push({ id, ...rec }); sv("demo_my_photos", mine); return; }
   const token = await idToken();
-  await rtdb("/photo_pending", { method: "POST", body: rec, token });
+  const r = await rtdb("/photo_pending", { method: "POST", body: rec, token });
+  await rtdb(`/photo_by_user/${user.uid}/${r.data.name}`, { method: "PUT", body: { ...rec, id: r.data.name }, token });
+}
+
+// ---- notifications: written by admin on approval, read by the user ----
+async function pushNotif(uid, type, text, link) {
+  if (!uid) return;
+  const rec = { type, text, link: link || "", read: false, createdAt: Date.now() };
+  if (demo) { const a = ls("demo_notifications", []); a.push({ id: "n" + Date.now() + Math.random(), uid, ...rec }); sv("demo_notifications", a); return; }
+  try { const token = await idToken(); await rtdb(`/notifications/${uid}`, { method: "POST", body: rec, token }); } catch {}
+}
+export async function listNotifications() {
+  if (!user) return [];
+  if (demo) return ls("demo_notifications", []).filter((n) => n.uid === user.uid).sort((a, b) => b.createdAt - a.createdAt);
+  const token = await idToken();
+  const o = await rtdbGet(`/notifications/${user.uid}`, { token });
+  return objToList(o).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+export async function markNotificationsRead(ids) {
+  if (!user || !ids.length) return;
+  if (demo) { const a = ls("demo_notifications", []); a.forEach((n) => { if (ids.includes(n.id)) n.read = true; }); sv("demo_notifications", a); return; }
+  const patch = {}; ids.forEach((id) => { patch[`/notifications/${user.uid}/${id}/read`] = true; });
+  await multiPatch(patch);
+}
+export async function listMyPhotos() {
+  if (!user) return [];
+  if (demo) return ls("demo_my_photos", []).filter((p) => p.authorUid === user.uid).slice().reverse();
+  const token = await idToken();
+  const o = await rtdbGet(`/photo_by_user/${user.uid}`, { token });
+  return objToList(o).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 // ---- photo approval (admin) ----
@@ -483,10 +519,13 @@ export async function reviewPhoto(id, accept) {
     if (accept) {
       const note = (await listAll()).find((c) => c.id === ph.noteId);
       if (!note) throw new Error("note-missing");
-      const photos = [...(note.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "" }];
+      const photos = [...(note.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "", uid: ph.authorUid || "" }];
       const ov = ls("demo_overrides", {}); ov[ph.noteId] = { ...(ov[ph.noteId] || {}), photos }; sv("demo_overrides", ov);
     }
-    sv("demo_photo_pending", a.filter((x) => x.id !== id)); return;
+    const mine = ls("demo_my_photos", []); const mp = mine.find((x) => x.id === id); if (mp) mp.status = accept ? "approved" : "rejected"; sv("demo_my_photos", mine);
+    sv("demo_photo_pending", a.filter((x) => x.id !== id));
+    if (accept) await pushNotif(ph.authorUid, "photo", "התמונה שלך אושרה", "#/item/" + ph.noteId);
+    return;
   }
   const token = await idToken();
   const ph = await rtdbGet(`/photo_pending/${id}`, { token });
@@ -494,10 +533,13 @@ export async function reviewPhoto(id, accept) {
   if (accept) {
     const cur = await rtdb(`/notes/${ph.noteId}`, { token, etag: true });
     if (!cur.data) throw new Error("note-missing");
-    const photos = [...(cur.data.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "" }];
+    const photos = [...(cur.data.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "", uid: ph.authorUid || "" }];
     await rtdb(`/notes/${ph.noteId}`, { method: "PUT", body: { ...cur.data, photos }, token, ifMatch: cur.etag });
   }
-  await multiPatch({ [`/photo_pending/${id}`]: null, ...(accept ? { "/meta/version": SV_INC } : {}) });
+  await multiPatch({ [`/photo_pending/${id}`]: null,
+    ...(ph.authorUid ? { [`/photo_by_user/${ph.authorUid}/${id}/status`]: accept ? "approved" : "rejected" } : {}),
+    ...(accept ? { "/meta/version": SV_INC } : {}) });
+  if (accept) await pushNotif(ph.authorUid, "photo", "התמונה שלך אושרה", "#/item/" + ph.noteId);
 }
 
 // ---- Firebase Storage upload (ready; bucket not enabled yet -> caller falls back to dataUrl) ----

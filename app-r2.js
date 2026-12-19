@@ -106,7 +106,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => refi
 let __fitT; window.addEventListener("resize", () => { clearTimeout(__fitT); __fitT = setTimeout(refitFeed, 200); });
 
 // ---- points: current-state, approved only, self like/save excluded ----
-const PTS={chupar:20,fix:15,save:2,like:1};
+const PTS={chupar:20,fix:15,photo:10,save:2,like:1};
 const LEVELS=[[200,"אלוף הצ'ופרים"],[100,"תורם קבוע"],[50,"תורם"]];
 const levelOf=(pts)=>{const l=LEVELS.find(([n])=>pts>=n);return l?l[1]:null};
 const nextLevel=(pts)=>{const t=[50,100,200].find(n=>pts<n);return t||null};
@@ -119,14 +119,16 @@ function pointsBreakdown(uid,mine,fixes){
     saves+=Math.max(0,(c.saves||0)-(S.marks.has(c.id)?1:0));
     likes+=Math.max(0,(c.likes||0)-(S.likes.has(c.id)?1:0));
   }
-  const rows=[["צ'ופרים שאושרו",approved,approved*PTS.chupar],["תיקונים שאושרו",fixOk,fixOk*PTS.fix],["שמירות",saves,saves*PTS.save],["לייקים",likes,likes*PTS.like]];
+  const photosOk=all.reduce((n,c)=>n+(c.photos||[]).filter(p=>p.uid&&p.uid===uid).length,0);
+  const rows=[["צ'ופרים שאושרו",approved,approved*PTS.chupar],["תיקונים שאושרו",fixOk,fixOk*PTS.fix],["תמונות שאושרו",photosOk,photosOk*PTS.photo],["שמירות",saves,saves*PTS.save],["לייקים",likes,likes*PTS.like]];
   return {rows,total:rows.reduce((a,r)=>a+r[2],0)};
 }
 // level for credit line: from public data only (approved count + likes/saves by authorUid)
 function authorLevel(c){
   if(!c.authorUid)return null;
   const own=all.filter(x=>x.authorUid===c.authorUid&&x.status==="approved");
-  const pts=own.length*PTS.chupar+own.reduce((a,x)=>a+(x.saves||0)*PTS.save+(x.likes||0),0);
+  const ph=all.reduce((n,x)=>n+(x.photos||[]).filter(p=>p.uid===c.authorUid).length,0);
+  const pts=own.length*PTS.chupar+ph*PTS.photo+own.reduce((a,x)=>a+(x.saves||0)*PTS.save+(x.likes||0),0);
   return levelOf(pts);
 }
 function pointsHtml(b){
@@ -139,7 +141,6 @@ function pointsHtml(b){
 }
 
 // ---- photos: compress in browser to WebP, max 1600px, quality 80% ----
-const fmtKB=(n)=>n>=1048576?(n/1048576).toFixed(1)+" מגה":Math.max(1,Math.round(n/1024))+" קילו";
 async function compressImage(file){
   const bmp=await createImageBitmap(file);
   const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
@@ -166,7 +167,7 @@ document.addEventListener("change",async(e)=>{
   try{
     const r=await compressImage(inp.files[0]);
     await S.submitPhoto(inp.dataset.photoUp,r.dataUrl,r.blob);
-    st.innerHTML=`נשלח לאישור מנהל · ${fmtKB(r.before)} ← <b>${fmtKB(r.after)}</b> (WebP)`;
+    st.textContent="נשלח לאישור מנהל";
     toast("התמונה נשלחה לאישור");
   }catch{st.textContent="ההעלאה נכשלה, נסה שוב"}
   inp.value="";
@@ -176,12 +177,12 @@ document.addEventListener("change",async(e)=>{
   if(e.target.id==="addPhoto"&&e.target.files[0]){
     const f=e.target.files[0],prev=$("#addPhotoPrev");prev.hidden=false;prev.textContent="מדחס תמונה…";
     const r=await compressImage(f); addPhotoAttach={dataUrl:r.dataUrl,blob:r.blob};
-    prev.innerHTML=`<img src="${r.dataUrl}" alt=""><span>תמונה לגלריה · ${fmtKB(r.before)} ← <b>${fmtKB(r.after)}</b> (WebP)</span>`;
+    prev.innerHTML=`<img src="${r.dataUrl}" alt=""><span>תמונה לגלריה</span>`;
   }
   if(e.target.id==="addDoc"&&e.target.files[0]){
     const f=e.target.files[0],prev=$("#addDocPrev");prev.hidden=false;
     addFileAttach={name:f.name,size:f.size,file:f};
-    prev.innerHTML=`<span>קובץ להורדה · ${esc(f.name)} · ${fmtKB(f.size)}</span>`;
+    prev.innerHTML=`<span>קובץ להורדה · ${esc(f.name)}</span>`;
   }
 });
 
@@ -293,8 +294,9 @@ function router() {
   }
 }
 let meTab = "marks";
-const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil]];
-const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים" };
+const IC_CAM = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const TABS = [["marks", "שמורים", IC.bm], ["likes", "אהובים", IC.heart], ["mine", "ששלחתי", IC.send], ["fixes", "תיקונים", IC.pencil], ["photos", "התמונות שלי", IC_CAM]];
+const EMPTY = { marks: "עוד לא שמרת כלום", likes: "עוד לא סימנת לייק", mine: "עוד לא שלחת צ'ופר", fixes: "עוד לא שלחת תיקונים", photos: "עוד לא העלית תמונות" };
 const IC_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const IC_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>';
 const PFIELDS = [["shevet", "שבט"], ["movement", "תנועת נוער"], ["groupSize", "חניכים"]];
@@ -354,13 +356,29 @@ function showFixes(list) {
   }).join("");
   window.scrollTo(0, 0);
 }
+const PH_ST = { pending: "ממתינה", approved: "אושרה", rejected: "נדחתה" };
+function showMyPhotos(list) {
+  $("#print").hidden = true; $("#home").hidden = true; $("#feed").hidden = false;
+  $("#grid").classList.remove("one");
+  $("#title").innerHTML = IC.user; $("#title").setAttribute("aria-label", "האזור שלי");
+  $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#count").textContent = list.length; $("#randomBtn").hidden = true; $("#meOut").hidden = false;
+  $("#empty").hidden = list.length > 0; $("#empty").textContent = EMPTY.photos;
+  $("#grid").innerHTML = list.length ? `<div class="myphg">${list.map((p) => {
+    const t = all.find((c) => c.id === p.noteId);
+    return `<a class="myph" href="#/item/${esc(encodeURIComponent(p.noteId))}"><img src="${esc(p.url || p.dataUrl || "")}" alt="התמונה שלי" loading="lazy"><span class="st st-${esc(p.status)}">${PH_ST[p.status] || esc(p.status)}</span><span class="myph-t">${esc(t ? t.title || t.category : "צ'ופר")}</span></a>`;
+  }).join("")}</div>` : "";
+  window.scrollTo(0, 0);
+}
 async function renderMe() {
   if (!S.user) { if (S.ready) location.hash = "#/"; return; }
-  const [mine, fixes] = await Promise.all([S.listMine().catch(()=>[]), S.listMySuggestions().catch(()=>[])]);
+  const [mine, fixes, myPhotos] = await Promise.all([S.listMine().catch(()=>[]), S.listMySuggestions().catch(()=>[]), S.listMyPhotos().catch(()=>[])]);
   const list = meTab === "mine" ? mine : meTab === "fixes" ? fixes : all.filter((c) => (meTab === "marks" ? S.marks : S.likes).has(c.id));
   if (route.t !== "me") return;
   const pts = pointsBreakdown(S.user.uid, mine, fixes);
+  checkLevelUp(pts.total);
   if (meTab === "fixes") { meHead(pts); showFixes(list); }
+  else if (meTab === "photos") { showMyPhotos(myPhotos); meHead(pts); }
   else {
     showFeed("", list, null);
     meHead(pts);
@@ -682,7 +700,60 @@ $("#sheets").addEventListener("click", (e) => {
 });
 window.addEventListener("resize", () => { if (route.t === "print") fitScale(); });
 
-S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+
+// ---- notifications bell: approvals + level-up (level-up detected locally) ----
+let notifs = [];
+const lvlKey = () => "lvl:" + (S.user ? S.user.uid : "anon");
+const localNotifs = () => { try { return JSON.parse(localStorage.getItem("lnotifs:" + (S.user?.uid || "anon")) || "[]"); } catch { return []; } };
+function paintBell() {
+  const wrap = $("#bellWrap"); if (!wrap) return;
+  wrap.hidden = !S.user;
+  const unread = notifs.filter((n) => !n.read).length;
+  const b = $("#bellBadge"); b.hidden = !unread; b.textContent = unread > 9 ? "9+" : unread;
+}
+async function loadNotifs() {
+  if (!S.user) { notifs = []; paintBell(); return; }
+  const remote = await S.listNotifications().catch(() => []);
+  notifs = [...remote, ...localNotifs()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  paintBell();
+}
+function checkLevelUp(total) {
+  if (!S.user) return;
+  const lvl = levelOf(total);
+  let prev = null; try { prev = localStorage.getItem(lvlKey()); } catch {}
+  if (lvl && prev !== lvl) {
+    if (prev) { // עליית דרגה אמיתית, לא כניסה ראשונה
+      const a = localNotifs();
+      a.push({ id: "lvl" + Date.now(), type: "level", text: "עלית לדרגת " + lvl, link: "#/me", read: false, createdAt: Date.now(), local: true });
+      try { localStorage.setItem("lnotifs:" + S.user.uid, JSON.stringify(a.slice(-50))); } catch {}
+      loadNotifs();
+    }
+    try { localStorage.setItem(lvlKey(), lvl); } catch {}
+  }
+}
+$("#bellBtn")?.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  const p = $("#bellPanel"), open = p.hidden;
+  if (open) {
+    await loadNotifs();
+    p.innerHTML = notifs.length ? notifs.slice(0, 30).map((n) =>
+      `<a class="ntf${n.read ? "" : " unread"}" href="${esc(n.link || "#/")}"><span>${esc(n.text)}</span><time>${new Date(n.createdAt || Date.now()).toLocaleDateString("he-IL")}</time></a>`).join("")
+      : `<div class="ntfempty">אין התראות</div>`;
+    p.hidden = false; $("#bellBtn").setAttribute("aria-expanded", "true");
+    const unread = notifs.filter((n) => !n.read);
+    if (unread.length) {
+      S.markNotificationsRead(unread.filter((n) => !n.local).map((n) => n.id)).catch(() => {});
+      const a = localNotifs(); a.forEach((n) => { n.read = true; });
+      try { localStorage.setItem("lnotifs:" + S.user.uid, JSON.stringify(a)); } catch {}
+      notifs.forEach((n) => { n.read = true; }); paintBell();
+    }
+  } else { p.hidden = true; $("#bellBtn").setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("click", (e) => {
+  const p = $("#bellPanel");
+  if (p && !p.hidden && !e.target.closest(".bellwrap")) { p.hidden = true; $("#bellBtn").setAttribute("aria-expanded", "false"); }
+});
+S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
