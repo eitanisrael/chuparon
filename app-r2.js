@@ -155,7 +155,7 @@ function photosHtml(c){
   const items=ph.map(p=>`<figure class="ph"><img src="${esc(p.src)}" alt="תמונה של מדריך" loading="lazy">${p.by?`<figcaption>${esc(p.by)}</figcaption>`:""}</figure>`).join("");
   return `<section class="photos" aria-label="תמונות מהשטח"><h2 class="relh">הכנת את זה? שתף תמונה</h2>
   ${ph.length?`<div class="phg">${items}</div>`:`<p class="phempty">עוד אין תמונות. הראשון שתשתף יופיע כאן.</p>`}
-  <label class="attachbtn phup"><input type="file" accept="image/*" hidden data-photo-up="${esc(c.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>העלאת תמונה</span></label>
+  <label class="attachbtn phup"><input type="file" hidden data-photo-up="${esc(c.id)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>העלאת תמונה</span></label>
   <div class="phstatus" role="status"></div></section>`;
 }
 document.addEventListener("change",async(e)=>{

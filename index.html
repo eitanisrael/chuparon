@@ -77,7 +77,7 @@
           <button class="pill hot ic" id="pGo" aria-label="הדפסה" title="הדפסה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button>
           <button class="pill ic" id="pPhoto" hidden aria-label="תמונת נופל" title="תמונת נופל"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></button>
           <button class="pill ic" id="pPhotoDel" hidden aria-label="הסרת תמונה" title="הסרת תמונה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <input type="file" id="pPhotoFile" accept="image/*" hidden>
+          <input type="file" id="pPhotoFile" hidden>
           <span class="sp"></span>
           <button class="pnav" id="pPrev" aria-label="עמוד קודם"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
           <b id="pPage">1/1</b>
@@ -99,7 +99,7 @@
     <label id="nameL" hidden><span>שם הנופל</span><input name="fallen" maxlength="80" placeholder='רס"ל פלוני אלמוני ז"ל'></label>
     <div class="attach">
       <div class="attachrow">
-      <label class="attachbtn"><input type="file" id="addPhoto" accept="image/*" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>תמונה לגלריה</span></label>
+      <label class="attachbtn"><input type="file" id="addPhoto" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>תמונה לגלריה</span></label>
       <label class="attachbtn"><input type="file" id="addDoc" accept=".pdf,.docx,.pptx" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>קובץ להורדה</span></label>
       </div>
       <div id="addPhotoPrev" class="fileprev" hidden></div>
@@ -125,6 +125,7 @@ b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.
 document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))close()});
 m.addEventListener('click',function(){close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+var h=document.getElementById('homeBtn');function homeVis(){var x=location.hash;h.hidden=(!x||x==='#'||x==='#/')}homeVis();addEventListener('hashchange',homeVis);
 document.getElementById('shareBtn').addEventListener('click',async function(){var d={title:"הצ'ופרון למדריך",text:"מאגר רעיונות לצ'ופרים למדריכים",url:location.origin+location.pathname};if(navigator.share){try{await navigator.share(d)}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url),'_blank','noopener')}});
 })();
 </script>

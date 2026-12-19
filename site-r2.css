@@ -262,6 +262,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .phempty{font-weight:600;color:rgba(0,0,0,.6);margin:0 0 14px}
 .attachbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:800;font-size:15px;background:#fff;color:var(--ink);border:2px dashed var(--ink);border-radius:14px;padding:11px 16px;cursor:pointer}
 .attachbtn:hover,.attachbtn:focus-within{background:#fff6dc}
+.phup{display:flex;width:100%;justify-content:center;box-sizing:border-box;text-align:center}
 .phstatus{margin-top:10px;font-size:14px;font-weight:600;color:rgba(0,0,0,.65)}
 .attach{margin:4px 0 14px}
 .fileprev{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
