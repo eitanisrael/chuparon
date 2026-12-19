@@ -1,0 +1,6 @@
+.installbar{position:sticky;top:8px;margin:8px 12px 12px;z-index:60;display:flex;align-items:center;gap:10px;background:#111;color:#fff6dc;border:3px solid #111;border-radius:16px;box-shadow:5px 5px 0 rgba(17,17,17,.35);padding:10px 12px;font-family:Heebo,Arial,sans-serif}
+.installbar[hidden]{display:none}
+.installbar .t{flex:1;font-weight:700;font-size:15px;line-height:1.25}
+.installbar .t small{display:block;font-weight:500;font-size:12.5px;opacity:.85}
+.installbar button{font-family:inherit;font-weight:800;font-size:14px;border:3px solid #111;border-radius:12px;padding:7px 14px;cursor:pointer;background:#ffd23f;color:#111}
+.installbar .x{background:transparent;color:#fff6dc;border:none;font-size:18px;padding:4px 6px}

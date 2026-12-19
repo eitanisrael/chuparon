@@ -52,7 +52,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .card.mem{background:#111;color:#ffd23f}
 .card.mem .more{color:#ffd23f}
 .card.mem .cat{background:#ffd23f}
-.card .a.on{background:#ff5a3c;color:#fff}.card .a.on svg{fill:currentColor}
+.card .a.on{background:#ff5a3c;color:#fff}.card .a.on svg{fill:currentColor}.card .a[data-act="mark"].on{background:#2563eb;color:#fff}
 .card .a .n:empty{display:none}
 .card .st{display:inline-block;font-weight:800;font-size:12px;background:#111;color:#ffd23f;border-radius:8px;padding:1px 9px;margin-bottom:8px}
 .card .st-rejected{background:#fff;color:#111;border:2px solid #111}

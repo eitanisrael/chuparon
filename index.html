@@ -12,7 +12,7 @@
 <meta property="og:title" content="הצ'ופרון למדריך"><meta property="og:description" content="רעיונות לצ'ופרים למדריכים, לפי נושאים"><meta property="og:locale" content="he_IL">
 <link rel="stylesheet" href="./site-r2.css">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg"><meta name="mobile-web-app-capable" content="yes"><link rel="stylesheet" href="./install.css"></head>
 <body>
 <div id="demoBar" class="demo" hidden>מצב הדגמה</div>
 <header class="top">
@@ -103,5 +103,5 @@
 </dialog>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="./app-r2.js"></script>
-</body>
+<script src="./install.js" defer></script></body>
 </html>

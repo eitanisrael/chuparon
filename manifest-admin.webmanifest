@@ -1,0 +1,1 @@
+{"name": "ניהול · הצ'ופרון", "short_name": "ניהול הצ'ופרון", "lang": "he", "dir": "rtl", "start_url": "./admin.html", "scope": "./", "display": "standalone", "background_color": "#fff6dc", "theme_color": "#111111", "icons": [{"src": "icon-admin.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
