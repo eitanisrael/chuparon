@@ -286,18 +286,19 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .attachrow{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:420px){.attachrow .attachbtn{flex:1;justify-content:center;padding:11px 8px;font-size:14px}}
 
-/* notifications bell + my photos */
-.bellwrap{position:relative}
-#bellBtn{position:relative}
-.bellbadge{position:absolute;top:-7px;inset-inline-start:-7px;background:#ff5a3c;color:#fff;border:2px solid var(--ink);border-radius:99px;min-width:20px;height:20px;padding:0 4px;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.bellbadge[hidden]{display:none}
-.bellpanel{position:absolute;top:calc(100% + 10px);inset-inline-end:0;background:#fff;border:var(--b);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:6px;width:min(320px,86vw);max-height:60vh;overflow:auto;z-index:30;display:flex;flex-direction:column;gap:2px}
-.bellpanel[hidden]{display:none}
-.ntf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px}
-.ntf:hover{background:#fff6dc}
+/* notifications in menu + screen, my photos */
+#menuBtn{position:relative}
+.menudot{position:absolute;top:-5px;inset-inline-start:-5px;width:14px;height:14px;background:#ff5a3c;border:2.5px solid var(--ink);border-radius:99px;z-index:1}
+.menudot[hidden]{display:none}
+.notifbadge{order:2;margin-inline-start:auto;background:#ff5a3c;color:#fff;border:2px solid var(--ink);border-radius:99px;min-width:22px;height:22px;padding:0 5px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.notifbadge[hidden]{display:none}
+.ntflist{display:flex;flex-direction:column;gap:8px;width:100%}
+.ntf{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:#fff;border:var(--b);border-radius:14px;box-shadow:var(--sh);padding:14px 16px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
 .ntf.unread{background:#fff1c2}
 .ntf time{color:#8a7a55;font-size:12px;font-weight:600;white-space:nowrap}
-.ntfempty{padding:14px;text-align:center;color:#8a7a55;font-weight:700}
+.ntfempty2{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fff;border:var(--b);border-radius:16px;box-shadow:var(--sh);padding:36px 24px;color:#8a7a55;width:100%;box-sizing:border-box}
+.ntfempty2 b{color:var(--ink);font-size:18px;font-weight:900}
+.ntfempty2 span{font-size:14px;font-weight:600;line-height:1.5}
 .myphg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .myph{position:relative;display:block;border:var(--b);border-radius:14px;overflow:hidden;background:#fff;text-decoration:none;color:var(--ink)}
 .myph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}

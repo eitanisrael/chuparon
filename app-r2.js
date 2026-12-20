@@ -279,6 +279,8 @@ function router() {
   } else if (h.startsWith("/item/")) {
     const id = h.slice(6); route = { t: "item", id };
     showItem(id);
+  } else if (h === "/notifications") {
+    route = { t: "notifications" }; renderNotifs();
   } else if (h === "/me") {
     route = { t: "me" }; renderMe();
   } else if (h.startsWith("/q/")) {
@@ -706,10 +708,10 @@ let notifs = [];
 const lvlKey = () => "lvl:" + (S.user ? S.user.uid : "anon");
 const localNotifs = () => { try { return JSON.parse(localStorage.getItem("lnotifs:" + (S.user?.uid || "anon")) || "[]"); } catch { return []; } };
 function paintBell() {
-  const wrap = $("#bellWrap"); if (!wrap) return;
-  wrap.hidden = !S.user;
+  const btn = $("#notifBtn"); if (btn) btn.hidden = !S.user;
   const unread = notifs.filter((n) => !n.read).length;
-  const b = $("#bellBadge"); b.hidden = !unread; b.textContent = unread > 9 ? "9+" : unread;
+  const b = $("#notifBadge"); if (b) { b.hidden = !unread; b.textContent = unread > 9 ? "9+" : unread; }
+  const dot = $("#menuDot"); if (dot) dot.hidden = !unread;
 }
 async function loadNotifs() {
   if (!S.user) { notifs = []; paintBell(); return; }
@@ -731,28 +733,29 @@ function checkLevelUp(total) {
     try { localStorage.setItem(lvlKey(), lvl); } catch {}
   }
 }
-$("#bellBtn")?.addEventListener("click", async (e) => {
-  e.stopPropagation();
-  const p = $("#bellPanel"), open = p.hidden;
-  if (open) {
-    await loadNotifs();
-    p.innerHTML = notifs.length ? notifs.slice(0, 30).map((n) =>
-      `<a class="ntf${n.read ? "" : " unread"}" href="${esc(n.link || "#/")}"><span>${esc(n.text)}</span><time>${new Date(n.createdAt || Date.now()).toLocaleDateString("he-IL")}</time></a>`).join("")
-      : `<div class="ntfempty">אין התראות</div>`;
-    p.hidden = false; $("#bellBtn").setAttribute("aria-expanded", "true");
-    const unread = notifs.filter((n) => !n.read);
-    if (unread.length) {
-      S.markNotificationsRead(unread.filter((n) => !n.local).map((n) => n.id)).catch(() => {});
-      const a = localNotifs(); a.forEach((n) => { n.read = true; });
-      try { localStorage.setItem("lnotifs:" + S.user.uid, JSON.stringify(a)); } catch {}
-      notifs.forEach((n) => { n.read = true; }); paintBell();
-    }
-  } else { p.hidden = true; $("#bellBtn").setAttribute("aria-expanded", "false"); }
-});
-document.addEventListener("click", (e) => {
-  const p = $("#bellPanel");
-  if (p && !p.hidden && !e.target.closest(".bellwrap")) { p.hidden = true; $("#bellBtn").setAttribute("aria-expanded", "false"); }
-});
+async function renderNotifs() {
+  if (!S.user) { if (S.ready) location.hash = "#/"; return; }
+  await loadNotifs();
+  if (route.t !== "notifications") return;
+  document.querySelectorAll("#feed .mehead,#feed .pdtoggle,#feed .panel2,#feed .points,#feed .rel").forEach((x) => x.remove());
+  $("#print").hidden = true; $("#home").hidden = true; $("#feed").hidden = false;
+  $("#title").textContent = "התראות"; $("#title").hidden = false; $("#logo").hidden = true; $("#backBtn").hidden = false;
+  $("#subs").innerHTML = ""; $("#count").textContent = ""; $("#empty").hidden = true;
+  $("#randomBtn").hidden = true; $("#meOut").hidden = true;
+  $("#grid").classList.add("one");
+  $("#grid").innerHTML = notifs.length
+    ? `<div class="ntflist">${notifs.slice(0, 30).map((n) =>
+      `<a class="ntf${n.read ? "" : " unread"}" href="${esc(n.link || "#/")}"><span>${esc(n.text)}</span><time>${new Date(n.createdAt || Date.now()).toLocaleDateString("he-IL")}</time></a>`).join("")}</div>`
+    : `<div class="ntfempty2"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>אין התראות</b><span>כשצ'ופר, תיקון או תמונה שלך יאושרו, זה יופיע כאן.</span></div>`;
+  window.scrollTo(0, 0);
+  const unread = notifs.filter((n) => !n.read);
+  if (unread.length) {
+    S.markNotificationsRead(unread.filter((n) => !n.local).map((n) => n.id)).catch(() => {});
+    const a = localNotifs(); a.forEach((n) => { n.read = true; });
+    try { localStorage.setItem("lnotifs:" + S.user.uid, JSON.stringify(a)); } catch {}
+    notifs.forEach((n) => { n.read = true; }); paintBell();
+  }
+}
 S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
