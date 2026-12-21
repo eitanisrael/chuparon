@@ -818,7 +818,7 @@ S.onUser((u) => { maybeAskEmailConsent(u); });
 S.onUser((u) => { $("#loginBar").hidden = !!u || !S.ready; $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#usersLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
-async function authAction() { try { S.user ? await S.signOut() : await S.signIn(); } catch (e) { if (!["auth/popup-closed-by-user"].includes(e.code)) toast("לא הצלחתי להתחבר, נסו שוב"); } }
+async function authAction() { try { S.user ? await S.signOut() : await S.signIn(); } catch (e) { if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) toast("לא הצלחתי להתחבר, נסו שוב" + (e.code ? " (" + e.code.replace("auth/", "") + ")" : "")); } }
 $("#authBtn").onclick = authAction;
 $("#loginBarBtn").onclick = authAction;
 let secDD = null, catDD = null;

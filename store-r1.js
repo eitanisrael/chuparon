@@ -18,6 +18,9 @@ async function loadFb() {
   const a = app.initializeApp(firebaseConfig);
   fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
   auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); registerSelf(); });
+  // חזרה מהתחברות בהפניה: בלי זה התוצאה/השגיאה נבלעות
+  auth.getRedirectResult(fb.au).then((r) => { try { sessionStorage.removeItem("auth_redirect_pending"); } catch {} })
+    .catch((e) => { console.error("redirectResult", e.code, e.message); window.__authError = e.code; try { sessionStorage.removeItem("auth_redirect_pending"); } catch {} });
   return fb;
 }
 
@@ -137,21 +140,28 @@ if (demo) profile = ls("demo_profile", null);
 export async function init() {
   if (demo) { user = ls("demo_user", null); ready = true; emit(); } else await loadFb();
 }
-export async function signIn() {
-  if (demo) {
-    user = { uid: "demo", email: ADMIN_EMAIL, name: "מצב הדגמה", emailVerified: true };
-    sv("demo_user", user); emit(); return;
-  }
-  const f = await loadFb();
-  const provider = new f.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  try { await f.auth.signInWithPopup(f.au, provider); }
-  catch (e) {
-    if (["auth/popup-blocked", "auth/cancelled-popup-request", "auth/operation-not-supported-in-this-environment"].includes(e.code)) {
-      await f.auth.signInWithRedirect(f.au, provider); return;
+let signInP = null;
+export function signIn() {
+  if (signInP) return signInP; // לחיצה כפולה לא מבטלת את חלון ההתחברות
+  signInP = (async () => {
+    if (demo) {
+      user = { uid: "demo", email: ADMIN_EMAIL, name: "מצב הדגמה", emailVerified: true };
+      sv("demo_user", user); emit(); return;
     }
-    throw e;
-  }
+    const f = fb || await loadFb();
+    const provider = new f.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try { await f.auth.signInWithPopup(f.au, provider); }
+    catch (e) {
+      console.error("signIn", e.code, e.message);
+      if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+        try { sessionStorage.setItem("auth_redirect_pending", "1"); } catch {}
+        await f.auth.signInWithRedirect(f.au, provider); return;
+      }
+      throw e;
+    }
+  })().finally(() => { signInP = null; });
+  return signInP;
 }
 export async function signOut() {
   if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
