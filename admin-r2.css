@@ -197,3 +197,5 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .phbtns{display:flex;gap:8px}
 .phbtns .mbtn{flex:1;padding:9px 12px;font-size:15px}
 .phbtns .mbtn.ok{background:var(--ink);color:#fff}
+
+.qsec{font-size:18px;font-weight:800;margin:26px 0 4px}

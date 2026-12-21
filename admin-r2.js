@@ -61,14 +61,30 @@ const sec = (id, title, hint, body) => `
     <div class="secbody"><div class="secinner">${body}</div></div>
   </section>`;
 
+function photosHtml() {
+  if (!photos.length) return "";
+  return `<h2 class="qsec">תמונות ממתינות לאישור</h2>` + photos.map((ph) => {
+    const note = all.find((x) => x.id === ph.noteId);
+    return `<div class="phcard"><img src="${esc(ph.url || ph.dataUrl || "")}" alt="תמונה ממתינה לאישור">
+      <div class="phmeta"><b>${esc(note ? nameOf(note) : "צ'ופר לא זמין")}</b><small>${esc(ph.authorName || "")}${ph.createdAt ? " · " + relTime(ph.createdAt) : ""}</small></div>
+      <div class="phbtns"><button class="mbtn ok" data-ph="${esc(ph.id)}" data-a="accept">אישור</button><button class="mbtn" data-ph="${esc(ph.id)}" data-a="reject">דחייה</button></div></div>`;
+  }).join("");
+}
 function viewQueue() {
   const items = queueItems();
-  $("#app").innerHTML = `<h1>${items.length ? `${items.length} ממתינים לאישור` : "טיפול"}</h1>` + (items.length
+  const total = items.length + photos.length;
+  $("#app").innerHTML = `<h1>${total ? `${total} ממתינים לאישור` : "טיפול"}</h1>` + (items.length
     ? items.map((q) => {
         const title = q.kind === "new" ? nameOf(q.c) : (all.find((x) => x.id === q.s.chuparId) ? nameOf(all.find((x) => x.id === q.s.chuparId)) : "צ'ופר לא זמין");
         return `<a class="qrow" href="#/${q.kind}/${esc(q.id)}"><span class="qk ${q.kind}">${q.kind === "new" ? "חדש" : "תיקון"}</span><span class="qt">${esc(title)}</span><span class="qtm">${relTime(q.ts)}</span><span class="qch">‹</span></a>`;
       }).join("")
-    : `<div class="empty">אין מה לטפל</div>`) + `<div class="foot">${all.filter((c) => c.status === "approved").length} צ'ופרים באתר</div>`;
+    : (photos.length ? "" : `<div class="empty">אין מה לטפל</div>`)) + photosHtml() + `<div class="foot">${all.filter((c) => c.status === "approved").length} צ'ופרים באתר</div>`;
+  $("#app").onclick = async (e) => {
+    const b = e.target.closest("[data-ph]"); if (!b) return;
+    b.disabled = true;
+    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר"); photos = await S.listPhotoPending().catch(() => []); await load(); }
+    catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
+  };
 }
 
 function viewNew(id) {
@@ -269,35 +285,17 @@ function viewContent() {
   };
 }
 
-function viewPhotos() {
-  $("#app").innerHTML = `<h1>${photos.length ? `${photos.length} תמונות ממתינות לאישור` : "תמונות"}</h1>` + (photos.length
-    ? photos.map((ph) => {
-        const note = all.find((x) => x.id === ph.noteId);
-        return `<div class="phcard"><img src="${esc(ph.url || ph.dataUrl || "")}" alt="תמונה ממתינה לאישור">
-          <div class="phmeta"><b>${esc(note ? nameOf(note) : "צ'ופר לא זמין")}</b><small>${esc(ph.authorName || "")}${ph.createdAt ? " · " + relTime(ph.createdAt) : ""}</small></div>
-          <div class="phbtns"><button class="mbtn ok" data-ph="${esc(ph.id)}" data-a="accept">אישור</button><button class="mbtn" data-ph="${esc(ph.id)}" data-a="reject">דחייה</button></div></div>`;
-      }).join("")
-    : `<div class="empty">אין תמונות ממתינות</div>`);
-  $("#app").onclick = async (e) => {
-    const b = e.target.closest("[data-ph]"); if (!b) return;
-    b.disabled = true;
-    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר"); photos = await S.listPhotoPending().catch(() => []); await load(); }
-    catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
-  };
-}
-
 function route() {
   if (!S.isAdmin()) return;
   const h = location.hash || "#/";
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on",
-    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content") && !h.startsWith("#/photos")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content")) || (a.dataset.v === "photos" && h.startsWith("#/photos"))));
+    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content"))));
   $("#app").onclick = null;
   if (!ready || (h.startsWith("#/stats") && !evReady)) { viewSkeleton(h.startsWith("#/stats") ? "stats" : h.startsWith("#/content") ? "content" : "queue"); return; }
   if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
   else if (h.startsWith("#/stats")) viewStats();
   else if (h.startsWith("#/content")) viewContent();
-  else if (h.startsWith("#/photos")) viewPhotos();
   else viewQueue();
   window.scrollTo(0, 0);
 }
@@ -317,7 +315,7 @@ async function load() {
   all = a; sugs = s; sugsAll = sa; usage = u; photos = ph; ready = true;
   // כניסה בלי hash מפורש ואין מה לטפל – נפתח בנתונים, לא בטיפול ריק
   if (!defaulted) { defaulted = true;
-    if ((!location.hash || location.hash === "#/") && !queueItems().length)
+    if ((!location.hash || location.hash === "#/") && !queueItems().length && !photos.length)
       history.replaceState(null, "", "#/stats"); }
   route();
   await pEv;
