@@ -90,6 +90,27 @@ function usageAdd(payloadBytes) {
   const inc = payloadBytes + 2 * USAGE_OVERHEAD_BYTES + 64;
   rtdb(`/usage/${month}`, { method: "PATCH", body: { bytes: { ".sv": { increment: inc } }, requests: { ".sv": { increment: 1 } } }, countUsage: false, printSilent: true }).catch(() => {});
 }
+// Request read-only Monitoring access only after the owner presses the quota button.
+export async function quotaSnapshot() {
+  if (!isOwner()) throw new Error("access-denied");
+  const {readQuotaMetrics,quotaDemo} = await import("./quota-r1.js");
+  if (demo) return quotaDemo();
+  const f = await loadFb(), u = f.au.currentUser;
+  if (!u || u.uid !== ADMIN_UID) throw new Error("access-denied");
+  const provider = new f.auth.GoogleAuthProvider();
+  provider.addScope("https://www.googleapis.com/auth/monitoring.read");
+  provider.setCustomParameters({ prompt: "select_account" });
+  const result = await f.auth.reauthenticateWithPopup(u, provider);
+  if (!isOwner() || f.au.currentUser?.uid !== u.uid || result.user.uid !== u.uid) throw new Error("access-denied");
+  const credential = f.auth.GoogleAuthProvider.credentialFromResult(result);
+  if (!credential?.accessToken) throw new Error("monitor-access");
+  const namespace = new URL(RTDB_URL).hostname.split(".")[0];
+  // The Google access token is used for this read only and is not persisted by this app.
+  const snapshot = await readQuotaMetrics({project:firebaseConfig.projectId,namespace,token:credential.accessToken});
+  if (!isOwner() || f.au.currentUser?.uid !== u.uid) throw new Error("access-denied");
+  return snapshot;
+}
+
 export async function getUsage() {
   if (!isOwner()) return null;
   const token = await idToken();

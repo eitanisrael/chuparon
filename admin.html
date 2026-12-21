@@ -3,7 +3,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./admin-r2.css"><link rel="manifest" href="./manifest-admin.webmanifest"><link rel="apple-touch-icon" href="./icon-admin.svg"><meta name="mobile-web-app-capable" content="yes"><link rel="stylesheet" href="./install.css"></head><body>
-<header><div class="bar"><a class="logo" href="./">ניהול</a><nav class="nav" id="nav" hidden><a href="#/" data-v="queue" class="on">טיפול</a><a href="#/stats" data-v="stats">נתונים</a><a href="#/content" data-v="content">תוכן</a><a href="#/users" data-v="users">משתמשים</a></nav><button id="authBtn" class="hbtn" aria-label="התחברות" title="התחברות"></button></div></header>
+<header><div class="bar"><a class="logo" href="./" aria-label="חזרה לצ׳ופרון">ניהול</a><span class="nav-spacer"></span><button id="authBtn" class="hbtn" aria-label="התחברות" title="התחברות"></button></div></header>
+<nav class="admin-dock" id="nav" aria-label="ניווט בניהול" hidden>
+  <a href="#/" data-v="queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5z M8 9h8 M8 13h5"/></svg><span>לטיפול</span></a>
+  <a href="#/stats" data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16 M7 16v-5 M12 16V6 M17 16v-8"/></svg><span>נתונים</span></a>
+  <button type="button" id="adminMore" aria-haspopup="dialog" aria-expanded="false" aria-controls="adminSheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h1 M11 12h1 M18 12h1"/></svg><span>עוד</span></button>
+</nav>
+<dialog id="adminSheet" class="admin-sheet" aria-labelledby="adminSheetTitle">
+  <div class="admin-sheet-head"><h2 id="adminSheetTitle">עוד</h2><button id="adminSheetClose" type="button" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <a href="#/content" data-v="content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z M7 10h10 M7 14h7"/></svg>תוכן</a>
+  <a href="#/users" data-v="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M4 19v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2 M17 6a3 3 0 0 1 0 6 M19 15a3 3 0 0 1 1 2v2"/></svg>משתמשים</a>
+  <hr><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3z M10 20v-6h4v6"/></svg>חזרה לאתר</a>
+  <button id="adminSignOut" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7v14H4z M10 12h10 M16 8l4 4-4 4"/></svg>יציאה</button>
+</dialog>
 <div id="demoBar" class="demobar" hidden>מצב הדגמה</div>
 <main class="wrap">
 <div id="gate" class="gate" hidden><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><p role="status"></p></div>
