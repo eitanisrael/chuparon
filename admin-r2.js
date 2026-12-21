@@ -347,6 +347,7 @@ $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
 S.onUser((u) => {
   $("#authBtn").innerHTML = u ? IC_OUT : IC_LOGIN;
   $("#authBtn").title = u ? (u.name || u.email || "") : "התחברות";
+  $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות");
   const ok = S.isAdmin();
   $("#app").hidden = !ok; $("#gate").hidden = ok; $("#nav").hidden = !ok;
   if (ok) { route(); load().catch(() => {}); } // שלד מיד, נתונים כשיגיעו

@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src https://accounts.google.com https://thetshuparon.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הצ'ופרון למדריך – מאגר רעיונות לצ'ופרים למדריכים</title>
 <meta name="description" content="הצ'ופרון למדריך: מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות. חפשו, שמרו והדפיסו צ'ופרים לפעולות, טיולים, סיכומי תקופה ועוד.">
@@ -133,16 +134,6 @@
 </dialog>
 <div id="toast" class="toast" role="status"></div>
 <script type="module" src="./app-r2.js"></script>
-<script>
-(function(){var b=document.getElementById('menuBtn'),m=document.getElementById('topMenu');
-function close(){m.hidden=true;b.setAttribute('aria-expanded','false')}
-b.addEventListener('click',function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))});
-document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))close()});
-m.addEventListener('click',function(){close()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-var h=document.getElementById('homeBtn');function homeVis(){var x=location.hash;h.hidden=(!x||x==='#'||x==='#/')}homeVis();addEventListener('hashchange',homeVis);
-document.getElementById('shareBtn').addEventListener('click',async function(){var d={title:"הצ'ופרון למדריך",text:"מאגר רעיונות לצ'ופרים למדריכים",url:location.origin+location.pathname};if(navigator.share){try{await navigator.share(d)}catch(e){}}else{window.open('https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url),'_blank','noopener')}});
-})();
-</script>
+<script src="./menu.js" defer></script>
 <script src="./install.js" defer></script><script src="./lightbox.js" defer></script></body>
 </html>

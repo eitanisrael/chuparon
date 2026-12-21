@@ -12,8 +12,9 @@ service cloud.firestore {
         || (request.auth != null && resource.data.authorUid == request.auth.uid);
       allow create: if false;
       allow update: if admin() || (resource.data.status == "approved"
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views","copies","shares","downloads","likes"])
-        && request.resource.data.diff(resource.data).affectedKeys().size() == 1);
+        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys()[0]] == resource.data.get(request.resource.data.diff(resource.data).affectedKeys()[0], 0) + 1);
       allow delete: if admin();
     }
     match /events/{id} {

@@ -42,13 +42,13 @@ function qs(extra) {
   return s ? `?${s}` : "";
 }
 // one RTDB request; accounts its cost to /usage (fire-and-forget). Throws on HTTP error.
-async function rtdb(path, { method = "GET", body, token, etag, ifNoneMatch, ifMatch, countUsage = true } = {}) {
+async function rtdb(path, { method = "GET", body, token, etag, ifNoneMatch, ifMatch, countUsage = true, printSilent = false } = {}) {
   const headers = {};
   if (etag) headers["X-Firebase-ETag"] = "true";
   if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
   if (ifMatch) headers["If-Match"] = ifMatch;
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(`${RTDB}${path === "" ? "/" : path}.json${qs(token ? { auth: token } : null)}`, { method, cache: "no-store", signal: AbortSignal.timeout(10000), headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const res = await fetch(`${RTDB}${path === "" ? "/" : path}.json${qs({ ...(token ? { auth: token } : {}), ...(printSilent ? { print: "silent" } : {}) })}`, { method, cache: "no-store", signal: AbortSignal.timeout(10000), headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   if (res.status === 304) { if (countUsage) usageAdd(0); return { status: 304, data: null, etag: res.headers.get("ETag") }; }
   const text = await res.text();
   if (!res.ok) { const err = new Error(res.status === 412 ? "stale-suggestion" : `rtdb-${res.status}`); err.status = res.status; throw err; }
@@ -62,7 +62,7 @@ function usageAdd(payloadBytes) {
   if (demo) return;
   const month = new Date().toISOString().slice(0, 7);
   const inc = payloadBytes + 2 * USAGE_OVERHEAD_BYTES + 64;
-  rtdb(`/usage/${month}`, { method: "PATCH", body: { bytes: { ".sv": { increment: inc } }, requests: { ".sv": { increment: 1 } } }, countUsage: false }).catch(() => {});
+  rtdb(`/usage/${month}`, { method: "PATCH", body: { bytes: { ".sv": { increment: inc } }, requests: { ".sv": { increment: 1 } } }, countUsage: false, printSilent: true }).catch(() => {});
 }
 export async function getUsage() {
   if (!isAdmin()) return null;
