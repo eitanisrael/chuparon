@@ -112,7 +112,7 @@ function viewNew(id) {
   if (!c) { location.hash = "#/"; return; }
   $("#app").innerHTML = `<a class="back" href="#/">‹ חזרה לרשימה</a>
     <div class="dkind new">חדש</div>
-    <div class="dmeta">${esc(c.section || "")} / ${esc(c.category || "")}${c.authorName || c.authorEmail ? " · " + esc(c.authorName || c.authorEmail) : ""}${tsOf(c) ? " · " + relTime(tsOf(c)) : ""}</div>
+    <div class="dmeta">${esc(c.section || "")} / ${esc(c.category || "")}${c.requestedCategory ? " ← מבוקש: " + esc(c.requestedCategory) : ""}${c.authorName || c.authorEmail ? " · " + esc(c.authorName || c.authorEmail) : ""}${tsOf(c) ? " · " + relTime(tsOf(c)) : ""}</div>
     <input class="finput" id="fTitle" value="${esc(c.title || "")}" placeholder="כותרת">
     <textarea class="ftext" id="fText" rows="3">${esc(c.text)}</textarea>
     <div class="ra"><button class="abtn ok" data-a="approve">אישור</button><button class="abtn" data-a="reject">דחייה</button></div>`;
@@ -307,17 +307,51 @@ function viewContent() {
   };
 }
 
+// ---- משתמשים והרשאות ----
+let users = [], usersReady = false, uq = "", uRole = "", uOpen = "";
+const ROLE_HE = { admin: "מנהל", editor: "עורך", viewer: "צופה", user: "משתמש" };
+const roleSel = (u) => `<select class="rolesel r-${esc(u.role || "user")}" data-role="${esc(u.uid)}" aria-label="הרשאה של ${esc(u.name || "")}">${Object.entries(ROLE_HE).map(([v, l]) => `<option value="${v}"${(u.role || "user") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+function viewUsers() {
+  if (!usersReady) { viewSkeleton("content"); return; }
+  const counts = {}; users.forEach((u) => counts[u.role || "user"] = (counts[u.role || "user"] || 0) + 1);
+  const chips = [["", "הכול"], ...Object.entries(ROLE_HE)].map(([v, l]) =>
+    `<button class="uchip${uRole === v ? " on" : ""}" data-urole="${v}">${l}${v ? ` <b>${counts[v] || 0}</b>` : ""}</button>`).join("");
+  const l = users.filter((u) => (!uRole || (u.role || "user") === uRole) &&
+    (!uq || ((u.name || "") + " " + (u.email || "")).toLowerCase().includes(uq)));
+  $("#app").innerHTML = `<div class="titlerow"><h1>משתמשים</h1><span class="ucount">${users.length}</span></div>
+    <input class="search" id="uq" type="search" placeholder="חיפוש שם או אימייל" value="${esc(uq)}">
+    <div class="uchips">${chips}</div>
+    <div>${l.map((u) => `<div class="urow${uOpen === u.uid ? " open" : ""}">
+      <button class="umain" data-uopen="${esc(u.uid)}" aria-expanded="${uOpen === u.uid}">
+        <span class="uava" aria-hidden="true">${esc((u.name || "?").trim()[0] || "?")}</span>
+        <span class="nm">${esc(u.name || "ללא שם")}<small dir="ltr">${esc(u.email || "")}</small></span>
+        <span class="ustat"><b>${u.approved || 0}</b><small>אושרו</small></span>
+      </button>${roleSel(u)}
+      ${uOpen === u.uid ? `<div class="udetail"><span>נרשם<b>${u.registeredAt ? new Date(u.registeredAt).toLocaleDateString("he-IL") : "—"}</b></span><span>נראה לאחרונה<b>${u.lastSeen ? relTime(u.lastSeen) : "—"}</b></span><span>ממתינים<b>${u.pending || 0}</b></span><span>נקודות<b>${u.points || 0}</b></span></div>` : ""}
+    </div>`).join("") || '<div class="empty">אין תוצאות</div>'}</div>
+    <div class="foot">מנהל: הכול · עורך: אישור ועריכת תוכן · צופה: נתונים בלבד</div>`;
+  $("#uq").addEventListener("input", (e) => { uq = e.target.value.trim().toLowerCase(); viewUsers(); const el = $("#uq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+  $("#app").querySelectorAll("[data-urole]").forEach((b) => b.onclick = () => { uRole = b.dataset.urole; viewUsers(); });
+  $("#app").querySelectorAll("[data-uopen]").forEach((b) => b.onclick = () => { uOpen = uOpen === b.dataset.uopen ? "" : b.dataset.uopen; viewUsers(); });
+  $("#app").querySelectorAll("[data-role]").forEach((sel) => sel.onchange = async () => {
+    sel.disabled = true;
+    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("נשמר"); viewUsers(); }
+    catch { toast("לא הצלחתי לשמור"); sel.disabled = false; }
+  });
+}
+
 function route() {
   if (!S.isAdmin()) return;
   const h = location.hash || "#/";
   document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on",
-    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content"))));
+    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content") && !h.startsWith("#/users")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content")) || (a.dataset.v === "users" && h.startsWith("#/users"))));
   $("#app").onclick = null;
   if (!ready || (h.startsWith("#/stats") && !evReady)) { viewSkeleton(h.startsWith("#/stats") ? "stats" : h.startsWith("#/content") ? "content" : "queue"); return; }
   if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
   else if (h.startsWith("#/stats")) viewStats();
   else if (h.startsWith("#/content")) viewContent();
+  else if (h.startsWith("#/users")) viewUsers();
   else viewQueue();
   window.scrollTo(0, 0);
 }
@@ -327,6 +361,7 @@ async function load() {
   // הכול במקביל, לא בזה אחר זה; כל חלק מחליף את השלד כשהוא מגיע
   const pEv = S.listEvents(60).then((rows) => { ev = rows; evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); })
     .catch(() => { evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); });
+  S.listUsers().then((rows) => { users = rows; usersReady = true; if ((location.hash || "").startsWith("#/users")) route(); }).catch(() => { usersReady = true; });
   const [a, s, sa, u, ph] = await Promise.all([
     S.listAll(),
     S.listSuggestions().catch(() => []),

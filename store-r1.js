@@ -17,7 +17,7 @@ async function loadFb() {
     import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
   const a = app.initializeApp(firebaseConfig);
   fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
-  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); });
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); registerSelf(); });
   return fb;
 }
 
@@ -552,4 +552,31 @@ export async function uploadToStorage(blob, path) {
     await st.uploadBytes(ref, blob, { contentType: blob.type || "application/octet-stream" });
     return await st.getDownloadURL(ref);
   } catch { return null; }
+}
+
+// ---- users & roles ----
+// רישום עצמי בכניסה: שם/אימייל/נראה לאחרונה; role ו-createdAt נשמרים
+async function registerSelf() {
+  if (demo || !user) return;
+  try {
+    const token = await idToken(); if (!token) return;
+    const cur = await rtdbGet(`/users_registry/${user.uid}`, { token }).catch(() => null);
+    await rtdb(`/users_registry/${user.uid}`, { method: "PUT", token, body: {
+      name: String(user.name || "").slice(0, 120), email: String(user.email || "").slice(0, 200),
+      role: cur?.role || "user", createdAt: cur?.createdAt || Date.now(), lastSeen: Date.now() } });
+  } catch (e) { /* registry optional until rules merged */ }
+}
+export const ROLES = ["admin","editor","viewer","user"];
+export async function listUsers() {
+  if (!isAdmin()) return [];
+  if (demo) return ls("demo_users", []);
+  const token = await idToken();
+  const o = await rtdbGet("/users_registry", { token }).catch(() => null);
+  return o ? Object.entries(o).map(([uid, v]) => ({ uid, ...v })) : [];
+}
+export async function setUserRole(uid, role) {
+  if (!isAdmin() || !ROLES.includes(role)) throw new Error("access-denied");
+  if (demo) { const a = ls("demo_users", []); const u = a.find((x) => x.uid === uid); if (u) u.role = role; sv("demo_users", a); return; }
+  const token = await idToken();
+  await rtdb(`/users_registry/${uid}/role`, { method: "PUT", body: role, token });
 }

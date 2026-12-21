@@ -203,3 +203,26 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .titlerow h1{margin:14px 0 16px}
 .expbtn{padding:7px 16px;font-size:14px;flex:none}
+
+/* משתמשים */
+.nav{gap:13px}
+@media(max-width:380px){.nav{gap:10px}.nav a{font-size:14px}}
+.ucount{font-size:22px;font-weight:900}
+.uchips{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 4px}
+.uchip{font:inherit;font-size:12.5px;font-weight:800;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:4px 10px;white-space:nowrap;cursor:pointer}
+.uchip b{font-weight:900}
+.uchip.on{background:var(--ink);color:var(--y)}
+.urow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--sep)}
+.umain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font:inherit;background:none;border:0;padding:2px 0;cursor:pointer;text-align:start;color:var(--ink)}
+.uava{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--y);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
+.urow .nm{flex:1;min-width:0;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .nm small{display:block;font-weight:400;font-size:12px;color:var(--mut);text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ustat{flex:none;text-align:center;line-height:1.05}
+.ustat b{display:block;font-size:16px;font-weight:900}
+.ustat small{font-size:10.5px;color:var(--mut);font-weight:700}
+.rolesel{flex:none;font:inherit;font-size:13.5px;font-weight:800;border:2px solid var(--ink);border-radius:99px;padding:4px 8px;background:#fff;cursor:pointer;width:96px}
+.rolesel.r-admin{background:var(--ink);color:var(--y)}
+.rolesel.r-editor{background:#ffe9a8}
+.udetail{flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 8px;margin:2px 0 4px;text-align:center}
+.udetail span{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.25}
+.udetail b{display:block;font-size:14.5px;color:var(--ink);font-weight:900}

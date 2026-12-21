@@ -757,7 +757,7 @@ async function renderNotifs() {
     notifs.forEach((n) => { n.read = true; }); paintBell();
   }
 }
-S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#usersLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 $("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
@@ -788,15 +788,15 @@ function fillSelects() {
       const mem = v === MEM;
       $("#catL").hidden = mem; $("#titleL").hidden = mem; $("#nameL").hidden = !mem;
       $("#textL span").textContent = mem ? "המשפט" : "הרעיון";
-      if (mem) { $("#catDD input").value = MEM; } else catDD.set(catsOf(v).map((k) => [k, k]));
+      if (mem) { $("#catDD input").value = MEM; } else catDD.set([...catsOf(v).map((k) => [k, k]), ["אחר", "אחר"]]); $("#otherCatL").hidden = true;
     });
-    catDD = wireDD("#catDD");
+    catDD = wireDD("#catDD", (v) => { $("#otherCatL").hidden = v !== "אחר"; });
   }
   const secs = ["טיולים", "לפעולות", MEM];
   secDD.set(secs.map((s) => [s, SEC[s]]));
   $("#catL").hidden = false; $("#titleL").hidden = false; $("#nameL").hidden = true;
   $("#textL span").textContent = "הרעיון";
-  catDD.set(catsOf(secs[0]).map((k) => [k, k]));
+  catDD.set([...catsOf(secs[0]).map((k) => [k, k]), ["אחר", "אחר"]]); $("#otherCatL").hidden = true;
 }
 $("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
 $("#cancelAdd").onclick = () => $("#addDlg").close();
@@ -811,7 +811,9 @@ $("#addForm").addEventListener("submit", async (e) => {
   // Storage אם מופעל, אחרת dataUrl/שם בלבד כמו היום
   const pa = addPhotoAttach ? { dataUrl: addPhotoAttach.dataUrl, ...(await S.uploadToStorage(addPhotoAttach.blob, `photos/new/${S.user?.uid||"anon"}-${Date.now()}.webp`).then(u=>u?{url:u}:{})) } : null;
   const fa = addFileAttach ? { name: addFileAttach.name, size: addFileAttach.size, ...(await S.uploadToStorage(addFileAttach.file, `files/${S.user?.uid||"anon"}-${Date.now()}-${addFileAttach.name}`).then(u=>u?{url:u}:{})) } : null;
-  await S.submit({ title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null, ...(pa?{photoAttach:pa}:{}), ...(fa?{fileAttach:fa}:{}) });
+  const reqCat = f.get("category") === "אחר" ? String(f.get("requestedCategory") || "").trim() : "";
+  if (f.get("category") === "אחר" && !reqCat) { toast("איזו קטגוריה חסרה?"); e.preventDefault(); return; }
+  await S.submit({ ...(reqCat ? { requestedCategory: reqCat } : {}), title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null, ...(pa?{photoAttach:pa}:{}), ...(fa?{fileAttach:fa}:{}) });
   addPhotoAttach=null; addFileAttach=null; $("#addPhotoPrev").hidden=true; $("#addDocPrev").hidden=true;
   e.target.reset(); toast("נשלח לאישור");
 });
