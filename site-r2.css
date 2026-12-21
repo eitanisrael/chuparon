@@ -308,3 +308,28 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 
 .myph .st{font-weight:800;font-size:12px;background:#111;color:#ffd23f;border-radius:8px;padding:2px 9px}
 .myph .st-rejected{background:#fff;color:#111;border:2px solid #111}
+
+.ntf span{display:flex;flex-direction:column;gap:3px}
+.ntf small{font-weight:600;font-size:13.5px;color:#6b5d3a;line-height:1.45}
+.consentp{font-weight:600;line-height:1.55;color:var(--ink)}
+#consentDlg .row{justify-content:center;gap:12px}
+
+#consentDlg{margin:auto}
+
+.loginbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffe9a8;color:var(--ink);border:var(--b);border-radius:16px;box-shadow:var(--sh);padding:10px 14px;margin-top:14px;font-weight:800;font-size:16px}
+.loginbar .pill{min-height:36px}
+
+/* חיפושים אחרונים */
+.searchwrap{position:relative;margin:20px 0 22px}
+.searchwrap .search{margin:0}
+.recent{position:absolute;top:calc(100% + 8px);inset-inline:0;z-index:15;background:#fff;border:var(--b);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.recent-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:13px;font-weight:800;color:#6b6b5e}
+.recent-clear{font-size:13px;font-weight:800;color:#6b6b5e;padding:2px 4px;text-decoration:underline;text-underline-offset:3px}
+.recent-row{display:flex;align-items:center;gap:2px;padding:0 6px 0 10px}
+.recent-row.on,.recent-row:hover{background:#fff6dc}
+.recent-pick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:right;padding:11px 10px;font-size:16px;font-weight:600}
+.recent-pick svg{flex:none;width:18px;height:18px;color:#6b6b5e}
+.recent-pick span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-del{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#6b6b5e}
+.recent-del svg{width:16px;height:16px}
+.recent-del:hover{background:#ffe9e2;color:var(--ink)}

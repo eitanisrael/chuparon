@@ -51,10 +51,11 @@
     </div>
   </div>
 </header>
+<div class="wrap"><div id="loginBar" class="loginbar" hidden><span>עוד לא התחברתם?</span><button id="loginBarBtn" class="pill hot">התחברות</button></div></div>
 
 <main class="wrap"><noscript><h1>הצ'ופרון למדריך</h1><p>מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות: פעולות, טיולים, סיכומי תקופה ומשפטים לזכר. האתר דורש JavaScript.</p></noscript>
   <section id="home">
-    <label class="search"><button type="button" id="qgo" aria-label="חיפוש" style="all:unset;cursor:pointer;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"></label>
+    <div class="searchwrap"><label class="search"><button type="button" id="qgo" aria-label="חיפוש" style="all:unset;cursor:pointer;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="recentSearches" aria-autocomplete="list"></label><div id="recentSearches" class="recent" role="listbox" aria-label="חיפושים אחרונים" hidden></div></div>
     <div id="menu" aria-busy="true" aria-label="טוען"><div class="skh"></div><div class="menu"><div class="tile sk" style="--c:#ffd23f"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#7ee0c3"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ff9ec7"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#9ec5ff"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ffb36b"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#c9b6ff"><i class="l1"></i><i class="l2"></i></div></div><div class="skh"></div><div class="menu"><div class="tile sk" style="--c:#ffd23f"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#7ee0c3"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ff9ec7"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#9ec5ff"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ffb36b"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#c9b6ff"><i class="l1"></i><i class="l2"></i></div></div></div>
   </section>
   <section id="feed" hidden>
@@ -124,6 +125,13 @@
       <div id="addDocPrev" class="fileprev" hidden></div>
     </div>
     <div class="row"><button type="submit" class="pill hot ic" value="ok" aria-label="שליחה" title="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><button type="button" class="pill ic" id="cancelAdd" aria-label="ביטול" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </form>
+</dialog>
+<dialog id="consentDlg" aria-labelledby="consentTitle">
+  <form method="dialog">
+    <h2 id="consentTitle">מיילים מהצ'ופרון</h2>
+    <p class="consentp">אפשר לשלוח לך מיילים מערכתיים לא פרסומיים? למשל כשמשתנה ההרשאה שלך או כשמאושר תוכן שהוספת. בלי פרסומות.</p>
+    <div class="row"><button type="button" id="consentYes" class="pill hot">מאשר</button><button type="button" id="consentNo" class="pill">לא תודה</button></div>
   </form>
 </dialog>
 <dialog id="correctionDlg" aria-labelledby="correctionTitle">

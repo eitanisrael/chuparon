@@ -135,7 +135,7 @@ ls("likes", []).forEach((x) => likes.add(x));
 if (demo) profile = ls("demo_profile", null);
 
 export async function init() {
-  if (demo) { user = ls("demo_user", null); emit(); } else await loadFb();
+  if (demo) { user = ls("demo_user", null); ready = true; emit(); } else await loadFb();
 }
 export async function signIn() {
   if (demo) {
@@ -143,7 +143,15 @@ export async function signIn() {
     sv("demo_user", user); emit(); return;
   }
   const f = await loadFb();
-  await f.auth.signInWithPopup(f.au, new f.auth.GoogleAuthProvider());
+  const provider = new f.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try { await f.auth.signInWithPopup(f.au, provider); }
+  catch (e) {
+    if (["auth/popup-blocked", "auth/cancelled-popup-request", "auth/operation-not-supported-in-this-environment"].includes(e.code)) {
+      await f.auth.signInWithRedirect(f.au, provider); return;
+    }
+    throw e;
+  }
 }
 export async function signOut() {
   if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
@@ -476,9 +484,9 @@ export async function submitPhoto(noteId, dataUrl, blob) {
 }
 
 // ---- notifications: written by admin on approval, read by the user ----
-async function pushNotif(uid, type, text, link) {
+async function pushNotif(uid, type, text, link, body) {
   if (!uid) return;
-  const rec = { type, text, link: link || "", read: false, createdAt: Date.now() };
+  const rec = { type, text, ...(body ? { body } : {}), link: link || "", read: false, createdAt: Date.now() };
   if (demo) { const a = ls("demo_notifications", []); a.push({ id: "n" + Date.now() + Math.random(), uid, ...rec }); sv("demo_notifications", a); return; }
   try { const token = await idToken(); await rtdb(`/notifications/${uid}`, { method: "POST", body: rec, token }); } catch {}
 }
@@ -563,7 +571,7 @@ async function registerSelf() {
     const cur = await rtdbGet(`/users_registry/${user.uid}`, { token }).catch(() => null);
     await rtdb(`/users_registry/${user.uid}`, { method: "PUT", token, body: {
       name: String(user.name || "").slice(0, 120), email: String(user.email || "").slice(0, 200),
-      role: cur?.role || "user", createdAt: cur?.createdAt || Date.now(), lastSeen: Date.now() } });
+      role: cur?.role || "user", createdAt: cur?.createdAt || Date.now(), lastSeen: Date.now(), ...(cur && "emailConsent" in cur ? { emailConsent: cur.emailConsent } : {}) } });
   } catch (e) { /* registry optional until rules merged */ }
 }
 export const ROLES = ["admin","editor","viewer","user"];
@@ -574,9 +582,48 @@ export async function listUsers() {
   const o = await rtdbGet("/users_registry", { token }).catch(() => null);
   return o ? Object.entries(o).map(([uid, v]) => ({ uid, ...v })) : [];
 }
+export const ROLE_INFO = {
+  admin: { label: "מנהל", desc: "גישה מלאה לניהול: אישור תוכן ותמונות, נתונים, משתמשים ומתן הרשאות." },
+  editor: { label: "עורך", desc: "אישור ועריכת תוכן ותמונות בניהול, בלי מתן הרשאות." },
+  viewer: { label: "צופה", desc: "צפייה בנתוני הניהול בלבד, בלי שינויים." },
+  user: { label: "משתמש", desc: "משתמש רגיל, בלי גישת ניהול." } };
+// מייל: נכתב לתור /mail_queue; שליחה בפועל דורשת שירות שולח (למשל Firebase Trigger Email / Worker)
+async function queueRoleEmail(u, role) {
+  if (!u?.email || u.emailConsent === false) return false;
+  const info = ROLE_INFO[role];
+  const rec = { to: u.email, uid: u.uid || "", subject: `הצ'ופרון: ההרשאה שלך עודכנה ל${info.label}`,
+    text: `שלום ${u.name || ""},\n\nההרשאה שלך בצ'ופרון למדריך עודכנה ל: ${info.label}.\n${info.desc}\n\nכניסה לאתר: https://eitanisrael.github.io/chuparon/\nזהו מייל מערכתי לא פרסומי.`,
+    type: "role", role, status: "pending", createdAt: Date.now() };
+  if (demo) { const a = ls("demo_mail_queue", []); a.push({ id: "m" + Date.now(), ...rec }); sv("demo_mail_queue", a); return true; }
+  try { const token = await idToken(); await rtdb("/mail_queue", { method: "POST", body: rec, token }); return true; } catch { return false; }
+}
 export async function setUserRole(uid, role) {
   if (!isAdmin() || !ROLES.includes(role)) throw new Error("access-denied");
-  if (demo) { const a = ls("demo_users", []); const u = a.find((x) => x.uid === uid); if (u) u.role = role; sv("demo_users", a); return; }
+  const info = ROLE_INFO[role];
+  if (demo) { const a = ls("demo_users", []); const u = a.find((x) => x.uid === uid);
+    if (u && u.role !== role) { u.role = role; sv("demo_users", a);
+      await pushNotif(uid, "role", `ההרשאה שלך עודכנה ל${info.label}`, "#/notifications", info.desc);
+      await queueRoleEmail(u, role); }
+    return; }
   const token = await idToken();
+  const cur = await rtdbGet(`/users_registry/${uid}`, { token }).catch(() => null);
   await rtdb(`/users_registry/${uid}/role`, { method: "PUT", body: role, token });
+  if (cur?.role !== role) {
+    await pushNotif(uid, "role", `ההרשאה שלך עודכנה ל${info.label}`, "#/notifications", info.desc);
+    await queueRoleEmail({ uid, ...cur }, role);
+  }
+}
+// אישור מיילים מערכתיים לא פרסומיים (נשאל בכניסה ראשונה)
+export async function getEmailConsent() {
+  if (!user) return null;
+  if (demo) { const v = ls("demo_email_consent", null); return v && v.uid === user.uid ? v.consent : null; }
+  const token = await idToken();
+  const cur = await rtdbGet(`/users_registry/${user.uid}`, { token }).catch(() => null);
+  return cur && "emailConsent" in cur ? cur.emailConsent : null;
+}
+export async function setEmailConsent(consent) {
+  if (!user) return;
+  if (demo) { sv("demo_email_consent", { uid: user.uid, consent }); return; }
+  const token = await idToken();
+  await rtdb(`/users_registry/${user.uid}/emailConsent`, { method: "PUT", body: !!consent, token });
 }

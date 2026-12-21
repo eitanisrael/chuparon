@@ -102,7 +102,7 @@ function viewQueue() {
   $("#app").onclick = async (e) => {
     const b = e.target.closest("[data-ph]"); if (!b) return;
     b.disabled = true;
-    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר"); photos = await S.listPhotoPending().catch(() => []); await load(); }
+    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר, נשלחה התראה ומייל"); photos = await S.listPhotoPending().catch(() => []); await load(); }
     catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
@@ -122,7 +122,7 @@ function viewNew(id) {
     try {
       if (b.dataset.a === "approve") await S.setStatus(id, { status: "approved", title: $("#fTitle").value.trim(), text: $("#fText").value.trim() });
       else await S.setStatus(id, { status: "rejected" });
-      toast("נשמר"); await load(); location.hash = "#/";
+      toast("נשמר, נשלחה התראה ומייל"); await load(); location.hash = "#/";
     } catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
@@ -149,7 +149,7 @@ function viewFix(id) {
     b.disabled = true;
     try {
       await S.reviewSuggestion(id, b.dataset.a === "accept");
-      toast("נשמר"); await load(); location.hash = "#/";
+      toast("נשמר, נשלחה התראה ומייל"); await load(); location.hash = "#/";
     } catch (err) {
       $("#serr").textContent = err.message === "stale-suggestion" ? "הטקסט השתנה מאז ההצעה" : err.message === "already-reviewed" ? "ההצעה כבר טופלה" : "לא הצלחתי לשמור את ההחלטה";
       b.disabled = false;
@@ -302,7 +302,7 @@ function viewContent() {
     if (e.target.closest("#exportBtn")) { exportCsv(); return; }
     const b = e.target.closest("[data-a]"); if (!b) return;
     b.disabled = true;
-    try { await S.setStatus(b.dataset.id, { status: b.dataset.a === "hide" ? "rejected" : "approved" }); toast("נשמר"); await load(); viewContent(); }
+    try { await S.setStatus(b.dataset.id, { status: b.dataset.a === "hide" ? "rejected" : "approved" }); toast("נשמר, נשלחה התראה ומייל"); await load(); viewContent(); }
     catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
@@ -335,7 +335,7 @@ function viewUsers() {
   $("#app").querySelectorAll("[data-uopen]").forEach((b) => b.onclick = () => { uOpen = uOpen === b.dataset.uopen ? "" : b.dataset.uopen; viewUsers(); });
   $("#app").querySelectorAll("[data-role]").forEach((sel) => sel.onchange = async () => {
     sel.disabled = true;
-    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("נשמר"); viewUsers(); }
+    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("נשמר, נשלחה התראה ומייל"); viewUsers(); }
     catch { toast("לא הצלחתי לשמור"); sel.disabled = false; }
   });
 }

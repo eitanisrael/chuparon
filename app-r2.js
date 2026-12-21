@@ -500,9 +500,55 @@ $("#correctionForm").onsubmit = async (event) => {
 
 }
 
-const doSearch = () => { const v = $("#q").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); };
-$("#q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSearch(); } });
-$("#qgo").addEventListener("click", doSearch);
+// ---- חיפושים אחרונים: מקומי במכשיר בלבד, לא נשלח לשרת ----
+const RECENT_KEY = "recent_searches", RECENT_MAX = 8, RECENT_SHOW = 6;
+const recentList = () => { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY)); return Array.isArray(a) ? a.filter((x) => typeof x === "string" && x.trim()).slice(0, RECENT_MAX) : []; } catch { return []; } };
+const recentSave = (list) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); } catch {} };
+const recentAdd = (q) => { const v = q.trim().replace(/\s+/g, " ").slice(0, 80); if (!v) return; recentSave([v, ...recentList().filter((x) => x.toLowerCase() !== v.toLowerCase())]); };
+const qInput = $("#q"), recentBox = $("#recentSearches");
+let recentItems = [], recentActive = -1;
+const recentClose = () => { recentBox.hidden = true; recentActive = -1; qInput.setAttribute("aria-expanded", "false"); qInput.removeAttribute("aria-activedescendant"); };
+function recentRender() {
+  const typed = qInput.value.trim().toLowerCase();
+  recentItems = recentList().filter((x) => x.toLowerCase() !== typed && (!typed || x.toLowerCase().includes(typed))).slice(0, RECENT_SHOW);
+  if (!recentItems.length) { recentClose(); return; }
+  recentActive = Math.min(recentActive, recentItems.length - 1);
+  recentBox.innerHTML = `<div class="recent-head"><span>אחרונים</span><button type="button" class="recent-clear" data-clear>ניקוי</button></div>`
+    + recentItems.map((x, i) => `<div class="recent-row${i === recentActive ? " on" : ""}" role="option" id="recent-${i}" aria-selected="${i === recentActive}"><button type="button" class="recent-pick" data-pick="${i}">${IC.clock}<span>${esc(x)}</span></button><button type="button" class="recent-del" data-del="${i}" aria-label="הסרת ${esc(x)}">${IC.x}</button></div>`).join("");
+  recentBox.hidden = false;
+  qInput.setAttribute("aria-expanded", "true");
+  if (recentActive >= 0) qInput.setAttribute("aria-activedescendant", "recent-" + recentActive); else qInput.removeAttribute("aria-activedescendant");
+}
+const doSearch = (term) => {
+  const v = (term ?? qInput.value).trim().replace(/\s+/g, " ");
+  if (!v) return;
+  recentAdd(v); recentClose(); qInput.value = v;
+  location.hash = "#/q/" + encodeURIComponent(v);
+};
+qInput.addEventListener("focus", recentRender);
+qInput.addEventListener("click", recentRender);
+qInput.addEventListener("input", () => { recentActive = -1; recentRender(); });
+qInput.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (recentBox.hidden) { recentRender(); if (recentBox.hidden) return; }
+    e.preventDefault();
+    recentActive = e.key === "ArrowDown"
+      ? (recentActive + 1) % recentItems.length
+      : (recentActive <= 0 ? recentItems.length - 1 : recentActive - 1);
+    recentRender();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    doSearch(recentActive >= 0 ? recentItems[recentActive] : undefined);
+  } else if (e.key === "Escape") recentClose();
+});
+recentBox.addEventListener("click", (e) => {
+  const clear = e.target.closest("[data-clear]"), del = e.target.closest("[data-del]"), pick = e.target.closest("[data-pick]");
+  if (clear) { recentSave([]); recentClose(); qInput.focus(); return; }
+  if (del) { const gone = recentItems[+del.dataset.del]; recentSave(recentList().filter((x) => x !== gone)); recentRender(); qInput.focus(); return; }
+  if (pick) doSearch(recentItems[+pick.dataset.pick]);
+});
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".searchwrap")) recentClose(); });
+$("#qgo").addEventListener("click", () => doSearch());
 $("#randomBtn").onclick = () => {
   const pool = (route.t === "cat" ? all.filter((c) => c.category === route.k) : all).filter((c) => c.section !== MEM || route.k === MEM);
   const c = pool[Math.floor(Math.random() * pool.length)]; if (!c) return;
@@ -746,7 +792,7 @@ async function renderNotifs() {
   $("#grid").classList.add("one");
   $("#grid").innerHTML = notifs.length
     ? `<div class="ntflist">${notifs.slice(0, 30).map((n) =>
-      `<a class="ntf${n.read ? "" : " unread"}" href="${esc(n.link || "#/")}"><span>${esc(n.text)}</span><time>${new Date(n.createdAt || Date.now()).toLocaleDateString("he-IL")}</time></a>`).join("")}</div>`
+      `<a class="ntf${n.read ? "" : " unread"}" href="${esc(n.link || "#/")}"><span>${esc(n.text)}${n.body ? `<small>${esc(n.body)}</small>` : ""}</span><time>${new Date(n.createdAt || Date.now()).toLocaleDateString("he-IL")}</time></a>`).join("")}</div>`
     : `<div class="ntfempty2"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b>אין התראות</b><span>כשצ'ופר, תיקון או תמונה שלך יאושרו, זה יופיע כאן.</span></div>`;
   window.scrollTo(0, 0);
   const unread = notifs.filter((n) => !n.read);
@@ -757,10 +803,24 @@ async function renderNotifs() {
     notifs.forEach((n) => { n.read = true; }); paintBell();
   }
 }
-S.onUser((u) => { $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#usersLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+// בקשת אישור מיילים מערכתיים בכניסה ראשונה
+let consentAsked = false;
+async function maybeAskEmailConsent(u) {
+  if (!u || consentAsked) return; consentAsked = true;
+  const cur = await S.getEmailConsent().catch(() => null);
+  if (cur !== null && cur !== undefined) return;
+  const dlg = $("#consentDlg"); if (!dlg || dlg.open) return;
+  dlg.showModal();
+  $("#consentYes").onclick = async () => { await S.setEmailConsent(true).catch(() => {}); dlg.close(); toast("תודה, נשמר"); };
+  $("#consentNo").onclick = async () => { await S.setEmailConsent(false).catch(() => {}); dlg.close(); };
+}
+S.onUser((u) => { maybeAskEmailConsent(u); });
+S.onUser((u) => { $("#loginBar").hidden = !!u || !S.ready; $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#usersLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
-$("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
+async function authAction() { try { S.user ? await S.signOut() : await S.signIn(); } catch (e) { if (!["auth/popup-closed-by-user"].includes(e.code)) toast("לא הצלחתי להתחבר, נסו שוב"); } }
+$("#authBtn").onclick = authAction;
+$("#loginBarBtn").onclick = authAction;
 let secDD = null, catDD = null;
 function wireDD(id, onChange) {
   const root = $(id), btn = root.querySelector(".ddb"), lab = root.querySelector(".ddv"), list = root.querySelector(".ddl"), inp = root.querySelector("input");

@@ -1,0 +1,4 @@
+{"users_registry/$uid/emailConsent":{".validate":"newData.isBoolean()"},
+"mail_queue":{".read":"auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'",
+"$id":{".write":"auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' && !data.exists()",
+".validate":"newData.hasChildren(['to','subject','text','status','createdAt']) && newData.child('status').val() === 'pending'"}}}
