@@ -199,3 +199,7 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .phbtns .mbtn.ok{background:var(--ink);color:#fff}
 
 .qsec{font-size:18px;font-weight:800;margin:26px 0 4px}
+
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.titlerow h1{margin:14px 0 16px}
+.expbtn{padding:7px 16px;font-size:14px;flex:none}

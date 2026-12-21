@@ -31,6 +31,26 @@ function diffParts(orig, sugg) {
 }
 const marked = (pre, mid, suf) => esc(pre) + (mid ? `<mark>${esc(mid)}</mark>` : "") + esc(suf);
 
+
+// ייצוא לאקסל: CSV עם BOM כדי שעברית תיפתח נכון
+function exportCsv() {
+  const by = {};
+  ev.forEach((e) => { if (e.chuparId) { const r = (by[e.chuparId] ||= {}); r[e.type] = (r[e.type] || 0) + 1; } });
+  const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [["מזהה","כותרת","טקסט","קטגוריה","מדור","סטטוס","נוצר","תרם","צפיות 60 יום","העתקות 60 יום","שיתופים 60 יום","לייקים 60 יום","מועדפים 60 יום"]];
+  all.forEach((c) => { const s = by[c.id] || {};
+    rows.push([c.id, c.title || "", c.text || "", c.category || "", c.section || "", c.status || "",
+      tsOf(c) ? new Date(tsOf(c)).toISOString().slice(0,10) : "", c.authorName || "",
+      s.view||0, s.copy||0, s.share||0, s.like||0, s.bookmark||0]); });
+  const blob = new Blob(["\ufeff" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chuparon-" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("הקובץ ירד");
+}
+const exportBtn = '<button class="abtn expbtn" id="exportBtn">ייצוא לאקסל</button>';
+
 function queueItems() {
   const p = all.filter((c) => c.status === "pending").map((c) => ({ kind: "new", id: c.id, ts: tsOf(c), c }));
   const f = sugs.map((s) => ({ kind: "fix", id: s.id, ts: s.ts || 0, s }));
@@ -191,7 +211,7 @@ function viewStats() {
   const sugApproved = sugCur.filter((x) => x.status === "approved").length;
   const topCat = catRows.length && catRows[0][1].view ? catRows[0][0] : "—";
   const pendingCount = all.filter((c) => c.status === "pending").length;
-  $("#app").innerHTML = `<h1>30 הימים האחרונים</h1>
+  $("#app").innerHTML = `<div class="titlerow"><h1>30 הימים האחרונים</h1>${exportBtn}</div>
     ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
     ${sec("overview", "סיכום וגרף", "", `<div class="ov">
     <div class="card statscard">
@@ -228,6 +248,7 @@ function viewStats() {
     ${sec("search", "חיפושים בלי תוצאות", sTotal || "", `<div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
     ${sec("dead", "בלי צפיות ב-30 יום", dead.length || "", `<div>${dead.length ? dead.map((c) => `<div class="tr"><span class="nm">${esc(nameOf(c))}</span><span class="ns">${esc(c.category || "")}</span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
     <div class="foot">${usageLine()}</div>`;
+  const eb = $("#exportBtn"); if (eb) eb.onclick = exportCsv;
   const bars = [...document.querySelectorAll("#chart i")];
   const dayNums = days.map((d) => { const de = cur.filter((e) => e.day === d);
     return { d, view: cnt(de, "view"), copy: cnt(de, "copy"), share: cnt(de, "share") }; });
@@ -273,11 +294,12 @@ const usageLine = () => {
 let mq = "";
 function viewContent() {
   const l = all.filter((c) => c.status !== "pending" && (!mq || ((c.title || "") + c.text + c.category).toLowerCase().includes(mq))).slice(0, 40);
-  $("#app").innerHTML = `<h1>ניהול תוכן</h1>
+  $("#app").innerHTML = `<div class="titlerow"><h1>ניהול תוכן</h1>${exportBtn}</div>
     <input class="search" id="mq" type="search" placeholder="חיפוש צ'ופר" value="${esc(mq)}">
     <div>${l.map((c) => `<div class="mrow"><span class="nm">${esc(nameOf(c))}<small>${esc(c.category)} · ${esc(c.section)}${c.status === "rejected" ? " · מוסתר" : ""}</small></span><button class="mbtn" data-id="${esc(c.id)}" data-a="${c.status === "rejected" ? "show" : "hide"}">${c.status === "rejected" ? "החזרה" : "הסתרה"}</button></div>`).join("") || '<div class="empty">אין תוצאות</div>'}</div>`;
   $("#mq").addEventListener("input", (e) => { mq = e.target.value.trim().toLowerCase(); viewContent(); const el = $("#mq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
   $("#app").onclick = async (e) => {
+    if (e.target.closest("#exportBtn")) { exportCsv(); return; }
     const b = e.target.closest("[data-a]"); if (!b) return;
     b.disabled = true;
     try { await S.setStatus(b.dataset.id, { status: b.dataset.a === "hide" ? "rejected" : "approved" }); toast("נשמר"); await load(); viewContent(); }
