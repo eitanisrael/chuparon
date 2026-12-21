@@ -1,13 +1,14 @@
 import * as S from "./store-r1.js";
+import { CAP_BYTES, CAP_READS } from "./quota-r1.js";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const IC_LOGIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>';
 const IC_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg>';
-let all = [], ev = [], sugs = [], sugsAll = [], usage = null, photos = [];
+let all = [], ev = [], sugs = [], sugsAll = [], photos = [];
 let moreOpen = false; // "עוד נתונים" בתוך כרטיס הסטטיסטיקות
 let ready = false, evReady = false; // שלד מוצג עד שהנתונים באמת הגיעו
 let defaulted = false; // בחירת מסך ברירת מחדל – פעם אחת בכניסה
-const openSec = { overview: true, cats: false, pop: false, search: false, dead: false }; // העיקר פתוח, המשני מקופל
+const openSec = { overview: true, cats: false, pop: false, search: false, dead: false, quota: false }; // העיקר פתוח, המשני מקופל
 
 const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); };
 const tsOf = (c) => { const v = c.createdAt || c.ts || 0; return typeof v === "number" ? v : (Date.parse(v) || 0); };
@@ -248,7 +249,8 @@ function viewStats() {
     <div>${rows.map(({ c, s }, i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span><span class="nums"><b>${(s.view || 0).toLocaleString("he-IL")}</b><i class="sep"></i><span>${(s.copy || 0).toLocaleString("he-IL")}</span></span></div>`).join("")}</div>`)}
     ${sec("search", "חיפושים בלי תוצאות", sTotal || "", `<div>${sRows.length ? sRows.map(([q, n]) => `<div class="tr"><span class="nm">"${esc(q)}"</span><span class="nums"><b>${n}</b></span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
     ${sec("dead", "בלי צפיות ב-30 יום", dead.length || "", `<div>${dead.length ? dead.map((c) => `<div class="tr"><span class="nm">${esc(nameOf(c))}</span><span class="ns">${esc(c.category || "")}</span></div>`).join("") : '<div class="empty">אין</div>'}</div>`)}
-    <div class="foot">${usageLine()}</div>`;
+    ${sec("quota", "שימוש ומכסות", "", '<div id="quotaBody"></div>')}`;
+  renderQuota();
   const eb = $("#exportBtn"); if (eb) eb.onclick = exportCsv;
   const bars = [...document.querySelectorAll("#chart i")];
   const dayNums = days.map((d) => { const de = cur.filter((e) => e.day === d);
@@ -286,11 +288,45 @@ function viewStats() {
   const mb = $("#moreBtn");
   if (mb) mb.onclick = () => { moreOpen = !moreOpen; $("#moreStats").classList.toggle("open", moreOpen); mb.setAttribute("aria-expanded", moreOpen); };
 }
-const usageLine = () => {
-  if (!usage) return "";
-  const gb = (usage.bytes / 1e9).toFixed(1);
-  return `שימוש חודשי <span dir="ltr">${gb} / 10 GB</span>`;
-};
+let quotaData = null, quotaLoading = false, quotaError = false, quotaEpoch = 0;
+const nfmt = n => new Intl.NumberFormat("he-IL").format(n);
+const dateLabel = key => `${Number(key.slice(8))}.${Number(key.slice(5,7))}`;
+function quotaChart(rows) {
+  const values=rows.filter(r=>r.reads!==null).map(r=>r.reads);
+  if(!values.length) return '<p class="quota-empty">אין נתוני קריאה להצגה</p>';
+  const peak=Math.max(CAP_READS,...values), step=peak<=100000?25000:Math.ceil(peak/200000)*50000;
+  const max=(Math.floor(peak/step)+1)*step, y=n=>145-n/max*113;
+  const ticks=[]; for(let n=0;n<=max;n+=step) ticks.push(n);
+  const formatAxis=n=>n>=1000000?`${Math.round(n/100000)/10}M`:n?`${n/1000}k`:"0";
+  return `<svg viewBox="0 0 340 183" class="quota-chart" role="img" aria-label="קריאות יומיות מול קו מכסת 50 אלף. המספרים המדויקים מתחת לגרף.">
+    <g font-size="10" fill="#685f51" direction="ltr">
+     ${ticks.map(n=>`<line x1="34" x2="333" y1="${y(n)}" y2="${y(n)}" stroke="#e4dbc9"/><text x="1" y="${y(n)+4}">${formatAxis(n)}</text>`).join("")}
+     <line x1="34" x2="333" y1="${y(CAP_READS)}" y2="${y(CAP_READS)}" stroke="#9e773d" stroke-dasharray="5 4"/>
+     ${rows.map((r,i)=>{const x=43+i*41, label=dateLabel(r.key);return `${r.reads===null?`<text x="${x+9}" y="142" text-anchor="middle">–</text>`:`<rect x="${x}" y="${y(r.reads)}" width="18" height="${Math.max(1,145-y(r.reads))}" rx="3" fill="${r.reads>CAP_READS?"#a95743":"#a89568"}"><title>${label}: ${nfmt(r.reads)}</title></rect>`}<text x="${x+9}" y="163" text-anchor="middle">${label}</text>`;}).join("")}
+    </g></svg><div class="quota-key"><i aria-hidden="true"></i>מכסה יומית: ${nfmt(CAP_READS)} קריאות</div>
+    <details class="quota-breakdown"><summary>לפי יום</summary><dl>${rows.map((r,i)=>`<div><dt>${dateLabel(r.key)}${i===rows.length-1?" (היום, חלקי)":""}</dt><dd>${r.reads===null?"אין נתון":nfmt(r.reads)}</dd></div>`).join("")}</dl></details>`;
+}
+function renderQuota() {
+  const el=$("#quotaBody"); if(!el||!S.isOwner())return;
+  const stamp=quotaData?.checkedAt?new Intl.DateTimeFormat("he-IL",{hour:"2-digit",minute:"2-digit"}).format(quotaData.checkedAt):null;
+  const b=quotaData?.bytes, pct=b==null?null:Math.min(100,b/CAP_BYTES*100);
+  const use=b==null?null:b<1e9?`${nfmt(Math.round(b/1e6))} MB`:`${(b/1e9).toFixed(2)} GB`;
+  el.innerHTML=`<div class="quota-cards">
+    <section class="quota-card"><h3>Firestore · קריאות ליום</h3><p>7 ימים · איפוס בחצות שעון קליפורניה</p>
+    ${quotaData?.rows?quotaChart(quotaData.rows):'<p class="quota-empty">אין נתוני קריאה להצגה</p>'}</section>
+    <section class="quota-card"><h3>RTDB · הורדות החודש</h3><p>חודש החיוב הנוכחי</p>
+    ${use?`<b dir="ltr">${use} / 10 GB</b><div class="quota-meter" aria-hidden="true"><i style="width:${pct}%"></i></div>`:'<p class="quota-empty">אין נתוני הורדה להצגה</p>'}</section>
+    <div class="quota-action"><button type="button" class="abtn" id="quotaRefresh" ${quotaLoading?"disabled":""}>${quotaLoading?"טוען…":quotaData?"רענון נתונים":"טעינת נתונים"}</button><a href="https://console.firebase.google.com/project/thetshuparon/firestore/databases/-default-/usage/last-7d" target="_blank" rel="noopener noreferrer">נתוני Firebase</a></div>
+    <p role="status" class="quota-note">${quotaError?"לא הצלחנו לטעון נתונים. אפשר לבדוק ב-Firebase.":S.demo?"נתוני הדגמה בלבד":stamp?`נבדק ב-${stamp} · הנתונים מתעדכנים בהשהיה`:`לקריאה בלבד. ייתכן ש-Google יבקש אישור.`}</p>
+    <p class="quota-note">קריאות Firestore הן אומדן שימוש, לא יתרת מכסה.</p></div>`;
+  $("#quotaRefresh").onclick=async()=>{
+    if(quotaLoading||!S.isOwner())return;
+    const epoch=quotaEpoch; quotaLoading=true;quotaError=false;renderQuota();
+    try { const data=await S.quotaSnapshot(); if(epoch!==quotaEpoch)return; quotaData=data; quotaError=!data.rows&&data.bytes==null; }
+    catch { if(epoch===quotaEpoch)quotaError=true; }
+    finally { if(epoch===quotaEpoch) { quotaLoading=false;renderQuota();$("#quotaRefresh")?.focus({preventScroll:true}); } }
+  };
+}
 
 let mq = "";
 function viewContent() {
@@ -395,11 +431,12 @@ function route() {
   if (!S.mayModerate() && !S.maySeeStats()) return;
   let h = location.hash || "#/", v = tabOf(h);
   if (!allowed(v)) { h = S.mayModerate() ? "#/" : "#/stats"; v = tabOf(h); history.replaceState(null, "", h); }
-  document.querySelectorAll(".nav a").forEach(a => {
+  document.querySelectorAll("#nav [data-v], #adminSheet [data-v]").forEach(a => {
     a.hidden = !allowed(a.dataset.v);
     a.classList.toggle("on", a.dataset.v === v);
     if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  $("#adminMore")?.classList.toggle("on", v === "content" || v === "users");
   $("#app").onclick = null;
   if (loadError) { $("#app").innerHTML = '<div class="empty" role="status">לא הצלחנו לטעון נתונים</div>'; return; }
   if (!ready || (v === "stats" && !evReady)) { viewSkeleton(v === "stats" && !S.isOwner() ? "viewer-stats" : v); return; }
@@ -425,9 +462,9 @@ async function load() {
     .catch(() => { if (current()) { evReady = false; if (tabOf(location.hash) === "stats") { $("#app").textContent = "לא הצלחנו לטעון נתוני שימוש"; } } }) : Promise.resolve();
   try {
     if (canMod) {
-      const [a, s, sa, u, ph] = await Promise.all([S.listAll(), S.listSuggestions(), owner ? S.listAllSuggestions() : [], owner ? S.getUsage().catch(() => null) : null, S.listPhotoPending()]);
+      const [a, s, sa, ph] = await Promise.all([S.listAll(), S.listSuggestions(), owner ? S.listAllSuggestions() : [], S.listPhotoPending()]);
       if (!current()) return;
-      all = a; sugs = s; sugsAll = sa; usage = u; photos = ph;
+      all = a; sugs = s; sugsAll = sa; photos = ph;
       if (!owner && S.maySeeStats()) viewerRows = a.filter(c => c.status === "approved");
     } else {
       const rows = await S.listApproved();
@@ -447,6 +484,12 @@ async function load() {
   }
 }
 
+const sheet=$("#adminSheet"), more=$("#adminMore");
+more?.addEventListener("click",()=>{ if (!$("#nav").hidden && !sheet.open) { sheet.showModal(); more.setAttribute("aria-expanded","true"); } });
+$("#adminSheetClose")?.addEventListener("click",()=>sheet.close());
+sheet?.addEventListener("close",()=>{ more.setAttribute("aria-expanded","false"); });
+sheet?.addEventListener("click",e=>{if(e.target===sheet || e.target.closest("a"))sheet.close();});
+$("#adminSignOut")?.addEventListener("click",async()=>{sheet.close();try{await S.signOut();}catch{toast("לא הצלחנו להתנתק");}});
 $("#authBtn").onclick = async () => { try { S.user ? await S.signOut() : await S.signIn(); } catch { toast("לא הצלחנו להתחבר"); } };
 S.onUser(u => {
   $("#authBtn").innerHTML = u ? IC_OUT : IC_LOGIN;
@@ -456,11 +499,14 @@ S.onUser(u => {
   const key = `${u?.uid || ""}:${S.role}:${S.roleReady}`;
   if (key !== accountKey) {
     accountKey = key; loadSeq++;
-    all = []; ev = []; sugs = []; sugsAll = []; photos = []; users = []; viewerRows = []; usage = null;
+    all = []; ev = []; sugs = []; sugsAll = []; photos = []; users = []; viewerRows = []; quotaData = null; quotaLoading = quotaError = false; quotaEpoch++; openSec.quota = false;
     ready = evReady = usersReady = defaulted = loadError = usersError = false;
     $("#app").replaceChildren(); $("#app").onclick = null;
   } else return;
   $("#app").hidden = !ok; $("#gate").hidden = ok; $("#nav").hidden = !ok;
+  if (sheet) $("#authBtn").hidden = ok;
+  document.body.classList.toggle("admin-has-dock",ok && !!sheet);
+  if (!ok && sheet?.open) sheet.close();
   const gate = $("#gate p");
   if (gate) gate.textContent = !S.ready || (u && !S.roleReady) ? "בודק הרשאה…" : u ? "אין לחשבון הזה גישה לניהול" : "יש להתחבר כדי לפתוח את הניהול";
   if (ok) { route(); load().catch(() => {}); }
