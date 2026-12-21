@@ -14,7 +14,11 @@ service cloud.firestore {
       allow update: if admin() || (resource.data.status == "approved"
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views","copies","shares","downloads","likes"])
-        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys()[0]] == resource.data.get(request.resource.data.diff(resource.data).affectedKeys()[0], 0) + 1);
+        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(["views"]) && request.resource.data.views == resource.data.get("views", 0) + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["copies"]) && request.resource.data.copies == resource.data.get("copies", 0) + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["shares"]) && request.resource.data.shares == resource.data.get("shares", 0) + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["downloads"]) && request.resource.data.downloads == resource.data.get("downloads", 0) + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(["likes"]) && request.resource.data.likes == resource.data.get("likes", 0) + 1)));
       allow delete: if admin();
     }
     match /events/{id} {
@@ -25,9 +29,9 @@ service cloud.firestore {
             && request.resource.data.sid.size() >= 8 && request.resource.data.sid.size() <= 64);
       }
       allow create: if (request.resource.data.keys().hasOnly(["chuparId","type","sid","day","ts","uid"])
-          && request.resource.data.type in ["view","copy","share","download","random","like","bookmark"]
-          && request.resource.data.chuparId is string && request.resource.data.chuparId.size() <= 150
-          && validSid())
+        && request.resource.data.type in ["view","copy","share","download","random","like","bookmark"]
+        && request.resource.data.chuparId is string && request.resource.data.chuparId.size() <= 150
+        && validSid())
         || (request.resource.data.keys().hasOnly(["type","query","results","sid","day","ts","uid"])
           && request.resource.data.type == "search"
           && request.resource.data.query is string

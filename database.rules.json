@@ -1,0 +1,155 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "notes": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || ((auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && ((data.exists() && !newData.exists() && !root.child('hidden').child($id).exists() && newData.parent().parent().child('hidden').child($id).exists() && data.child('title').val() === newData.parent().parent().child('hidden').child($id).child('title').val() && data.child('text').val() === newData.parent().parent().child('hidden').child($id).child('text').val() && data.child('category').val() === newData.parent().parent().child('hidden').child($id).child('category').val() && data.child('section').val() === newData.parent().parent().child('hidden').child($id).child('section').val() && data.child('authorUid').val() === newData.parent().parent().child('hidden').child($id).child('authorUid').val() && data.child('authorName').val() === newData.parent().parent().child('hidden').child($id).child('authorName').val() && data.child('createdAt').val() === newData.parent().parent().child('hidden').child($id).child('createdAt').val() && data.child('file').val() === newData.parent().parent().child('hidden').child($id).child('file').val() && data.child('sub').val() === newData.parent().parent().child('hidden').child($id).child('sub').val() && data.child('fileName').val() === newData.parent().parent().child('hidden').child($id).child('fileName').val() && data.child('fileSize').val() === newData.parent().parent().child('hidden').child($id).child('fileSize').val()) || (!data.exists() && newData.exists() && root.child('hidden').child($id).exists() && !newData.parent().parent().child('hidden').child($id).exists() && newData.child('title').val() === root.child('hidden').child($id).child('title').val() && newData.child('text').val() === root.child('hidden').child($id).child('text').val() && newData.child('category').val() === root.child('hidden').child($id).child('category').val() && newData.child('section').val() === root.child('hidden').child($id).child('section').val() && newData.child('authorUid').val() === root.child('hidden').child($id).child('authorUid').val() && newData.child('authorName').val() === root.child('hidden').child($id).child('authorName').val() && newData.child('createdAt').val() === root.child('hidden').child($id).child('createdAt').val() && newData.child('file').val() === root.child('hidden').child($id).child('file').val() && newData.child('sub').val() === root.child('hidden').child($id).child('sub').val() && newData.child('fileName').val() === root.child('hidden').child($id).child('fileName').val() && newData.child('fileSize').val() === root.child('hidden').child($id).child('fileSize').val()) || (!data.exists() && newData.exists() && root.child('pending').child($id).child('status').val() === 'pending' && !newData.parent().parent().child('pending').child($id).exists()) || (data.exists() && newData.exists()))))",
+        ".validate": "newData.hasChildren(['title','text','section','category']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2500 && newData.child('title').isString() && newData.child('title').val().length <= 200"
+      }
+    },
+    "hidden": {
+      ".read": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor')",
+      "$id": {
+        ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || ((auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && ((!data.exists() && newData.exists() && root.child('notes').child($id).exists() && !newData.parent().parent().child('notes').child($id).exists() && newData.child('title').val() === root.child('notes').child($id).child('title').val() && newData.child('text').val() === root.child('notes').child($id).child('text').val() && newData.child('category').val() === root.child('notes').child($id).child('category').val() && newData.child('section').val() === root.child('notes').child($id).child('section').val() && newData.child('authorUid').val() === root.child('notes').child($id).child('authorUid').val() && newData.child('authorName').val() === root.child('notes').child($id).child('authorName').val() && newData.child('createdAt').val() === root.child('notes').child($id).child('createdAt').val() && newData.child('file').val() === root.child('notes').child($id).child('file').val() && newData.child('sub').val() === root.child('notes').child($id).child('sub').val() && newData.child('fileName').val() === root.child('notes').child($id).child('fileName').val() && newData.child('fileSize').val() === root.child('notes').child($id).child('fileSize').val()) || (data.exists() && !newData.exists() && !root.child('notes').child($id).exists() && newData.parent().parent().child('notes').child($id).exists() && data.child('title').val() === newData.parent().parent().child('notes').child($id).child('title').val() && data.child('text').val() === newData.parent().parent().child('notes').child($id).child('text').val() && data.child('category').val() === newData.parent().parent().child('notes').child($id).child('category').val() && data.child('section').val() === newData.parent().parent().child('notes').child($id).child('section').val() && data.child('authorUid').val() === newData.parent().parent().child('notes').child($id).child('authorUid').val() && data.child('authorName').val() === newData.parent().parent().child('notes').child($id).child('authorName').val() && data.child('createdAt').val() === newData.parent().parent().child('notes').child($id).child('createdAt').val() && data.child('file').val() === newData.parent().parent().child('notes').child($id).child('file').val() && data.child('sub').val() === newData.parent().parent().child('notes').child($id).child('sub').val() && data.child('fileName').val() === newData.parent().parent().child('notes').child($id).child('fileName').val() && data.child('fileSize').val() === newData.parent().parent().child('notes').child($id).child('fileSize').val()))))"
+      }
+    },
+    "pending": {
+      ".read": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor')",
+      "$id": {
+        ".write": "auth != null && ((auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') || (!data.exists() && newData.child('authorUid').val() === auth.uid))",
+        ".validate": "(auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') || (newData.child('status').val() === 'pending' && newData.child('authorUid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1500)"
+      }
+    },
+    "pending_by_user": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin'))",
+        "$id": {
+          ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (!data.exists() && auth.uid === $uid))",
+          "status": {
+            ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && data.parent().exists() && data.val() === 'pending' && (newData.val() === 'approved' || newData.val() === 'rejected')"
+          }
+        }
+      }
+    },
+    "counters": {
+      ".read": true,
+      "$id": {
+        "$field": {
+          ".write": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (root.child('notes').child($id).exists() && ($field === 'views' || $field === 'copies' || $field === 'shares' || $field === 'downloads' || $field === 'likes' || $field === 'saves') && newData.isNumber() && newData.val() >= 0 && (!data.exists() ? newData.val() <= 1 : (newData.val() - data.val() <= 1 && data.val() - newData.val() <= 1)))"
+        },
+        ".write": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'"
+      }
+    },
+    "usage": {
+      ".read": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'",
+      "$month": {
+        "bytes": {
+          ".write": "$month.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 300000)"
+        },
+        "requests": {
+          ".write": "$month.matches(/^[0-9]{4}-(0[1-9]|1[0-2])$/) && (newData.isNumber() && newData.val() >= 0 && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 1)"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "suggestions_admin": {
+      ".read": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor')",
+      "$id": {
+        ".write": "auth != null && ((auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') || (!data.exists() && newData.child('authorUid').val() === auth.uid))",
+        ".validate": "(auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') || (newData.child('status').val() === 'pending' && newData.child('authorUid').val() === auth.uid && newData.child('chuparId').isString() && newData.child('origText').isString() && newData.child('origText').val().length <= 2500 && newData.child('suggestedText').isString() && newData.child('suggestedText').val().length > 0 && newData.child('suggestedText').val().length <= 2500 && newData.child('suggestedText').val() != newData.child('origText').val())"
+      }
+    },
+    "suggestions_by_user": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin'))",
+        "$id": {
+          ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (!data.exists() && auth.uid === $uid))",
+          "status": {
+            ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && data.parent().exists() && data.val() === 'pending' && (newData.val() === 'approved' || newData.val() === 'rejected')"
+          }
+        }
+      }
+    },
+    "photo_pending": {
+      ".read": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor')",
+      "$id": {
+        ".write": "(auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor')) || (auth != null && !data.exists() && newData.child('authorUid').val() === auth.uid && newData.child('status').val() === 'pending')",
+        ".validate": "newData.hasChildren(['noteId','status','authorUid','createdAt']) && newData.child('noteId').isString() && newData.child('noteId').val().length <= 150 && newData.child('status').val() === 'pending' && newData.child('createdAt').isNumber() && (!newData.hasChild('dataUrl') || (newData.child('dataUrl').isString() && newData.child('dataUrl').val().length <= 1500000)) && (!newData.hasChild('url') || (newData.child('url').isString() && newData.child('url').val().length <= 2000)) && (!newData.hasChild('authorName') || (newData.child('authorName').isString() && newData.child('authorName').val().length <= 120))"
+      }
+    },
+    "photo_by_user": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin'))",
+        "$id": {
+          ".write": "(auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' && data.exists()) || (auth != null && auth.uid === $uid && !data.exists() && newData.child('authorUid').val() === $uid && newData.child('status').val() === 'pending')",
+          "status": {
+            ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && data.parent().exists() && data.val() === 'pending' && (newData.val() === 'approved' || newData.val() === 'rejected')"
+          }
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13')",
+        "$id": {
+          ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (!data.exists() && newData.exists() && (root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || (root.child('users_registry').child(auth.uid).child('role').val() === 'editor' && ((newData.child('type').val() === 'chupar' && newData.child('text').val() === \"הצ'ופר שלך אושר\") || (newData.child('type').val() === 'photo' && newData.child('text').val() === 'התמונה שלך אושרה') || (newData.child('type').val() === 'fix' && newData.child('text').val() === 'התיקון שלך אושר')) && !newData.hasChild('body') && newData.child('link').isString() && newData.child('link').val().matches(/^#\\/item\\/[a-zA-Z0-9_-]+$/) && newData.child('read').val() === false && newData.child('createdAt').isNumber() && root.child('users_registry').child($uid).exists()))))",
+          "read": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().exists() && newData.val() === true"
+          }
+        }
+      }
+    },
+    "meta": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'",
+      "version": {
+        ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin' || root.child('users_registry').child(auth.uid).child('role').val() === 'editor') && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+      }
+    },
+    "hides": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'"
+    },
+    "users_registry": {
+      "$uid": {
+        "$other": {
+          ".validate": false
+        },
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin'))",
+        ".validate": "newData.hasChildren(['name','email','role','createdAt','lastSeen'])",
+        ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (auth.uid === $uid && newData.exists() && (!data.exists() ? newData.child('role').val() === 'user' : (newData.child('role').val() === data.child('role').val() && newData.child('createdAt').val() === data.child('createdAt').val()))))",
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 200 && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || (auth.uid === $uid && (newData.val() === auth.token.email || (auth.token.email === null && newData.val() === ''))) || newData.val() === data.val())"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'admin' || newData.val() === 'editor' || newData.val() === 'viewer' || newData.val() === 'user')",
+          ".write": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin') && data.exists() && newData.isString() && $uid !== auth.uid && $uid !== 'GsQrIcei4qhAp76xeILB6WoMLM13'"
+        },
+        "emailConsent": {
+          ".validate": "newData.isBoolean()"
+        }
+      },
+      ".read": "auth != null && (auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' || root.child('users_registry').child(auth.uid).child('role').val() === 'admin')"
+    },
+    "mail_queue": {
+      ".read": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13'",
+      "$id": {
+        ".write": "auth != null && auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13' && !data.exists()",
+        ".validate": "newData.hasChildren(['to','subject','text','status','createdAt']) && newData.child('status').val() === 'pending'"
+      }
+    }
+  }
+}

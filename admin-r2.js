@@ -60,7 +60,8 @@ function queueItems() {
 // שלד טעינה בצורת המסך האמיתי, כמו שלד הצ'ופרים באתר
 const skRows = (n) => Array.from({ length: n }, () => '<div class="skrow"><i class="skb w60"></i><i class="skb w18"></i></div>').join("");
 function viewSkeleton(kind) {
-  const body = kind === "stats"
+  const body = kind === "viewer-stats" ? `<div class="skcard"><div class="skheroes">${'<div><i class="skb heronum"></i><i class="skb lab"></i></div>'.repeat(2)}</div><div class="skrow3">${'<div><i class="skb num"></i><i class="skb lab"></i></div>'.repeat(3)}</div></div>`
+    : kind === "stats"
     ? `<div class="skcard"><div class="skheroes">${'<div><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(1)}<div><i class="skb heronum"></i><i class="skb lab"></i><i class="skb lab"></i></div></div>
        <div class="skrow3">${'<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div><i class="skvsep"></i>'.repeat(2)}<div><i class="skb num"></i><i class="skb lab"></i><i class="skb lab"></i></div></div>
        <div class="skmore"><i class="skb w40"></i><i class="skb chev"></i></div></div>
@@ -102,7 +103,7 @@ function viewQueue() {
   $("#app").onclick = async (e) => {
     const b = e.target.closest("[data-ph]"); if (!b) return;
     b.disabled = true;
-    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר, נשלחה התראה ומייל"); photos = await S.listPhotoPending().catch(() => []); await load(); }
+    try { await S.reviewPhoto(b.dataset.ph, b.dataset.a === "accept"); toast("נשמר"); await load(); }
     catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
@@ -122,7 +123,7 @@ function viewNew(id) {
     try {
       if (b.dataset.a === "approve") await S.setStatus(id, { status: "approved", title: $("#fTitle").value.trim(), text: $("#fText").value.trim() });
       else await S.setStatus(id, { status: "rejected" });
-      toast("נשמר, נשלחה התראה ומייל"); await load(); location.hash = "#/";
+      toast("נשמר"); await load(); location.hash = "#/";
     } catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
@@ -149,7 +150,7 @@ function viewFix(id) {
     b.disabled = true;
     try {
       await S.reviewSuggestion(id, b.dataset.a === "accept");
-      toast("נשמר, נשלחה התראה ומייל"); await load(); location.hash = "#/";
+      toast("נשמר"); await load(); location.hash = "#/";
     } catch (err) {
       $("#serr").textContent = err.message === "stale-suggestion" ? "הטקסט השתנה מאז ההצעה" : err.message === "already-reviewed" ? "ההצעה כבר טופלה" : "לא הצלחתי לשמור את ההחלטה";
       b.disabled = false;
@@ -211,7 +212,7 @@ function viewStats() {
   const sugApproved = sugCur.filter((x) => x.status === "approved").length;
   const topCat = catRows.length && catRows[0][1].view ? catRows[0][0] : "—";
   const pendingCount = all.filter((c) => c.status === "pending").length;
-  $("#app").innerHTML = `<div class="titlerow"><h1>30 הימים האחרונים</h1>${exportBtn}</div>
+  $("#app").innerHTML = `<div class="titlerow"><h1>30 הימים האחרונים</h1>${S.isOwner() ? exportBtn : ""}</div>
     ${prev.length ? '<div class="dlegend">▲▼ מול 30 הימים שלפני</div>' : ""}
     ${sec("overview", "סיכום וגרף", "", `<div class="ov">
     <div class="card statscard">
@@ -293,8 +294,8 @@ const usageLine = () => {
 
 let mq = "";
 function viewContent() {
-  const l = all.filter((c) => c.status !== "pending" && (!mq || ((c.title || "") + c.text + c.category).toLowerCase().includes(mq))).slice(0, 40);
-  $("#app").innerHTML = `<div class="titlerow"><h1>ניהול תוכן</h1>${exportBtn}</div>
+  const l = all.filter((c) => (c.status === "approved" || (c.status === "rejected" && !c.moderationRejected)) && (!mq || ((c.title || "") + c.text + c.category).toLowerCase().includes(mq))).slice(0, 40);
+  $("#app").innerHTML = `<div class="titlerow"><h1>ניהול תוכן</h1>${S.isOwner() ? exportBtn : ""}</div>
     <input class="search" id="mq" type="search" placeholder="חיפוש צ'ופר" value="${esc(mq)}">
     <div>${l.map((c) => `<div class="mrow"><span class="nm">${esc(nameOf(c))}<small>${esc(c.category)} · ${esc(c.section)}${c.status === "rejected" ? " · מוסתר" : ""}</small></span><button class="mbtn" data-id="${esc(c.id)}" data-a="${c.status === "rejected" ? "show" : "hide"}">${c.status === "rejected" ? "החזרה" : "הסתרה"}</button></div>`).join("") || '<div class="empty">אין תוצאות</div>'}</div>`;
   $("#mq").addEventListener("input", (e) => { mq = e.target.value.trim().toLowerCase(); viewContent(); const el = $("#mq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
@@ -302,17 +303,18 @@ function viewContent() {
     if (e.target.closest("#exportBtn")) { exportCsv(); return; }
     const b = e.target.closest("[data-a]"); if (!b) return;
     b.disabled = true;
-    try { await S.setStatus(b.dataset.id, { status: b.dataset.a === "hide" ? "rejected" : "approved" }); toast("נשמר, נשלחה התראה ומייל"); await load(); viewContent(); }
+    try { await S.setStatus(b.dataset.id, { status: b.dataset.a === "hide" ? "rejected" : "approved" }); toast(b.dataset.a === "hide" ? "הצ'ופר הוסתר" : "הצ'ופר חזר לאתר"); await load(); }
     catch { toast("לא הצלחתי לשמור"); b.disabled = false; }
   };
 }
 
 // ---- משתמשים והרשאות ----
-let users = [], usersReady = false, uq = "", uRole = "", uOpen = "";
+let users = [], usersReady = false, usersError = false, uq = "", uRole = "", uOpen = "";
 const ROLE_HE = { admin: "מנהל", editor: "עורך", viewer: "צופה", user: "משתמש" };
-const roleSel = (u) => `<select class="rolesel r-${esc(u.role || "user")}" data-role="${esc(u.uid)}" aria-label="הרשאה של ${esc(u.name || "")}">${Object.entries(ROLE_HE).map(([v, l]) => `<option value="${v}"${(u.role || "user") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+const roleSel = (u) => S.isProtectedAccount(u.uid) ? `<span class="rolesel r-admin">מנהל</span>` : `<select class="rolesel r-${esc(u.role || "user")}" data-role="${esc(u.uid)}" aria-label="הרשאה של ${esc(u.name || "")}">${Object.entries(ROLE_HE).map(([v, l]) => `<option value="${v}"${(u.role || "user") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
 function viewUsers() {
   if (!usersReady) { viewSkeleton("content"); return; }
+  if (usersError) { $("#app").innerHTML = '<div class="empty" role="status">לא הצלחנו לטעון משתמשים</div>'; return; }
   const counts = {}; users.forEach((u) => counts[u.role || "user"] = (counts[u.role || "user"] || 0) + 1);
   const chips = [["", "הכול"], ...Object.entries(ROLE_HE)].map(([v, l]) =>
     `<button class="uchip${uRole === v ? " on" : ""}" data-urole="${v}">${l}${v ? ` <b>${counts[v] || 0}</b>` : ""}</button>`).join("");
@@ -335,57 +337,132 @@ function viewUsers() {
   $("#app").querySelectorAll("[data-uopen]").forEach((b) => b.onclick = () => { uOpen = uOpen === b.dataset.uopen ? "" : b.dataset.uopen; viewUsers(); });
   $("#app").querySelectorAll("[data-role]").forEach((sel) => sel.onchange = async () => {
     sel.disabled = true;
-    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("נשמר, נשלחה התראה ומייל"); viewUsers(); }
-    catch { toast("לא הצלחתי לשמור"); sel.disabled = false; }
+    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("ההרשאה נשמרה"); route(); }
+    catch { toast("לא הצלחתי לשמור"); route(); }
   });
 }
 
+let viewerRows = [], loadError = false, loadSeq = 0, accountKey = null;
+function viewViewerStats() {
+  // Viewer data comes only from the counters of published notes, not raw events.
+  const num = n => Number(n || 0).toLocaleString("he-IL");
+  const total = key => viewerRows.reduce((sum, c) => sum + (Number(c[key]) || 0), 0);
+  const stat = (n, label) => `<div class="stat"><b>${num(n)}</b><span class="lab">${label}</span></div>`;
+  const cells = (...items) => items.join('<i class="vsep" aria-hidden="true"></i>');
+  const metrics = (...items) => cells(...items.map(([key,label]) => stat(total(key), label)));
+  const byCat = new Map();
+  for (const c of viewerRows) {
+    const k = c.category || "אחר", v = byCat.get(k) || { views:0, copies:0 };
+    v.views += Number(c.views) || 0; v.copies += Number(c.copies) || 0; byCat.set(k, v);
+  }
+  const categories = [...byCat].sort((a,b) => b[1].views - a[1].views || a[0].localeCompare(b[0], "he"));
+  const max = Math.max(1, categories[0]?.[1].views || 0);
+  const top = viewerRows.filter(c => c.views > 0).sort((a,b) => b.views - a.views).slice(0, 5);
+  const legend = '<div class="legend"><span>צפיות</span><i></i><span>העתקות</span></div>';
+  const numbers = (views, copies) => `<span class="nums"><b>${num(views)}</b><i class="sep"></i><span>${num(copies)}</span></span>`;
+  const empty = '<div class="empty">אין נתונים להצגה</div>';
+  $("#app").innerHTML = `<div class="titlerow"><h1>מאז תחילת המדידה</h1></div>
+    ${sec("overview", "סיכום", "", `<div class="ov"><div class="card statscard">
+      <div class="heroes">${metrics(["views", "צפיות"], ["copies", "העתקות"])}</div>
+      <div class="row3">${cells(stat(viewerRows.length, "צ'ופרים באוויר"), stat(total("shares"), "שיתופים"), stat(total("saves"), "שמירות"))}</div>
+      <div class="more ${moreOpen ? "open" : ""}" id="moreStats">
+        <button class="morehead" id="moreBtn" aria-expanded="${moreOpen}"><span class="secttl">עוד נתונים</span><span class="sechev" aria-hidden="true"></span></button>
+        <div class="morebody"><div class="moreinner"><div class="morerow"><div class="stat"><b class="txt">${categories[0]?.[1].views ? esc(categories[0][0]) : "אין עדיין"}</b><span class="lab">קטגוריה מובילה</span></div><i class="vsep" aria-hidden="true"></i>${metrics(["downloads", "הורדות"], ["likes", "לייקים"])}</div></div></div>
+      </div>
+    </div></div>`)}
+    ${sec("cats", "לפי קטגוריה", "", categories.length ? legend + categories.map(([k,v]) => `<div class="crow"><span class="cn">${esc(k)}</span><span class="cbar"><i style="width:${v.views ? `max(12px,${Math.round(v.views / max * 100)}%)` : "0"}"></i></span>${numbers(v.views, v.copies)}</div>`).join("") : empty)}
+    ${sec("pop", "הפופולריים", "", top.length ? legend + top.map((c,i) => `<div class="tr"><span class="rn">${i + 1}</span><span class="nm">${esc(nameOf(c))}</span>${numbers(c.views,c.copies)}</div>`).join("") : empty)}`;
+  $("#app").querySelectorAll("[data-secbtn]").forEach(b => b.onclick = () => {
+    const id = b.dataset.secbtn;
+    openSec[id] = !openSec[id];
+    b.setAttribute("aria-expanded", openSec[id]);
+    b.closest(".sec").classList.toggle("open", openSec[id]);
+  });
+  $("#moreBtn").onclick = () => {
+    moreOpen = !moreOpen;
+    $("#moreStats").classList.toggle("open", moreOpen);
+    $("#moreBtn").setAttribute("aria-expanded", moreOpen);
+  };
+}
+function tabOf(h) {
+  const p = h.split("/")[1];
+  return p === "stats" || p === "content" || p === "users" ? p : "queue";
+}
+function allowed(tab) {
+  return tab === "stats" ? S.maySeeStats() : tab === "users" ? S.isAdmin() : S.mayModerate();
+}
 function route() {
-  if (!S.isAdmin()) return;
-  const h = location.hash || "#/";
-  document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("on",
-    (a.dataset.v === "queue" && !h.startsWith("#/stats") && !h.startsWith("#/content") && !h.startsWith("#/users")) || (a.dataset.v === "stats" && h.startsWith("#/stats")) || (a.dataset.v === "content" && h.startsWith("#/content")) || (a.dataset.v === "users" && h.startsWith("#/users"))));
+  if (!S.mayModerate() && !S.maySeeStats()) return;
+  let h = location.hash || "#/", v = tabOf(h);
+  if (!allowed(v)) { h = S.mayModerate() ? "#/" : "#/stats"; v = tabOf(h); history.replaceState(null, "", h); }
+  document.querySelectorAll(".nav a").forEach(a => {
+    a.hidden = !allowed(a.dataset.v);
+    a.classList.toggle("on", a.dataset.v === v);
+    if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
   $("#app").onclick = null;
-  if (!ready || (h.startsWith("#/stats") && !evReady)) { viewSkeleton(h.startsWith("#/stats") ? "stats" : h.startsWith("#/content") ? "content" : "queue"); return; }
-  if (h.startsWith("#/new/")) viewNew(h.slice(6));
+  if (loadError) { $("#app").innerHTML = '<div class="empty" role="status">לא הצלחנו לטעון נתונים</div>'; return; }
+  if (!ready || (v === "stats" && !evReady)) { viewSkeleton(v === "stats" && !S.isOwner() ? "viewer-stats" : v); return; }
+  if (v === "stats") { if (S.isOwner()) viewStats(); else viewViewerStats(); }
+  else if (v === "content") viewContent();
+  else if (v === "users") viewUsers();
+  else if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
-  else if (h.startsWith("#/stats")) viewStats();
-  else if (h.startsWith("#/content")) viewContent();
-  else if (h.startsWith("#/users")) viewUsers();
   else viewQueue();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 
 async function load() {
-  // הכול במקביל, לא בזה אחר זה; כל חלק מחליף את השלד כשהוא מגיע
-  const pEv = S.listEvents(60).then((rows) => { ev = rows; evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); })
-    .catch(() => { evReady = true; if ((location.hash || "").startsWith("#/stats")) route(); });
-  S.listUsers().then((rows) => { users = rows; usersReady = true; if ((location.hash || "").startsWith("#/users")) route(); }).catch(() => { usersReady = true; });
-  const [a, s, sa, u, ph] = await Promise.all([
-    S.listAll(),
-    S.listSuggestions().catch(() => []),
-    S.listAllSuggestions().catch(() => []),
-    S.getUsage().catch(() => null),
-    S.listPhotoPending().catch(() => []),
-  ]);
-  all = a; sugs = s; sugsAll = sa; usage = u; photos = ph; ready = true;
-  // כניסה בלי hash מפורש ואין מה לטפל – נפתח בנתונים, לא בטיפול ריק
-  if (!defaulted) { defaulted = true;
-    if ((!location.hash || location.hash === "#/") && !queueItems().length && !photos.length)
-      history.replaceState(null, "", "#/stats"); }
-  route();
-  await pEv;
+  const seq = ++loadSeq, current = () => seq === loadSeq;
+  if (!S.mayModerate() && !S.maySeeStats()) return;
+  if (S.isAdmin()) S.listUsers().then(rows => {
+    if (!current()) return;
+    users = rows; usersReady = true; usersError = false; if (tabOf(location.hash) === "users") route();
+  }).catch(() => { if (current()) { usersReady = true; usersError = true; if (tabOf(location.hash) === "users") route(); } });
+  const canMod = S.mayModerate(), owner = S.isOwner();
+  const eventLoad = owner ? S.listEvents(60).then(rows => { if (current()) { ev = rows; evReady = true; if (tabOf(location.hash) === "stats") route(); } })
+    .catch(() => { if (current()) { evReady = false; if (tabOf(location.hash) === "stats") { $("#app").textContent = "לא הצלחנו לטעון נתוני שימוש"; } } }) : Promise.resolve();
+  try {
+    if (canMod) {
+      const [a, s, sa, u, ph] = await Promise.all([S.listAll(), S.listSuggestions(), owner ? S.listAllSuggestions() : [], owner ? S.getUsage().catch(() => null) : null, S.listPhotoPending()]);
+      if (!current()) return;
+      all = a; sugs = s; sugsAll = sa; usage = u; photos = ph;
+      if (!owner && S.maySeeStats()) viewerRows = a.filter(c => c.status === "approved");
+    } else {
+      const rows = await S.listApproved();
+      if (!current()) return;
+      if (S.contentState !== "ok") throw new Error("stats-unavailable");
+      viewerRows = rows;
+    }
+    loadError = false; ready = true; if (!owner) evReady = true;
+    if (!defaulted) {
+      defaulted = true;
+      if (S.maySeeStats() && (!location.hash || location.hash === "#/") && !queueItems().length && !photos.length) history.replaceState(null, "", "#/stats");
+    }
+    route(); await eventLoad;
+  } catch (e) {
+    if (current()) { loadError = true; route(); }
+    throw e;
+  }
 }
 
-$("#authBtn").onclick = () => (S.user ? S.signOut() : S.signIn());
-S.onUser((u) => {
+$("#authBtn").onclick = async () => { try { S.user ? await S.signOut() : await S.signIn(); } catch { toast("לא הצלחנו להתחבר"); } };
+S.onUser(u => {
   $("#authBtn").innerHTML = u ? IC_OUT : IC_LOGIN;
   $("#authBtn").title = u ? (u.name || u.email || "") : "התחברות";
   $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות");
-  const ok = S.isAdmin();
+  const ok = S.mayModerate() || S.maySeeStats();
+  const key = `${u?.uid || ""}:${S.role}:${S.roleReady}`;
+  if (key !== accountKey) {
+    accountKey = key; loadSeq++;
+    all = []; ev = []; sugs = []; sugsAll = []; photos = []; users = []; viewerRows = []; usage = null;
+    ready = evReady = usersReady = defaulted = loadError = usersError = false;
+    $("#app").replaceChildren(); $("#app").onclick = null;
+  } else return;
   $("#app").hidden = !ok; $("#gate").hidden = ok; $("#nav").hidden = !ok;
-  if (ok) { route(); load().catch(() => {}); } // שלד מיד, נתונים כשיגיעו
-  else { ready = false; evReady = false; }
+  const gate = $("#gate p");
+  if (gate) gate.textContent = !S.ready || (u && !S.roleReady) ? "בודק הרשאה…" : u ? "אין לחשבון הזה גישה לניהול" : "יש להתחבר כדי לפתוח את הניהול";
+  if (ok) { route(); load().catch(() => {}); }
 });
 (async () => { await S.init(); if (S.demo) $("#demoBar").hidden = false; })();

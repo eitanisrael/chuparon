@@ -44,6 +44,7 @@
         <button id="shareBtn" class="mi" aria-label="שיתוף האתר"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>
         <a id="meBtn" class="mi" href="#/me" aria-label="האזור שלי" title="האזור שלי" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
         <a id="notifBtn" class="mi" href="#/notifications" aria-label="התראות" title="התראות" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="notifBadge" class="notifbadge" hidden></span></a>
+        <button id="modToggle" class="mi" type="button" aria-label="מצב ניהול" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg></button>
         <a id="usersLink" class="mi" href="admin.html#/users" aria-label="משתמשים" title="משתמשים" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.5 14.4c1.9.8 3 2.5 3 5.6"/></svg></a>
         <a id="adminLink" class="mi" href="admin.html" aria-label="ניהול" title="ניהול" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg></a>
         <button id="authBtn" class="mi" aria-label="התחברות" title="התחברות"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg></button>
@@ -53,6 +54,14 @@
 </header>
 <div class="wrap"><div id="loginBar" class="loginbar" hidden><span>עוד לא התחברתם?</span><button id="loginBarBtn" class="pill hot">התחברות</button></div></div>
 
+<div class="wrap"><aside class="mod-bar" id="modBar" hidden><strong>מצב ניהול פעיל</strong><button id="modExit" type="button">סיום</button></aside></div>
+<dialog id="modDlg" class="mod-dialog" aria-labelledby="modTitle">
+  <form id="modForm"><h2 id="modTitle"></h2>
+  <div id="modFields"><label>כותרת<input id="modHeading" maxlength="200"></label><label>תוכן<textarea id="modText" required maxlength="2500" rows="6"></textarea></label></div>
+  <p id="modHint" hidden>אפשר להחזיר אותו לאתר דרך ניהול התוכן.</p>
+  <p id="modStatus" role="status" hidden></p>
+  <div class="mod-form-actions"><button id="modSave" class="pill hot" type="submit">שמירה</button><button id="modCancel" class="pill" type="button">ביטול</button></div></form>
+</dialog>
 <main class="wrap"><noscript><h1>הצ'ופרון למדריך</h1><p>מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות: פעולות, טיולים, סיכומי תקופה ומשפטים לזכר. האתר דורש JavaScript.</p></noscript>
   <section id="home">
     <div class="searchwrap"><label class="search"><button type="button" id="qgo" aria-label="חיפוש" style="all:unset;cursor:pointer;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="recentSearches" aria-autocomplete="list"></label><div id="recentSearches" class="recent" role="listbox" aria-label="חיפושים אחרונים" hidden></div></div>

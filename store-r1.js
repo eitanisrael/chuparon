@@ -7,7 +7,30 @@ let fb = null;
 const listeners = [];
 export let user = null;
 export let ready = false;
-export const isAdmin = () => !!user && (demo ? user.email === ADMIN_EMAIL : user.uid === ADMIN_UID);
+export const isOwner = () => !!user && (demo ? (user.role || "owner") === "owner" : user.uid === ADMIN_UID);
+export let role = "user";
+export let roleReady = false;
+export const isAdmin = () => isOwner() || role === "admin";
+export const mayModerate = () => isAdmin() || role === "editor";
+export const maySeeStats = () => isAdmin() || role === "viewer";
+export const isProtectedAccount = (uid) => uid === ADMIN_UID || uid === user?.uid;
+let roleRun = 0;
+async function refreshRole(reset = false) {
+  const seq = ++roleRun, uid = user?.uid;
+  const publish = (value, status) => {
+    if (seq !== roleRun || uid !== user?.uid) return;
+    if (reset || value !== role || status !== roleReady) { role = value; roleReady = status; emit(); }
+  };
+  if (!uid || isOwner()) { publish(isOwner() ? "admin" : "user", true); return; }
+  if (demo) { publish(ROLES.includes(user.role) ? user.role : "user", true); return; }
+  if (reset) publish("user", false);
+  try {
+    const token = await idToken(); if (!token || seq !== roleRun) return;
+    const value = await rtdbGet(`/users_registry/${uid}/role`, { token, countUsage: false });
+    publish(ROLES.includes(value) ? value : "user", true);
+  } catch { publish("user", true); }
+}
+if (!demo && typeof window !== "undefined") window.addEventListener("focus", () => { if (ready) refreshRole(); });
 export const onUser = (f) => { listeners.push(f); f(user); };
 const emit = () => listeners.forEach((f) => f(user));
 
@@ -17,7 +40,7 @@ async function loadFb() {
     import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
   const a = app.initializeApp(firebaseConfig);
   fb = { auth, fs, a, db: fs.getFirestore(a), au: auth.getAuth(a) };
-  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; emit(); syncP = syncMine(); registerSelf(); });
+  auth.onAuthStateChanged(fb.au, (u) => { user = u ? { uid: u.uid, email: u.email, name: u.displayName, photo: u.photoURL, emailVerified: u.emailVerified } : null; ready = true; refreshRole(true); syncP = syncMine(); registerSelf(); });
   // חזרה מהתחברות בהפניה: בלי זה התוצאה/השגיאה נבלעות
   auth.getRedirectResult(fb.au).then((r) => { try { sessionStorage.removeItem("auth_redirect_pending"); } catch {} })
     .catch((e) => { console.error("redirectResult", e.code, e.message); window.__authError = e.code; try { sessionStorage.removeItem("auth_redirect_pending"); } catch {} });
@@ -68,7 +91,7 @@ function usageAdd(payloadBytes) {
   rtdb(`/usage/${month}`, { method: "PATCH", body: { bytes: { ".sv": { increment: inc } }, requests: { ".sv": { increment: 1 } } }, countUsage: false, printSilent: true }).catch(() => {});
 }
 export async function getUsage() {
-  if (!isAdmin()) return null;
+  if (!isOwner()) return null;
   const token = await idToken();
   const month = new Date().toISOString().slice(0, 7);
   const u = await rtdbGet(`/usage/${month}`, { token });
@@ -138,7 +161,7 @@ ls("likes", []).forEach((x) => likes.add(x));
 if (demo) profile = ls("demo_profile", null);
 
 export async function init() {
-  if (demo) { user = ls("demo_user", null); ready = true; emit(); } else await loadFb();
+  if (demo) { user = ls("demo_user", null); ready = true; await refreshRole(true); } else await loadFb();
 }
 let signInP = null;
 export function signIn() {
@@ -146,7 +169,7 @@ export function signIn() {
   signInP = (async () => {
     if (demo) {
       user = { uid: "demo", email: ADMIN_EMAIL, name: "מצב הדגמה", emailVerified: true };
-      sv("demo_user", user); emit(); return;
+      sv("demo_user", user); await refreshRole(true); return;
     }
     const f = fb || await loadFb();
     const provider = new f.auth.GoogleAuthProvider();
@@ -164,7 +187,7 @@ export function signIn() {
   return signInP;
 }
 export async function signOut() {
-  if (demo) { user = null; localStorage.removeItem("demo_user"); emit(); return; }
+  if (demo) { user = null; localStorage.removeItem("demo_user"); await refreshRole(true); return; }
   const f = await loadFb(); await f.auth.signOut(f.au);
 }
 
@@ -254,6 +277,7 @@ export function watchContent(cb) {
 // ---- admin views (RTDB) ----
 let adminCache = [];
 export async function listAll() {
+  if (!mayModerate()) throw new Error("access-denied");
   if (demo) {
     const base = (await seedData()).map((c) => ({ ...c, status: "approved" }));
     const ov = ls("demo_overrides", {});
@@ -266,7 +290,7 @@ export async function listAll() {
   const list = [
     ...objToList(notes).map((c) => ({ ...c, status: "approved" })),
     ...objToList(hidden).map((c) => ({ ...c, status: "rejected" })),
-    ...objToList(pending).map((c) => ({ ...c })),
+    ...objToList(pending).map((c) => ({ ...c, moderationRejected: c.status === "rejected" })),
   ];
   adminCache = withCounters(list, counters);
   return adminCache;
@@ -290,6 +314,7 @@ async function multiPatch(patch) {
 }
 
 export async function setStatus(id, patch) {
+  if (!mayModerate()) throw new Error("access-denied");
   if (demo) {
     const added = ls("demo_added", []); const i = added.findIndex((c) => c.id === id);
     if (i >= 0) { const was = added[i].status; added[i] = { ...added[i], ...patch }; sv("demo_added", added);
@@ -299,12 +324,11 @@ export async function setStatus(id, patch) {
   }
   const cur = adminCache.find((c) => c.id === id);
   if (patch.status === "rejected" && cur?.status === "approved") {
-    const fresh = await rtdbGet(`/notes/${id}`, { token: await idToken() });
-    if (!fresh) throw new Error("already-moved");
-    await multiPatch({ [`/notes/${id}`]: null, [`/hidden/${id}`]: fresh, "/meta/version": SV_INC });
+    await hidePublished(id);
   } else if (patch.status === "approved" && cur?.status === "rejected") {
     const token = await idToken();
     const rec = await rtdbGet(`/hidden/${id}`, { token });
+    if (!rec) throw new Error("already-moved");
     await multiPatch({ [`/hidden/${id}`]: null, [`/notes/${id}`]: rec, "/meta/version": SV_INC });
   } else if (patch.status === "approved" && cur?.status === "pending") {
     const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(),
@@ -328,6 +352,35 @@ export async function setStatus(id, patch) {
   } else {
     throw new Error("unsupported-status-change");
   }
+}
+
+// In-site moderation never depends on a cached admin queue. Edits compare the
+// displayed revision and use an ETag to avoid overwriting another moderator.
+export async function editPublished(id, expected, update) {
+  if (!mayModerate()) throw new Error("access-denied");
+  const title = update.title.trim(), text = update.text.trim();
+  if (!text || text.length > 2500 || title.length > 200) throw new Error("invalid-note");
+  if (demo) {
+    const cur = (await listApproved()).find(c => c.id === id);
+    if (!cur || cur.text !== expected.text || (cur.title || "") !== expected.title) throw new Error("stale-suggestion");
+    return setStatus(id, { title, text });
+  }
+  const token = await idToken();
+  const path = `/notes/${id}`;
+  const cur = await rtdb(path, { token, etag: true });
+  if (!cur.data || !cur.etag || cur.data.text !== expected.text || (cur.data.title || "") !== expected.title) throw new Error("stale-suggestion");
+  await rtdb(path, { method: "PUT", body: { ...cur.data, title, text }, token, ifMatch: cur.etag });
+  await multiPatch({ "/meta/version": SV_INC });
+}
+export async function hidePublished(id) {
+  if (!mayModerate()) throw new Error("access-denied");
+  if (demo) {
+    if (!(await listApproved()).some(c => c.id === id)) throw new Error("already-moved");
+    return setStatus(id, { status: "rejected" });
+  }
+  const note = await rtdbGet(`/notes/${id}`, { token: await idToken() });
+  if (!note) throw new Error("already-moved");
+  await multiPatch({ [`/notes/${id}`]: null, [`/hidden/${id}`]: note, "/meta/version": SV_INC });
 }
 
 // ---- analytics ids (quota limits: one entry per session, one search per query per session) ----
@@ -389,6 +442,7 @@ export async function logSearch(query, results = 0) {
   return true;
 }
 export async function listEvents(days = 30) {
+  if (!isOwner()) throw new Error("access-denied");
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   if (demo) return ls("demo_events", []).filter((e) => e.day >= since);
   const f = await loadFb();
@@ -436,7 +490,7 @@ export async function listMySuggestions() {
   return objToList(o).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 }
 export async function listSuggestions() {
-  if (!isAdmin()) return [];
+  if (!mayModerate()) return [];
   if (demo) return ls("demo_suggestions", []).filter((x) => x.status === "pending").reverse();
   const token = await idToken();
   const o = await rtdbGet("/suggestions_admin", { token });
@@ -444,14 +498,14 @@ export async function listSuggestions() {
 }
 // כל ההצעות בכל סטטוס, לסטטיסטיקת "הצעות אושרו" במסך הנתונים
 export async function listAllSuggestions() {
-  if (!isAdmin()) return [];
+  if (!mayModerate()) return [];
   if (demo) return ls("demo_suggestions", []);
   const token = await idToken();
   const o = await rtdbGet("/suggestions_admin", { token });
   return objToList(o);
 }
 export async function reviewSuggestion(id, accept) {
-  if (!isAdmin()) throw new Error("access-denied");
+  if (!mayModerate()) throw new Error("access-denied");
   const status = accept ? "approved" : "rejected";
   if (demo) {
     const all = ls("demo_suggestions", []), s = all.find((x) => x.id === id);
@@ -523,14 +577,14 @@ export async function listMyPhotos() {
 
 // ---- photo approval (admin) ----
 export async function listPhotoPending() {
-  if (!isAdmin()) throw new Error("access-denied");
+  if (!mayModerate()) throw new Error("access-denied");
   if (demo) return ls("demo_photo_pending", []).slice().reverse();
   const token = await idToken();
   const o = await rtdbGet("/photo_pending", { token });
   return objToList(o).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 export async function reviewPhoto(id, accept) {
-  if (!isAdmin()) throw new Error("access-denied");
+  if (!mayModerate()) throw new Error("access-denied");
   if (demo) {
     const a = ls("demo_photo_pending", []), ph = a.find((x) => x.id === id);
     if (!ph) throw new Error("already-reviewed");
@@ -576,12 +630,14 @@ export async function uploadToStorage(blob, path) {
 // רישום עצמי בכניסה: שם/אימייל/נראה לאחרונה; role ו-createdAt נשמרים
 async function registerSelf() {
   if (demo || !user) return;
+  const signedIn = user;
   try {
     const token = await idToken(); if (!token) return;
-    const cur = await rtdbGet(`/users_registry/${user.uid}`, { token }).catch(() => null);
-    await rtdb(`/users_registry/${user.uid}`, { method: "PUT", token, body: {
-      name: String(user.name || "").slice(0, 120), email: String(user.email || "").slice(0, 200),
-      role: cur?.role || "user", createdAt: cur?.createdAt || Date.now(), lastSeen: Date.now(), ...(cur && "emailConsent" in cur ? { emailConsent: cur.emailConsent } : {}) } });
+    const cur = await rtdbGet(`/users_registry/${signedIn.uid}`, { token });
+    if (user !== signedIn) return;
+    await rtdb(`/users_registry/${signedIn.uid}`, { method: "PATCH", token, body: {
+      name: String(signedIn.name || "").slice(0, 120), email: String(signedIn.email || "").slice(0, 200),
+      ...(cur ? {} : { role: "user", createdAt: Date.now() }), lastSeen: Date.now() } });
   } catch (e) { /* registry optional until rules merged */ }
 }
 export const ROLES = ["admin","editor","viewer","user"];
@@ -589,8 +645,8 @@ export async function listUsers() {
   if (!isAdmin()) return [];
   if (demo) return ls("demo_users", []);
   const token = await idToken();
-  const o = await rtdbGet("/users_registry", { token }).catch(() => null);
-  return o ? Object.entries(o).map(([uid, v]) => ({ uid, ...v })) : [];
+  const o = await rtdbGet("/users_registry", { token });
+  return o ? Object.entries(o).map(([uid, v]) => ({ ...v, uid, role: uid === ADMIN_UID ? "admin" : v.role })) : [];
 }
 export const ROLE_INFO = {
   admin: { label: "מנהל", desc: "גישה מלאה לניהול: אישור תוכן ותמונות, נתונים, משתמשים ומתן הרשאות." },
@@ -599,7 +655,7 @@ export const ROLE_INFO = {
   user: { label: "משתמש", desc: "משתמש רגיל, בלי גישת ניהול." } };
 // מייל: נכתב לתור /mail_queue; שליחה בפועל דורשת שירות שולח (למשל Firebase Trigger Email / Worker)
 async function queueRoleEmail(u, role) {
-  if (!u?.email || u.emailConsent === false) return false;
+  if (!u?.email || u.emailConsent !== true) return false;
   const info = ROLE_INFO[role];
   const rec = { to: u.email, uid: u.uid || "", subject: `הצ'ופרון: ההרשאה שלך עודכנה ל${info.label}`,
     text: `שלום ${u.name || ""},\n\nההרשאה שלך בצ'ופרון למדריך עודכנה ל: ${info.label}.\n${info.desc}\n\nכניסה לאתר: https://eitanisrael.github.io/chuparon/\nזהו מייל מערכתי לא פרסומי.`,
@@ -608,7 +664,7 @@ async function queueRoleEmail(u, role) {
   try { const token = await idToken(); await rtdb("/mail_queue", { method: "POST", body: rec, token }); return true; } catch { return false; }
 }
 export async function setUserRole(uid, role) {
-  if (!isAdmin() || !ROLES.includes(role)) throw new Error("access-denied");
+  if (!isAdmin() || isProtectedAccount(uid) || !ROLES.includes(role)) throw new Error("access-denied");
   const info = ROLE_INFO[role];
   if (demo) { const a = ls("demo_users", []); const u = a.find((x) => x.uid === uid);
     if (u && u.role !== role) { u.role = role; sv("demo_users", a);
@@ -616,7 +672,8 @@ export async function setUserRole(uid, role) {
       await queueRoleEmail(u, role); }
     return; }
   const token = await idToken();
-  const cur = await rtdbGet(`/users_registry/${uid}`, { token }).catch(() => null);
+  const cur = await rtdbGet(`/users_registry/${uid}`, { token });
+  if (!cur) throw new Error("account-missing");
   await rtdb(`/users_registry/${uid}/role`, { method: "PUT", body: role, token });
   if (cur?.role !== role) {
     await pushNotif(uid, "role", `ההרשאה שלך עודכנה ל${info.label}`, "#/notifications", info.desc);

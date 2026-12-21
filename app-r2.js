@@ -48,6 +48,55 @@ function showSec(k) {
 const CORRECTION_LABEL = "הצעת תיקון";
 const pencilBtn = (c) => document.getElementById("correctionDlg") && c.status === "approved" && c.text.length <= S.SUGGESTION_LIMIT
   ? `<button class="a" data-act="correction" data-id="${esc(c.id)}" aria-label="${CORRECTION_LABEL}" title="${CORRECTION_LABEL}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg><span class="lbl">${CORRECTION_LABEL}</span></button>` : "";
+let modMode = false, modTarget = null;
+const modActions = c => c.status === "approved" ? `<div class="mod-tools" role="group" aria-label="ניהול צ'ופר"><button type="button" data-act="mod-edit" data-id="${esc(c.id)}">עריכה</button><button type="button" data-act="mod-hide" data-id="${esc(c.id)}">הסתרה</button></div>` : "";
+function setModMode(on) {
+  modMode = on && S.mayModerate();
+  document.body.classList.toggle("mod-mode", modMode);
+  $("#modBar").hidden = !modMode;
+  $("#modToggle").setAttribute("aria-pressed", String(modMode));
+  if (!modMode) { modTarget = null; if ($("#modDlg").open) $("#modDlg").close(); }
+  if (loaded) requestAnimationFrame(fitFeed);
+}
+$("#modToggle").onclick = () => setModMode(!modMode);
+$("#modExit").onclick = () => { setModMode(false); $("#menuBtn").focus(); };
+$("#modCancel").onclick = () => $("#modDlg").close();
+function openModeration(c, hide) {
+  if (!modMode || !S.mayModerate() || c.status !== "approved") return;
+  modTarget = { id: c.id, title: c.title || "", text: c.text, hide };
+  $("#modTitle").textContent = hide ? "להסתיר את הצ'ופר?" : "עריכת צ'ופר";
+  $("#modFields").hidden = hide; $("#modText").required = !hide;
+  $("#modHint").hidden = !hide;
+  $("#modHeading").value = modTarget.title; $("#modText").value = c.text;
+  $("#modSave").textContent = hide ? "הסתרה" : "שמירה";
+  $("#modStatus").hidden = true;
+  $("#modDlg").showModal();
+  (hide ? $("#modCancel") : $("#modHeading")).focus();
+}
+$("#modForm").onsubmit = async e => {
+  e.preventDefault();
+  const target = modTarget, save = $("#modSave"), cancel = $("#modCancel");
+  if (!target || !modMode || !S.mayModerate() || save.disabled) return;
+  save.disabled = cancel.disabled = true; $("#modStatus").hidden = true;
+  try {
+    if (target.hide) await S.hidePublished(target.id);
+    else await S.editPublished(target.id, target, { title: $("#modHeading").value, text: $("#modText").value });
+    const fromItem = route.t === "item" && route.id === target.id;
+    if (target.hide && fromItem) location.hash = "#/";
+    const fresh = await S.listApproved();
+    all = fresh;
+    if (modTarget === target && $("#modDlg").open) $("#modDlg").close();
+    home(); router();
+    toast(S.contentState !== "ok" ? "נשמר, אבל לא הצלחנו לרענן את התוכן" : target.hide ? "הצ'ופר הוסתר" : "השינויים נשמרו");
+  } catch (err) {
+    if (modTarget === target && $("#modDlg").open) {
+      const status = $("#modStatus"); status.hidden = false;
+      status.textContent = err.message === "stale-suggestion" || err.message === "already-moved" ? "הצ'ופר השתנה. רעננו ונסו שוב." : "לא הצלחנו לשמור";
+    }
+  } finally { save.disabled = cancel.disabled = false; }
+};
+$("#modDlg").addEventListener("cancel", e => { if ($("#modSave").disabled) e.preventDefault(); });
+
 function cardHtml(c, i, pick) {
   const mem = c.section === MEM;
   const long = c.text.length > 230 || (c.text.match(/\n/g) || []).length > 4;
@@ -57,7 +106,7 @@ function cardHtml(c, i, pick) {
   const stats = route.t === "me" && meTab === "mine" && ok ? `<div class="stats">צפיות ${c.views || 0} · העתקות ${c.copies || 0} · אהבו ${c.likes || 0}</div>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
     ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
-    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>${stats}</article>`;
+    <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>${stats}${modActions(c)}</article>`;
 }
 function more() {
   if (rendered >= cur.length) return;
@@ -186,7 +235,7 @@ document.addEventListener("change",async(e)=>{
   }
 });
 
-const safeUrl = (u) => { try { const x = new URL(u, location.href); return ["https:","http:"].includes(x.protocol) ? x.href : null; } catch { return null; } };
+const safeUrl = (u) => { if (typeof u !== "string" || !u.trim()) return null; try { const x = new URL(u, location.href); return ["https:","http:"].includes(x.protocol) ? x.href : null; } catch { return null; } };
 function detailHtml(c, feedIdx) {
   const ok = c.status === "approved";
   const dl = safeUrl(c.file) ? `<a class="a" href="${esc(safeUrl(c.file))}" target="_blank" rel="noopener" data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדה">${IC.dl}<span class="lbl">הורדה</span></a>` : "";
@@ -196,7 +245,7 @@ function detailHtml(c, feedIdx) {
   return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[(feedIdx != null && feedIdx >= 0 ? feedIdx : hashId(c.id)) % PAL.length]}">
     <div class="detail-top"><div class="detail-tag">${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}">${esc(c.category)}</a></div><div class="detail-quick" role="group" aria-label="לייק ושמירה"><button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button></div></div>
     ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>${c.authorName ? `<div class="credit">נתרם על ידי <b>${esc(c.authorName)}</b>${authorLevel(c) ? ` <span class="lvlbadge">${esc(authorLevel(c))}</span>` : ""}</div>` : ""}
-  </article>${(safeUrl(c.file)||c.fileName) ? `<a class="dlbtn" href="${esc(safeUrl(c.file)||"#")}" ${safeUrl(c.file)?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}">${IC.dl}<span>הורדת קובץ מוכן${c.fileName?` · ${esc(c.fileName)}`:""}</span></a>` : ""}${photosHtml(c)}`;
+  ${modActions(c)}</article>${(safeUrl(c.file)||c.fileName) ? `<a class="dlbtn" href="${esc(safeUrl(c.file)||"#")}" ${safeUrl(c.file)?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}">${IC.dl}<span>הורדת קובץ מוכן${c.fileName?` · ${esc(c.fileName)}`:""}</span></a>` : ""}${photosHtml(c)}`;
 }
 const engScore = (c) => (c.likes || 0) * 3 + (c.copies || 0) * 2 + (c.views || 0);
 function relatedItemsHtml(c) {
@@ -413,7 +462,9 @@ document.addEventListener("click", async (e) => {
   }
   const t = e.target.closest("[data-act]"); if (!t) return;
   const c = all.find((x) => x.id === t.dataset.id); if (!c) return;
-  if (t.dataset.act === "like") {
+  if (t.dataset.act === "mod-edit" || t.dataset.act === "mod-hide") {
+    openModeration(c, t.dataset.act === "mod-hide");
+  } else if (t.dataset.act === "like") {
     const p = S.toggleLike(c.id); const on = S.likes.has(c.id);
     c.likes = Math.max(0, (c.likes || 0) + (on ? 1 : -1));
     document.querySelectorAll(`[data-id="${c.id}"] [data-act="like"] .n`).forEach((n) => (n.textContent = c.likes > 0 ? c.likes : ""));
@@ -814,8 +865,21 @@ async function maybeAskEmailConsent(u) {
   $("#consentYes").onclick = async () => { await S.setEmailConsent(true).catch(() => {}); dlg.close(); toast("תודה, נשמר"); };
   $("#consentNo").onclick = async () => { await S.setEmailConsent(false).catch(() => {}); dlg.close(); };
 }
+let modUid = null;
+S.onUser(u => {
+  if (u?.uid !== modUid || !S.mayModerate()) { modUid = u?.uid; setModMode(false); }
+  $("#modToggle").hidden = !S.mayModerate();
+  $("#usersLink").hidden = !S.isAdmin();
+  const link = $("#adminLink"), onlyStats = S.maySeeStats() && !S.mayModerate();
+  link.hidden = !S.mayModerate() && !S.maySeeStats();
+  link.href = onlyStats ? "admin.html#/stats" : "admin.html";
+  const label = onlyStats ? "נתונים" : "ניהול";
+  link.title = label; link.setAttribute("aria-label", label);
+  const text = link.querySelector("span"); if (text) text.textContent = label;
+  else if (link.lastChild?.nodeType === Node.TEXT_NODE) link.lastChild.textContent = label;
+});
 S.onUser((u) => { maybeAskEmailConsent(u); });
-S.onUser((u) => { $("#loginBar").hidden = !!u || !S.ready; $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#adminLink").hidden = !S.isAdmin(); $("#usersLink").hidden = !S.isAdmin(); $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
+S.onUser((u) => { $("#loginBar").hidden = !!u || !S.ready; $("#authBtn").innerHTML = u ? IC.logout : IC.login; $("#authBtn").setAttribute("aria-label", u ? "יציאה" : "התחברות"); $("#authBtn").title = u ? (u.name || u.email) : ""; $("#meBtn").hidden = !u; paint(); loadNotifs(); if (!u && S.ready && route.t === "me") location.hash = "#/"; else if (u && route.t === "me") renderMe(); });
 S.onUser(() => { if (P.id && !document.getElementById("print").hidden) { try { if (P.mem) P.photo = localStorage.getItem(memKey(P.id)) || null; else P.art = localStorage.getItem(artKey(P.id)) || null; } catch {} $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art); renderSheets(); } });
 $("#meOut").onclick = () => { S.signOut(); location.hash = "#/"; };
 async function authAction() { try { S.user ? await S.signOut() : await S.signIn(); } catch (e) { if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) toast("לא הצלחתי להתחבר, נסו שוב" + (e.code ? " (" + e.code.replace("auth/", "") + ")" : "")); } }

@@ -333,3 +333,20 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .recent-del{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#6b6b5e}
 .recent-del svg{width:16px;height:16px}
 .recent-del:hover{background:#ffe9e2;color:var(--ink)}
+
+.mod-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:6px 10px;border:1px solid #e0d9c7;border-radius:9px;background:#fff6d8;font-size:13px}
+.mod-bar button,.mod-tools button{font:inherit;font-weight:700;color:inherit;background:transparent;border:0;border-radius:6px;padding:5px 8px;cursor:pointer}
+.mod-bar button:hover,.mod-tools button:hover{background:#f8efcf}
+.mod-tools{display:none}
+.mod-mode .mod-tools{display:flex;justify-content:flex-end;gap:5px;margin-top:8px;padding-top:5px;border-top:1px solid #dcd4c6;font-size:13px;font-weight:700}
+.mod-mode .mem .mod-tools{border-color:#5c5750}
+.mod-mode .mem .mod-tools button:hover{background:#333}
+.mod-dialog{color:var(--ink);font:inherit;background:#fffdf7;border:1px solid #cfc6b6;border-radius:15px;width:min(420px,calc(100% - 30px));padding:17px;box-shadow:0 12px 42px #0004}
+.mod-dialog::backdrop{background:#1117}
+.mod-dialog h2{font-size:21px;margin:0 0 12px}
+.mod-dialog label{display:block;font-size:14px;font-weight:700;margin:8px 0}
+.mod-dialog input,.mod-dialog textarea{display:block;width:100%;font:inherit;padding:8px;border:1px solid #cfc6b6;background:white;border-radius:8px;margin-top:3px}
+.mod-dialog textarea{resize:vertical}
+.mod-form-actions{display:flex;gap:8px;margin-top:13px}
+
+.mod-dialog{margin:auto;max-height:calc(100dvh - 30px);overflow:auto}
