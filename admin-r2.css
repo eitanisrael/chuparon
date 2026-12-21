@@ -226,3 +226,5 @@ mark{background:var(--y);border-radius:3px;padding:0 2px}
 .udetail{flex-basis:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 8px;margin:2px 0 4px;text-align:center}
 .udetail span{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.25}
 .udetail b{display:block;font-size:14.5px;color:var(--ink);font-weight:900}
+
+.nav a[hidden]{display:none}
