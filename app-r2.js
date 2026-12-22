@@ -611,15 +611,16 @@ $("#randomBtn").onclick = () => {
 
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker") === "dash" ? "dash" : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false };
+const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker") === "dash" ? "dash" : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
-  P.id = id; P.page = 0; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.id = id; P.page = 0; P.density = "regular"; if ($("#pDensity")) $("#pDensity").value = P.density; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
   P.qty = lsGet("p_qty", null) ?? (S.profile?.groupSize > 0 ? S.profile.groupSize : 24);
   P.mem = c.section === MEM;
+  P.gradient = lsGet("p_gradient:" + (P.mem ? "mem" : "art"), P.mem);
   P.photo = null; P.art = null; try { if (P.mem) P.photo = localStorage.getItem(memKey(id)) || null; else P.art = localStorage.getItem(artKey(id)) || null; } catch {}
   $("#pPhoto").hidden = false; $("#pPhoto").title = $("#pPhoto").ariaLabel = P.mem ? "תמונת נופל" : "איור אישי"; $("#pPhotoDel").hidden = !(P.mem ? P.photo : P.art);
   P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
@@ -655,19 +656,20 @@ function firstFitting() {
     renderSheets();
   }
 }
-const P_FS = 11, P_GAP = 8, P_AVAIL = 267, P_MM = 96 / 25.4;
-const hasSceneArt = () => !P.art && !P.photo && P.iconPos < P.iconKeys.length;
-function cardHTML(body, h, j) {
-  const art = P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
-  const ph = P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-  return `<div class="note f-${P.frame}${P.photo ? " hasph" : ""}${P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
+const P_FS = 11, P_GAP = 4, P_AVAIL = 260, P_MM = 96 / 25.4;
+const hasSceneArt = () => P.density !== "text" && !P.art && !P.photo && P.iconPos < P.iconKeys.length;
+function cardHTML(body, h, j, long = false) {
+  const showArt = P.density !== "text";
+  const art = !showArt ? "" : P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
+  const ph = showArt && P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
+  return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
 }
-function measureCardH(body, cols) {
+function measureCardH(body, cols, long = false) {
   const sh = $("#sheets");
   sh.classList.add("measuring");
   const probe = document.createElement("div");
   probe.className = "sheet cur";
-  probe.innerHTML = `<div class="notes" style="grid-template-columns:repeat(${cols},1fr)">${cardHTML(body, "auto")}</div>`;
+  probe.innerHTML = `<div class="notes" style="grid-template-columns:repeat(${cols},1fr)">${cardHTML(body, "auto", undefined, long)}</div>`;
   sh.appendChild(probe);
   const mm = probe.querySelector(".note").offsetHeight / P_MM;
   probe.remove();
@@ -675,32 +677,51 @@ function measureCardH(body, cols) {
   return mm;
 }
 function renderSheets() {
-  const artHint = $("#pArtHint"); if (artHint) artHint.hidden = Boolean(P.art);
+  const artHint = $("#pArtHint"); if (artHint) artHint.hidden = Boolean(P.art) || P.density === "text";
+  $("#sheets").dataset.density = P.density;
+  $("#sheets").classList.toggle("with-gradient", P.gradient);
+  if ($("#pGradientWrap")) $("#pGradientWrap").hidden = P.density === "text" || !(P.art || P.photo);
+  if ($("#pGradient")) $("#pGradient").checked = P.gradient;
   const text = P.segs.filter((s) => s.on).map((s) => s.t).join("\n");
   if (!text) { $("#sheets").innerHTML = ""; $("#pMeta").textContent = ""; $("#pPage").textContent = ""; $("#pScaler").style.height = "120px"; return; }
   const lines = text.split("\n");
+  const longPrint = (xs) => xs.join(" ").length > 120 || xs.length > 4;
   const chunks = [];
-  if (measureCardH(lines.map(esc).join("<br>"), 1) <= P_AVAIL) chunks.push(lines);
+  if (measureCardH(lines.map(esc).join("<br>"), 1, longPrint(lines)) <= P_AVAIL) chunks.push(lines);
   else {
     let cur = [];
     for (const ln of lines) {
       cur.push(ln);
-      if (measureCardH(cur.map(esc).join("<br>"), 1) > P_AVAIL && cur.length > 1) { cur.pop(); chunks.push(cur); cur = [ln]; }
+      if (measureCardH(cur.map(esc).join("<br>"), 1, longPrint(cur)) > P_AVAIL && cur.length > 1) { cur.pop(); chunks.push(cur); cur = [ln]; }
     }
     if (cur.length) chunks.push(cur);
   }
   const jobs = chunks.map((ch) => {
-    const body = ch.map(esc).join("<br>");
+    const body = ch.map(esc).join("<br>"), long = longPrint(ch);
     const cand = [];
-    for (const c of [1, 2]) { const h = measureCardH(body, c) + (hasSceneArt() ? 4 : 0); if (h <= P_AVAIL) cand.push({ c, h, per: c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (h + P_GAP))) }); }
+    for (const c of (P.density === "regular" ? [1, 2] : [1, 2, 3])) { const h = measureCardH(body, c, long) + (hasSceneArt() ? 4 : 0); if (h <= P_AVAIL) cand.push({ c, h, per: c * Math.max(1, Math.floor((P_AVAIL + P_GAP) / (h + P_GAP))) }); }
     if (!cand.length) cand.push({ c: 1, h: P_AVAIL, per: 1 });
     cand.sort((a, b) => b.per - a.per || b.c - a.c);
-    return { body, c: cand[0].c, h: cand[0].h, per: cand[0].per };
+    return { body, long, c: cand[0].c, h: cand[0].h, per: cand[0].per };
   });
   const pages = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
   P.page = Math.min(Math.max(0, P.page), pages - 1);
   $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pages} ${pages > 1 ? "עמודים" : "עמוד"}` : `${pages} ${pages > 1 ? "עמודים" : "עמוד"}`;
   syncQtyDisplay();
+  const cutGuides = (job, count) => {
+    const cols = job.c, rows = Math.ceil(count / cols), used = Math.min(cols, count);
+    const length = rows * job.h + (rows - 1) * P_GAP;
+    let guides = "";
+    for (let x = 1; x < used; x++) {
+      const p = 100 * x / cols, q = P_GAP * (x / cols - 0.5);
+      guides += `<span class="cut-v" aria-hidden="true" style="inset-inline-start:calc(${p}% + ${q}mm);height:${length.toFixed(2)}mm"></span>`;
+    }
+    for (let y = 1; y < rows; y++) {
+      const t = y * (job.h + P_GAP) - P_GAP / 2;
+      guides += `<span class="cut-h" aria-hidden="true" style="top:${t.toFixed(2)}mm"></span>`;
+    }
+    return guides;
+  };
   const buildHTML = () => {
     let h = "", pi = 0;
     for (let ji = 0; ji < jobs.length; ji++) {
@@ -708,8 +729,8 @@ function renderSheets() {
       const pagesJ = Math.max(1, Math.ceil(P.qty / job.per));
       for (let p = 0; p < pagesJ; p++) {
         h += `<div class="sheet${pi === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
-        for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2), ji) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
-        h += `</div></div>`;
+        for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2), ji, job.long) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
+        h += cutGuides(job, Math.min(job.per, P.qty - p * job.per)) + `</div></div>`;
         pi++;
       }
     }
@@ -747,6 +768,14 @@ function fitScale() {
   $("#sheets").style.transform = `scale(${s})`;
   sc.style.height = sh.offsetHeight * s + 24 + "px";
 }
+$("#pDensity")?.addEventListener("change", (e) => {
+  P.density = e.target.value; P.page = 0; renderSheets();
+});
+$("#pGradient")?.addEventListener("change", (e) => {
+  P.gradient = e.target.checked;
+  try { localStorage.setItem("p_gradient:" + (P.mem ? "mem" : "art"), JSON.stringify(P.gradient)); } catch {}
+  renderSheets();
+});
 $("#pGo").onclick = () => window.print();
 $("#pPhoto").onclick = () => $("#pPhotoFile").click();
 $("#pPhotoDel").onclick = () => { if (P.mem) { P.photo = null; try { localStorage.removeItem(memKey(P.id)); } catch {} } else { P.art = null; try { localStorage.removeItem(artKey(P.id)); } catch {} P.iconPos = 0; } $("#pPhotoDel").hidden = true; renderSheets(); firstFitting(); };
