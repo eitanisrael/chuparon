@@ -362,6 +362,14 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 
 .pDensity{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;font-weight:800}
 .pDensity select{font:inherit;color:var(--ink);background:#fff;border:var(--b);border-radius:10px;padding:5px 9px}
+.pDensity .print-dd{width:min(60%,190px)}
+.print-dd [hidden]{display:none!important}
+.print-dd .ddb,.print-dd .ddo{font-family:inherit;font-weight:700;color:var(--ink)}
+.print-dd .ddo{display:block;width:100%;background:#fff;border:0;border-bottom:2px solid rgba(17,17,17,.08);text-align:start;min-height:44px}
+.print-dd .ddo:last-child{border-bottom:0}
+.print-dd .ddo.on,.print-dd .ddo:hover{background:#ffd23f}
+.print-dd .ddo:focus-visible{outline:2px solid var(--ink);outline-offset:-4px;border-radius:7px}
+.print-dd .ddb[aria-expanded="true"] svg{transform:rotate(180deg)}
 #sheets[data-density="compact"] .note,#sheets[data-density="text"] .note{padding:2.7mm;overflow-wrap:anywhere}
 #sheets[data-density="compact"] .note:not(.pers) .art{height:15mm}
 #sheets[data-density="text"] .note{min-height:15mm;padding-block-end:3.2mm}

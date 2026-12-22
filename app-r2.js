@@ -617,7 +617,7 @@ const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
-  P.id = id; P.page = 0; P.density = "regular"; if ($("#pDensity")) $("#pDensity").value = P.density; P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
+  P.id = id; P.page = 0; P.density = "regular"; if ($("#pDensity")) $("#pDensity").value = P.density; syncPrintDensity(); P.editing = false; P.segsOpen = false; P.iconKeys = I.iconCycle(c); P.iconPos = 0;
   P.qty = lsGet("p_qty", null) ?? (S.profile?.groupSize > 0 ? S.profile.groupSize : 24);
   P.mem = c.section === MEM;
   P.gradient = lsGet("p_gradient:" + (P.mem ? "mem" : "art"), P.mem);
@@ -776,9 +776,63 @@ printMobile.addEventListener("change", adaptPrintPanels);
 printPanels.forEach(panel => {
   panel.querySelector("summary").addEventListener("click", e => { if (!printMobile.matches) e.preventDefault(); });
 });
-$("#pDensity")?.addEventListener("change", (e) => {
-  P.density = e.target.value; P.page = 0; renderSheets();
+const printDensity = $("#pDensity"), printDensityButton = $("#pDensityButton"), printDensityMenu = $("#pDensityMenu");
+function syncPrintDensity() {
+  if (!printDensityButton) return;
+  $("#pDensityValue").textContent = printDensity.selectedOptions[0]?.textContent || "";
+  printDensityMenu.querySelectorAll("button").forEach((b) => {
+    const on = b.dataset.density === printDensity.value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on);
+  });
+}
+printDensity?.addEventListener("change", () => {
+  P.density = printDensity.value; P.page = 0; syncPrintDensity(); renderSheets();
 });
+if (printDensityButton) {
+  const opts = [...printDensity.options].map((o) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.tabIndex = -1; b.className = "ddo";
+    b.setAttribute("role", "menuitemradio"); b.dataset.density = o.value; b.textContent = o.textContent;
+    b.addEventListener("click", () => {
+      printDensity.value = b.dataset.density;
+      printDensity.dispatchEvent(new Event("change"));
+      close(true);
+    });
+    return b;
+  });
+  const root = printDensityButton.parentElement;
+  const close = (focus = false) => {
+    printDensityMenu.hidden = true; printDensityButton.setAttribute("aria-expanded", "false");
+    if (focus) printDensityButton.focus();
+  };
+  const open = (i) => {
+    printDensityMenu.hidden = false;
+    const rect = printDensityButton.getBoundingClientRect(), height = printDensityMenu.offsetHeight + 8;
+    printDensityMenu.classList.toggle("up", innerHeight - rect.bottom < height && rect.top >= height);
+    printDensityButton.setAttribute("aria-expanded", "true");
+    opts[i]?.focus({preventScroll:true});
+  };
+  printDensityMenu.replaceChildren(...opts);
+  printDensity.hidden = true; printDensityButton.hidden = false;
+  $("#pDensityLabel").htmlFor = printDensityButton.id;
+  syncPrintDensity();
+  printDensityButton.addEventListener("click", () => {
+    if (!printDensityMenu.hidden) close(true);
+    else open(Math.max(0, opts.findIndex((b) => b.dataset.density === printDensity.value)));
+  });
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !printDensityMenu.hidden) { e.preventDefault(); close(true); return; }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const i = opts.indexOf(document.activeElement), last = opts.length - 1;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? last : e.key === "ArrowDown" ? (i + 1) % opts.length : i < 1 ? last : i - 1;
+    if (printDensityMenu.hidden) open(next); else opts[next]?.focus({preventScroll:true});
+  });
+  root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) close(); });
+  document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target)) close(); });
+  window.addEventListener("hashchange", () => close());
+}
 $("#pGradient")?.addEventListener("change", (e) => {
   P.gradient = e.target.checked;
   try { localStorage.setItem("p_gradient:" + (P.mem ? "mem" : "art"), JSON.stringify(P.gradient)); } catch {}

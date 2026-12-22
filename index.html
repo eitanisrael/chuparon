@@ -98,7 +98,7 @@
         </details>
         <details class="panel fold-panel" open>
           <summary><span class="num">3</span><span>כמה</span><span class="fold-caret" aria-hidden="true"></span></summary>
-          <div class="pDensity"><label for="pDensity">סידור בדף</label><select id="pDensity"><option value="regular">רגיל</option><option value="compact">צפוף עם איור</option><option value="text">צפוף בלי איור</option></select></div>
+          <div class="pDensity"><label id="pDensityLabel" for="pDensity">סידור בדף</label><div class="dd print-dd"><select id="pDensity"><option value="regular">רגיל</option><option value="compact">צפוף</option></select><button type="button" class="ddb" id="pDensityButton" aria-haspopup="menu" aria-expanded="false" aria-controls="pDensityMenu" aria-labelledby="pDensityLabel pDensityValue" hidden><span class="ddv" id="pDensityValue"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" id="pDensityMenu" role="menu" aria-labelledby="pDensityLabel" hidden></div></div></div>
           <div class="qty">
             <button class="qbtn" id="pMinus" aria-label="פחות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
             <div class="qty-value"><b id="pN">24</b><input id="pQtyInput" type="number" min="1" max="999" step="1" value="24" aria-label="מספר עותקים"></div>
