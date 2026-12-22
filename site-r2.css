@@ -50,6 +50,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .card .more{margin-inline-end:auto;font-weight:900;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0 2px}
 
 .card.mem{background:#111;color:#ffd23f}
+#grid.yizkor-browse .card.mem{border-color:#5e6268}
 .card.mem .more{color:#ffd23f}
 .card.mem .cat{background:#ffd23f}
 .card .a.on{background:#ff5a3c;color:#fff}.card .a.on svg{fill:currentColor}.card .a[data-act="mark"].on{background:#d7e6f5;color:#35648f}
