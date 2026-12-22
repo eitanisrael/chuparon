@@ -661,7 +661,7 @@ function renderSegs() {
     $("#pSegs").innerHTML = `<textarea id="pText" rows="7" aria-label="עריכת טקסט">${esc(P.segs.filter((s) => s.on).map((s) => s.t).join("\n"))}</textarea>`;
     $("#pEdit").innerHTML = IC.check; $("#pEdit").setAttribute("aria-label", "סיום עריכה"); $("#pEdit").title = "סיום עריכה";
   } else {
-    const COLLAPSE = 6, many = P.segs.length > COLLAPSE, vis = many && !P.segsOpen ? P.segs.slice(0, COLLAPSE) : P.segs;
+    const COLLAPSE = printMobile.matches ? 4 : 6, many = P.segs.length > COLLAPSE, vis = many && !P.segsOpen ? P.segs.slice(0, COLLAPSE) : P.segs;
     $("#pSegs").innerHTML = vis.map((s, i) => `<div class="seg${s.on ? "" : " off"}" data-seg="${i}" role="button" tabindex="0">${esc(s.t)}</div>`).join("")
       + (many ? `<button type="button" class="segmore" data-segmore aria-expanded="${P.segsOpen}">${P.segsOpen
         ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg><span>פחות</span>`
@@ -799,7 +799,10 @@ const printMobile = matchMedia("(max-width: 860px)");
 const printPanels = [...document.querySelectorAll(".fold-panel")];
 function adaptPrintPanels() { printPanels.forEach((panel, i) => { panel.open = !printMobile.matches || i === 0; panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1; }); }
 adaptPrintPanels();
-printMobile.addEventListener("change", adaptPrintPanels);
+printMobile.addEventListener("change", () => {
+  adaptPrintPanels();
+  if (!$("#print").hidden && !P.editing) renderSegs();
+});
 printPanels.forEach(panel => {
   panel.querySelector("summary").addEventListener("click", e => { if (!printMobile.matches) e.preventDefault(); });
 });
