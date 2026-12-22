@@ -1,5 +1,4 @@
 import * as S from "./store-r1.js";
-import { CAP_BYTES, CAP_READS } from "./quota-r1.js";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const IC_LOGIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg>';
@@ -141,44 +140,14 @@ function viewFix(id) {
   };
 }
 
-let quotaData = null, quotaLoading = false, quotaError = false, quotaEpoch = 0;
-const nfmt = n => new Intl.NumberFormat("he-IL").format(n);
-const dateLabel = key => `${Number(key.slice(8))}.${Number(key.slice(5,7))}`;
-function quotaChart(rows) {
-  const values=rows.filter(r=>r.reads!==null).map(r=>r.reads);
-  if(!values.length) return '<p class="quota-empty">אין נתוני קריאה להצגה</p>';
-  const peak=Math.max(CAP_READS,...values), step=peak<=100000?25000:Math.ceil(peak/200000)*50000;
-  const max=(Math.floor(peak/step)+1)*step, y=n=>145-n/max*113;
-  const ticks=[]; for(let n=0;n<=max;n+=step) ticks.push(n);
-  const formatAxis=n=>n>=1000000?`${Math.round(n/100000)/10}M`:n?`${n/1000}k`:"0";
-  return `<svg viewBox="0 0 340 183" class="quota-chart" role="img" aria-label="קריאות יומיות מול קו מכסת 50 אלף. המספרים המדויקים מתחת לגרף.">
-    <g font-size="10" fill="#685f51" direction="ltr">
-     ${ticks.map(n=>`<line x1="34" x2="333" y1="${y(n)}" y2="${y(n)}" stroke="#e4dbc9"/><text x="1" y="${y(n)+4}">${formatAxis(n)}</text>`).join("")}
-     <line x1="34" x2="333" y1="${y(CAP_READS)}" y2="${y(CAP_READS)}" stroke="#9e773d" stroke-dasharray="5 4"/>
-     ${rows.map((r,i)=>{const x=43+i*41, label=dateLabel(r.key);return `${r.reads===null?`<text x="${x+9}" y="142" text-anchor="middle">–</text>`:`<rect x="${x}" y="${y(r.reads)}" width="18" height="${Math.max(1,145-y(r.reads))}" rx="3" fill="${r.reads>CAP_READS?"#a95743":"#a89568"}"><title>${label}: ${nfmt(r.reads)}</title></rect>`}<text x="${x+9}" y="163" text-anchor="middle">${label}</text>`;}).join("")}
-    </g></svg><div class="quota-key"><i aria-hidden="true"></i>מכסה יומית: ${nfmt(CAP_READS)} קריאות</div>
-    <details class="quota-breakdown"><summary>לפי יום</summary><dl>${rows.map((r,i)=>`<div><dt>${dateLabel(r.key)}${i===rows.length-1?" (היום, חלקי)":""}</dt><dd>${r.reads===null?"אין נתון":nfmt(r.reads)}</dd></div>`).join("")}</dl></details>`;
-}
 function renderQuota() {
-  const el=$("#quotaBody"); if(!el||!S.isOwner())return;
-  const stamp=quotaData?.checkedAt?new Intl.DateTimeFormat("he-IL",{hour:"2-digit",minute:"2-digit"}).format(quotaData.checkedAt):null;
-  const b=quotaData?.bytes, pct=b==null?null:Math.min(100,b/CAP_BYTES*100);
-  const use=b==null?null:b<1e9?`${nfmt(Math.round(b/1e6))} MB`:`${(b/1e9).toFixed(2)} GB`;
-  el.innerHTML=`<div class="quota-cards">
-    <section class="quota-card"><h3>Firestore · קריאות ליום</h3><p>7 ימים · איפוס בחצות שעון קליפורניה</p>
-    ${quotaData?.rows?quotaChart(quotaData.rows):'<p class="quota-empty">אין נתוני קריאה להצגה</p>'}</section>
-    <section class="quota-card"><h3>RTDB · הורדות החודש</h3><p>חודש החיוב הנוכחי</p>
-    ${use?`<b dir="ltr">${use} / 10 GB</b><div class="quota-meter" aria-hidden="true"><i style="width:${pct}%"></i></div>`:'<p class="quota-empty">אין נתוני הורדה להצגה</p>'}</section>
-    <div class="quota-action"><button type="button" class="abtn" id="quotaRefresh" ${quotaLoading?"disabled":""}>${quotaLoading?"טוען…":quotaData?"רענון נתונים":"טעינת נתונים"}</button><a href="https://console.firebase.google.com/project/thetshuparon/firestore/databases/-default-/usage/last-7d" target="_blank" rel="noopener noreferrer">נתוני Firebase</a></div>
-    <p role="status" class="quota-note">${quotaError?"לא הצלחנו לטעון נתונים. אפשר לבדוק ב-Firebase.":S.demo?"נתוני הדגמה בלבד":stamp?`נבדק ב-${stamp} · הנתונים מתעדכנים בהשהיה`:`לקריאה בלבד. ייתכן ש-Google יבקש אישור.`}</p>
-    <p class="quota-note">קריאות Firestore הן אומדן שימוש, לא יתרת מכסה.</p></div>`;
-  $("#quotaRefresh").onclick=async()=>{
-    if(quotaLoading||!S.isOwner())return;
-    const epoch=quotaEpoch; quotaLoading=true;quotaError=false;renderQuota();
-    try { const data=await S.quotaSnapshot(); if(epoch!==quotaEpoch)return; quotaData=data; quotaError=!data.rows&&data.bytes==null; }
-    catch { if(epoch===quotaEpoch)quotaError=true; }
-    finally { if(epoch===quotaEpoch) { quotaLoading=false;renderQuota();$("#quotaRefresh")?.focus({preventScroll:true}); } }
-  };
+  const el = $("#quotaBody"); if (!el || !S.isOwner()) return;
+  const external = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9m7 0v6H5V6h6"/></svg>';
+  el.innerHTML = `<div class="quota-cards">
+    <a class="quota-card quota-link" href="https://console.firebase.google.com/project/thetshuparon/firestore/databases/-default-/usage/last-24h" target="_blank" rel="noopener noreferrer"><span><strong>קריאות Firestore</strong><small>24 השעות האחרונות</small></span>${external}</a>
+    <a class="quota-card quota-link" href="https://console.firebase.google.com/project/thetshuparon/database/usage/current-billing/connections" target="_blank" rel="noopener noreferrer"><span><strong>הורדות Realtime Database</strong><small>חודש החיוב הנוכחי</small></span>${external}</a>
+    <p class="quota-note">נפתח במסוף Firebase.</p>
+  </div>`;
 }
 
 let mq = "";
@@ -199,7 +168,32 @@ function viewContent() {
 // ---- משתמשים והרשאות ----
 let users = [], usersReady = false, usersError = false, uq = "", uRole = "", uOpen = "";
 const ROLE_HE = { admin: "מנהל", editor: "עורך", viewer: "צופה", user: "משתמש" };
-const roleSel = (u) => S.isProtectedAccount(u.uid) ? `<span class="rolesel r-admin">מנהל</span>` : `<select class="rolesel r-${esc(u.role || "user")}" data-role="${esc(u.uid)}" aria-label="הרשאה של ${esc(u.name || "")}">${Object.entries(ROLE_HE).map(([v, l]) => `<option value="${v}"${(u.role || "user") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+const roleOptions = (current, includeAdmin) => Object.entries(ROLE_HE).filter(([v]) => includeAdmin || v !== "admin").map(([v, label]) => `<option value="${v}"${current === v ? " selected" : ""}>${label}</option>`).join("");
+const roleSel = (u) => S.isPrimaryOwnerAccount(u.uid) ? `<span class="rolesel r-admin">מנהל ראשי</span>`
+  : S.isProtectedAccount(u.uid) || (!S.isOwner() && u.role === "admin") ? `<span class="rolesel r-admin">מנהל</span>`
+  : `<select class="rolesel r-${esc(u.role || "user")}" data-role="${esc(u.uid)}" aria-label="הרשאה של ${esc(u.name || "")}">${roleOptions(u.role || "user", S.isOwner())}</select>`;
+function confirmAdminChange(u, proposed) {
+  if (!S.isOwner() || S.isProtectedAccount(u.uid)) return;
+  const d = document.createElement("dialog"); d.className = "owner-confirm"; d.setAttribute("aria-labelledby", "owner-confirm-title");
+  d.innerHTML = `<form><h2 id="owner-confirm-title">${proposed === "admin" ? "לתת הרשאת מנהל?" : "להסיר הרשאת מנהל?"}</h2><p>${esc(u.name || "ללא שם")}</p><p>${proposed === "admin" ? "לחשבון תהיה גישה לניהול. הוא לא יהפוך למנהל ראשי." : "החשבון לא יימחק. בוחרים איזו הרשאה תישאר."}</p>${proposed === "admin" ? "" : `<select aria-label="הרשאה חדשה">${roleOptions(proposed || "user", false)}</select>`}<p class="owner-error" role="status"></p><div class="owner-actions"><button type="button" data-owner-cancel>חזרה</button><button type="submit" class="abtn">שינוי הרשאה</button></div></form>`;
+  document.body.append(d); d.showModal();
+  d.addEventListener("close",()=>d.remove(),{once:true}); d.querySelector("[data-owner-cancel]").onclick=()=>d.close();
+  d.querySelector("form").onsubmit=async e=>{e.preventDefault();const b=d.querySelector('[type="submit"]');b.disabled=true;
+    const next=proposed === "admin" ? "admin" : d.querySelector("select").value;
+    try { await S.setUserRole(u.uid, next, u.role); d.close(); toast("ההרשאה נשמרה"); await load(); }
+    catch (err) { if(d.isConnected){ d.querySelector(".owner-error").textContent=err.message==="role-changed" ? "ההרשאה השתנתה מאז פתיחת החלון. סגור ופתח מחדש." : "לא הצלחנו לשמור"; b.disabled=err.message==="role-changed"; } }
+  };
+}
+function viewOwner() {
+  if (!S.isOwner()) return;
+  if (!usersReady) { viewSkeleton("content"); return; }
+  if (usersError) { $("#app").innerHTML='<div class="empty" role="status">לא הצלחנו לטעון מנהלים</div>'; return; }
+  const admins=users.filter(u=>u.role==="admin"&&!S.isProtectedAccount(u.uid));
+  $("#app").innerHTML=`<h1>מנהל ראשי</h1><div class="owner-profile"><strong>${esc(S.user?.name || "החשבון שלך")}</strong><span>החשבון שלך</span></div><h2 class="owner-part">מנהלים</h2>
+  ${admins.map(u=>`<div class="mrow"><span class="nm">${esc(u.name || "ללא שם")}<small dir="ltr">${esc(u.email || "")}</small></span><button type="button" class="mbtn" data-owner-remove="${esc(u.uid)}">שינוי הרשאה</button></div>`).join("") || '<div class="empty">אין מנהלים נוספים</div>'}
+  <a class="owner-add" href="#/users">ניהול הרשאות משתמשים</a><div class="owner-later"><b>הענקת ניהול ראשי</b><p>לא פעילה בשלב זה.</p></div>`;
+  $("#app").querySelectorAll("[data-owner-remove]").forEach(b=>b.onclick=()=>{ const u=admins.find(a=>a.uid===b.dataset.ownerRemove); if(u) confirmAdminChange(u,"user"); });
+}
 function viewUsers() {
   if (!usersReady) { viewSkeleton("content"); return; }
   if (usersError) { $("#app").innerHTML = '<div class="empty" role="status">לא הצלחנו לטעון משתמשים</div>'; return; }
@@ -224,8 +218,11 @@ function viewUsers() {
   $("#app").querySelectorAll("[data-urole]").forEach((b) => b.onclick = () => { uRole = b.dataset.urole; viewUsers(); });
   $("#app").querySelectorAll("[data-uopen]").forEach((b) => b.onclick = () => { uOpen = uOpen === b.dataset.uopen ? "" : b.dataset.uopen; viewUsers(); });
   $("#app").querySelectorAll("[data-role]").forEach((sel) => sel.onchange = async () => {
+    const current = users.find(u=>u.uid===sel.dataset.role);
+    if (!current) return;
+    if (S.isOwner() && ((current.role === "admin") !== (sel.value === "admin"))) { const proposed=sel.value;sel.value=current.role;confirmAdminChange(current,proposed);return; }
     sel.disabled = true;
-    try { await S.setUserRole(sel.dataset.role, sel.value); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("ההרשאה נשמרה"); route(); }
+    try { await S.setUserRole(sel.dataset.role, sel.value, current.role); const u = users.find((x) => x.uid === sel.dataset.role); if (u) u.role = sel.value; toast("ההרשאה נשמרה"); route(); }
     catch { toast("לא הצלחתי לשמור"); route(); }
   });
 }
@@ -277,12 +274,64 @@ function viewViewerStats(paused = false) {
     $("#moreBtn").setAttribute("aria-expanded", moreOpen);
   };
 }
+// ---- היסטוריית תכנים ----
+const histKinds = { edit: "עריכת טקסט", fix: "אישור תיקון", hide: "הסתרה", restore: "החזרה לאתר", publish: "אישור לפרסום", photo: "אישור תמונה" };
+const histCanUndo = row => row.undoOf === "none" && ["edit", "fix", "hide", "restore"].includes(row.kind);
+let historyOpen = false, historyEpoch = 0, historyRows = [], historyTarget = null;
+const histDate = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+function histDiff(row) {
+  let diffs = [];
+  if (row.kind === "hide") diffs.push(["גלוי באתר", "מוסתר מהאתר"]);
+  if (row.kind === "restore") diffs.push(["מוסתר מהאתר", "גלוי באתר"]);
+  if (row.kind === "publish") diffs.push(["ממתין לאישור", "גלוי באתר"]);
+  if (row.kind === "photo") diffs.push(["תמונה ממתינה לאישור", "התמונה נוספה לצ'ופר"]);
+  if (row.beforeTitle !== row.afterTitle) diffs.push([row.beforeTitle || "ללא כותרת", row.afterTitle || "ללא כותרת"]);
+  if (row.beforeText !== row.afterText) diffs.push([row.beforeText || "ללא טקסט", row.afterText || "ללא טקסט"]);
+  return diffs.map(([before, after]) => `<div class="hist-diff"><div><b>לפני</b>${esc(before)}</div><div><b>אחרי</b>${esc(after)}</div></div>`).join("");
+}
+function renderHistory(status, expanded) {
+  const latest = new Set(historyRows.map(row => row.previous));
+  const renderRow = row => `<details class="hist-row" ${expanded === row.id ? "open" : ""}><summary><span><strong>${esc(row.afterTitle || row.beforeTitle || row.afterText?.split("\n")[0]?.slice(0, 50) || "צ'ופר")}</strong><small>${esc(row.actorName || "חשבון ניהול")} · ${esc(row.undoOf !== "none" ? "ביטול שינוי" : histKinds[row.kind])}</small></span><time datetime="${new Date(row.ts).toISOString()}">${histDate.format(row.ts)}</time></summary><div class="hist-body">${histDiff(row)}${histCanUndo(row) ? latest.has(row.id) ? '<p>אי אפשר לבטל: נעשה שינוי נוסף.</p>' : `<button type="button" class="hist-undo" data-hist-undo="${esc(row.id)}">${row.kind === "hide" ? "החזרה לאתר" : "ביטול השינוי"}</button>` : ""}</div></details>`;
+  $("#app").innerHTML = `<div class="titlerow hist-top"><h1>היסטוריית שינויים</h1>${status !== "loading" ? '<button type="button" id="histRefresh" aria-label="רענון היסטוריה" title="רענון היסטוריה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5 M20 12a8 8 0 1 0-2 6"/></svg></button>' : ""}</div><div class="hist-list">${status === "loading" ? '<div class="empty" role="status">טוען…</div>' : status === "error" ? '<div class="empty" role="status">לא הצלחנו לטעון את ההיסטוריה</div>' : status === "off" ? '<div class="empty">התיעוד עדיין לא הופעל</div>' : historyRows.map(renderRow).join("") || '<div class="empty">עדיין אין שינויים</div>'}</div>`;
+  if ($("#histRefresh")) $("#histRefresh").onclick = () => openHistory(true);
+  $("#app").onclick = (e) => {
+    const btn = e.target.closest("[data-hist-undo]"); if (!btn) return;
+    historyTarget = historyRows.find(row => row.id === btn.dataset.histUndo) || null;
+    if (!historyTarget) return;
+    $("#histConfirmText").textContent = historyTarget.kind === "fix" ? "רק הטקסט יחזור. הודעת האישור לא תבוטל." : "הביטול יופיע גם בהיסטוריה.";
+    $("#histCommit").disabled = false; $("#histCancel").disabled = false;
+    $("#histConfirm").showModal(); $("#histCancel").focus();
+  };
+}
+async function openHistory(force = false, expanded) {
+  if (historyOpen && !force) return;
+  historyOpen = true;
+  const seq = ++historyEpoch;
+  const current = () => seq === historyEpoch && S.isAdmin() && tabOf(location.hash) === "history";
+  renderHistory("loading");
+  try {
+    const result = await S.listModerationHistory(); if (!current()) return;
+    historyRows = result.rows; renderHistory(result.enabled ? "ready" : "off", expanded);
+  } catch { if (current()) renderHistory("error"); }
+}
+$("#histCancel").onclick = () => $("#histConfirm").close();
+$("#histConfirm").addEventListener("cancel", e => { if ($("#histCommit").disabled) e.preventDefault(); });
+$("#histCommit").onclick = async () => {
+  if (!historyTarget || $("#histCommit").disabled) return;
+  const target = historyTarget, seq = historyEpoch;
+  $("#histCommit").disabled = true; $("#histCancel").disabled = true;
+  try { await S.undoModeration(target); if (seq === historyEpoch) toast("השינוי בוטל"); }
+  catch (e) { if (seq === historyEpoch) toast(e.message === "history-stale" ? "אי אפשר לבטל: נעשה שינוי נוסף" : "לא הצלחנו לבטל את השינוי"); }
+  finally {
+    if (seq === historyEpoch) { $("#histConfirm").close(); historyTarget = null; await openHistory(true); }
+  }
+};
 function tabOf(h) {
   const p = h.split("/")[1];
-  return p === "stats" || p === "content" || p === "users" ? p : "queue";
+  return ["stats", "content", "users", "owner", "history"].includes(p) ? p : "queue";
 }
 function allowed(tab) {
-  return tab === "stats" ? S.maySeeStats() : tab === "users" ? S.isAdmin() : S.mayModerate();
+  return tab === "stats" ? S.maySeeStats() : tab === "owner" ? S.isOwner() : (tab === "users" || tab === "history") ? S.isAdmin() : S.mayModerate();
 }
 function route() {
   if (!S.mayModerate() && !S.maySeeStats()) return;
@@ -293,13 +342,20 @@ function route() {
     a.classList.toggle("on", a.dataset.v === v);
     if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $("#adminMore")?.classList.toggle("on", v === "content" || v === "users");
+  $("#adminMore")?.classList.toggle("on", ["content", "users", "owner", "history"].includes(v));
+  if (v === "history") {
+    if (!historyOpen) { window.scrollTo(0, 0); openHistory(); }
+    return;
+  }
   $("#app").onclick = null;
+  if ($("#histConfirm").open) $("#histConfirm").close();
+  historyOpen = false; historyEpoch++;
   if (loadError) { $("#app").innerHTML = '<div class="empty" role="status">לא הצלחנו לטעון נתונים</div>'; return; }
   if (!ready) { viewSkeleton(v === "stats" ? "viewer-stats" : v); return; }
   if (v === "stats") viewViewerStats(S.isOwner());
   else if (v === "content") viewContent();
   else if (v === "users") viewUsers();
+  else if (v === "owner") viewOwner();
   else if (h.startsWith("#/new/")) viewNew(h.slice(6));
   else if (h.startsWith("#/fix/")) viewFix(h.slice(6));
   else viewQueue();
@@ -312,8 +368,8 @@ async function load() {
   if (!S.mayModerate() && !S.maySeeStats()) return;
   if (S.isAdmin()) S.listUsers().then(rows => {
     if (!current()) return;
-    users = rows; usersReady = true; usersError = false; if (tabOf(location.hash) === "users") route();
-  }).catch(() => { if (current()) { usersReady = true; usersError = true; if (tabOf(location.hash) === "users") route(); } });
+    users = rows; usersReady = true; usersError = false; if (["users","owner"].includes(tabOf(location.hash))) route();
+  }).catch(() => { if (current()) { usersReady = true; usersError = true; if (["users","owner"].includes(tabOf(location.hash))) route(); } });
   const canMod = S.mayModerate();
   try {
     if (canMod) {
@@ -353,8 +409,10 @@ S.onUser(u => {
   const ok = S.mayModerate() || S.maySeeStats();
   const key = `${u?.uid || ""}:${S.role}:${S.roleReady}`;
   if (key !== accountKey) {
-    accountKey = key; loadSeq++;
-    all = []; sugs = []; photos = []; users = []; viewerRows = []; quotaData = null; quotaLoading = quotaError = false; quotaEpoch++; openSec.quota = false;
+    accountKey = key; loadSeq++; document.querySelector(".owner-confirm[open]")?.close();
+    historyOpen = false; historyEpoch++; historyRows = []; historyTarget = null;
+    if ($("#histConfirm").open) $("#histConfirm").close();
+    all = []; sugs = []; photos = []; users = []; viewerRows = []; openSec.quota = false;
     ready = usersReady = defaulted = loadError = usersError = false;
     $("#app").replaceChildren(); $("#app").onclick = null;
   } else return;
