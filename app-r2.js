@@ -182,11 +182,13 @@ function authorLevel(c){
 }
 function pointsHtml(b){
   const lvl=levelOf(b.total),next=nextLevel(b.total);
+  const number=new Intl.NumberFormat("he-IL");
   const pct=next?Math.min(100,Math.round(b.total/next*100)):100;
-  return `<section class="points" aria-label="נקודות"><div class="pts-top"><div><div class="pts-num">${b.total}</div><div class="pts-lbl">נקודות</div></div>${lvl?`<span class="lvlbadge">${esc(lvl)}</span>`:""}</div>
+  return `<section class="points" aria-label="נקודות"><div class="pts-top"><div><div class="pts-num">${number.format(b.total)}</div><div class="pts-lbl">נקודות</div></div>${lvl?`<span class="lvlbadge">${esc(lvl)}</span>`:""}</div>
   <div class="pts-bar"><i style="width:${pct}%"></i></div>
   <div class="pts-next">${next?`עוד ${next-b.total} נקודות לדרגה הבאה (${next})`:"הגעת לדרגה הגבוהה ביותר"}</div>
-  <div class="pts-rows">${b.rows.map(([l,n,v])=>`<div class="pts-row"><span>${esc(l)} · ${n}</span><b>${v}</b></div>`).join("")}</div></section>`;
+  <ul class="pts-compact" aria-label="פירוט נקודות לפי פעילות">
+  ${b.rows.map(([,count,points],i)=>`<li${count===0?' class="pts-zero"':''}><div class="pts-action"><b>${["צ'ופרים","תיקונים","תמונות","שמירות","לייקים"][i]}</b><span>${number.format(count)} ${i>=3?(count===1?(i===3?"התקבלה":"התקבל"):"התקבלו"):(count===1?(i===2?"אושרה":"אושר"):"אושרו")}</span></div><div class="pts-earned"><strong>${number.format(points)}</strong><span> ${points===1?"נקודה":"נקודות"}</span></div></li>`).join("")}</ul></section>`;
 }
 
 // ---- photos: compress in browser to WebP, max 1600px, quality 80% ----
@@ -784,7 +786,7 @@ function fitScale() {
 }
 const printMobile = matchMedia("(max-width: 860px)");
 const printPanels = [...document.querySelectorAll(".fold-panel")];
-function adaptPrintPanels() { printPanels.forEach((panel, i) => { panel.open = !printMobile.matches || i === 2; panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1; }); }
+function adaptPrintPanels() { printPanels.forEach((panel, i) => { panel.open = !printMobile.matches || i === 0; panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1; }); }
 adaptPrintPanels();
 printMobile.addEventListener("change", adaptPrintPanels);
 printPanels.forEach(panel => {
