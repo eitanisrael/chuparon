@@ -13,7 +13,8 @@ export let roleReady = false;
 export const isAdmin = () => isOwner() || role === "admin";
 export const mayModerate = () => isAdmin() || role === "editor";
 export const maySeeStats = () => isAdmin() || role === "viewer";
-export const isProtectedAccount = (uid) => uid === ADMIN_UID || uid === user?.uid;
+export const isPrimaryOwnerAccount = (uid) => demo ? (isOwner() && uid === user?.uid) : uid === ADMIN_UID;
+export const isProtectedAccount = (uid) => isPrimaryOwnerAccount(uid) || uid === user?.uid;
 let roleRun = 0;
 async function refreshRole(reset = false) {
   const seq = ++roleRun, uid = user?.uid;
@@ -68,13 +69,13 @@ function qs(extra) {
   return s ? `?${s}` : "";
 }
 // one RTDB request; accounts its cost to /usage (fire-and-forget). Throws on HTTP error.
-async function rtdb(path, { method = "GET", body, token, etag, ifNoneMatch, ifMatch, countUsage = true, printSilent = false } = {}) {
+async function rtdb(path, { method = "GET", body, token, etag, ifNoneMatch, ifMatch, countUsage = true, printSilent = false, query = {} } = {}) {
   const headers = {};
   if (etag) headers["X-Firebase-ETag"] = "true";
   if (ifNoneMatch) headers["If-None-Match"] = ifNoneMatch;
   if (ifMatch) headers["If-Match"] = ifMatch;
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(`${RTDB}${path === "" ? "/" : path}.json${qs({ ...(token ? { auth: token } : {}), ...(printSilent ? { print: "silent" } : {}) })}`, { method, cache: "no-store", signal: AbortSignal.timeout(10000), headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const res = await fetch(`${RTDB}${path === "" ? "/" : path}.json${qs({ ...(token ? { auth: token } : {}), ...(printSilent ? { print: "silent" } : {}), ...query })}`, { method, cache: "no-store", signal: AbortSignal.timeout(10000), headers, body: body !== undefined ? JSON.stringify(body) : undefined });
   if (res.status === 304) { if (countUsage) usageAdd(0); return { status: 304, data: null, etag: res.headers.get("ETag") }; }
   const text = await res.text();
   if (!res.ok) { const err = new Error(res.status === 412 ? "stale-suggestion" : `rtdb-${res.status}`); err.status = res.status; throw err; }
@@ -329,9 +330,61 @@ export async function submit(c) {
   await rtdb(`/pending_by_user/${user.uid}/${id}`, { method: "PUT", body: { ...rec, id }, token });
 }
 
-async function multiPatch(patch) {
+async function multiPatch(patch, token = null) {
+  await rtdb("", { method: "PATCH", body: patch, token: token || await idToken(), printSilent: true });
+}
+
+// The flag permits deploying the compatible client before enforcing audit rules.
+// Read the head before the item. The server checks both together on commit.
+async function historyContext(id, token) {
+  if (await rtdbGet("/meta/historyEnabled", { token }) !== true) return null;
+  const actor = user?.uid;
+  if (!actor) throw new Error("access-denied");
+  const [previous, actorName] = await Promise.all([
+    rtdbGet(`/mod_heads/${id}`, { token }),
+    rtdbGet(`/users_registry/${actor}/name`, { token }),
+  ]);
+  return { note: id, actor, actorName: actorName || "", previous: previous || "none" };
+}
+async function applyHistory(ctx, kind, before, after, patch, token, { undoOf = "none", reference = "none" } = {}) {
+  if (!ctx || ctx.actor !== user?.uid) throw new Error("access-denied");
+  const key = randId();
+  try {
+    await multiPatch({ ...patch, "/meta/version": SV_INC,
+      [`/mod_heads/${ctx.note}`]: key, [`/mod_history/${key}`]: {
+        ...ctx, kind, undoOf, reference, ts: { ".sv": "timestamp" },
+        beforeTitle: before.title || "", beforeText: before.text ?? "",
+        afterTitle: after.title || "", afterText: after.text ?? "",
+      } }, token);
+  } catch (err) {
+    // A newer change, role revocation or service error must never fall back to an unlogged write.
+    if (ctx.actor === user?.uid && err.status === 401) {
+      const head = await rtdbGet(`/mod_heads/${ctx.note}`, { token }).catch(() => undefined);
+      if (head !== undefined && (head || "none") !== ctx.previous) throw new Error("history-stale");
+    }
+    throw err;
+  }
+}
+export async function listModerationHistory() {
+  if (!isAdmin()) throw new Error("access-denied");
+  if (demo) return { enabled: false, rows: [] };
   const token = await idToken();
-  await rtdb("", { method: "PATCH", body: patch, token }); // "" = root multi-path update
+  if (await rtdbGet("/meta/historyEnabled", { token }) !== true) return { enabled: false, rows: [] };
+  const rows = await rtdbGet("/mod_history", { token, query: { orderBy: JSON.stringify("ts"), limitToLast: 30 } });
+  return { enabled: true, rows: objToList(rows).sort((a, b) => b.ts - a.ts || b.id.localeCompare(a.id)) };
+}
+export async function undoModeration(row) {
+  if (!isAdmin() || demo || row.undoOf !== "none" || !["edit", "fix", "hide", "restore"].includes(row.kind)) throw new Error("access-denied");
+  const id = row.note, token = await idToken(), ctx = await historyContext(id, token);
+  if (!ctx || ctx.previous !== row.id) throw new Error("history-stale");
+  const path = row.kind === "hide" ? `/hidden/${id}` : `/notes/${id}`;
+  const cur = await rtdbGet(path, { token });
+  if (!cur || cur.text !== row.afterText || (cur.title || "") !== row.afterTitle) throw new Error("history-stale");
+  const options = { undoOf: row.id };
+  if (row.kind === "hide") return applyHistory(ctx, "restore", cur, cur, { [path]: null, [`/notes/${id}`]: cur }, token, options);
+  if (row.kind === "restore") return applyHistory(ctx, "hide", cur, cur, { [path]: null, [`/hidden/${id}`]: cur }, token, options);
+  const prev = { title: row.beforeTitle, text: row.beforeText };
+  return applyHistory(ctx, "edit", cur, prev, { [`${path}/title`]: prev.title, [`${path}/text`]: prev.text }, token, options);
 }
 
 export async function setStatus(id, patch) {
@@ -348,20 +401,25 @@ export async function setStatus(id, patch) {
     await hidePublished(id);
   } else if (patch.status === "approved" && cur?.status === "rejected") {
     const token = await idToken();
+    const ctx = await historyContext(id, token);
     const rec = await rtdbGet(`/hidden/${id}`, { token });
     if (!rec) throw new Error("already-moved");
-    await multiPatch({ [`/hidden/${id}`]: null, [`/notes/${id}`]: rec, "/meta/version": SV_INC });
+    const move = { [`/hidden/${id}`]: null, [`/notes/${id}`]: rec };
+    if (ctx) await applyHistory(ctx, "restore", rec, rec, move, token);
+    else await multiPatch({ ...move, "/meta/version": SV_INC }, token);
   } else if (patch.status === "approved" && cur?.status === "pending") {
     const pub = { title: patch.title ?? cur.title, text: patch.text ?? cur.text, section: cur.section, category: cur.category, sub: cur.sub || "", file: cur.file || "", createdAt: cur.createdAt || Date.now(),
       ...(cur.authorName ? { authorName: cur.authorName } : {}), ...(cur.authorUid ? { authorUid: cur.authorUid } : {}),
       ...((cur.photoAttach?.url || cur.photoAttach?.dataUrl) ? { photos: [{ src: cur.photoAttach.url || cur.photoAttach.dataUrl, by: cur.authorName || "", uid: cur.authorUid || "" }] } : {}),
       ...(cur.fileAttach?.name ? { fileName: cur.fileAttach.name, fileSize: cur.fileAttach.size || 0, ...(cur.fileAttach.url ? { file: cur.fileAttach.url } : {}) } : {}) };
-    await multiPatch({
+    const token = await idToken(), ctx = await historyContext(id, token);
+    const approval = {
       [`/notes/${id}`]: pub,
       [`/pending/${id}`]: null,
       ...(cur.authorUid ? { [`/pending_by_user/${cur.authorUid}/${id}/status`]: "approved" } : {}),
-      "/meta/version": SV_INC,
-    });
+    };
+    if (ctx) await applyHistory(ctx, "publish", cur, pub, approval, token);
+    else await multiPatch({ ...approval, "/meta/version": SV_INC }, token);
     await pushNotif(cur.authorUid, "chupar", "הצ'ופר שלך אושר", "#/item/" + id);
   } else if (patch.status === "rejected" && cur?.status === "pending") {
     await multiPatch({
@@ -369,7 +427,7 @@ export async function setStatus(id, patch) {
       ...(cur.authorUid ? { [`/pending_by_user/${cur.authorUid}/${id}/status`]: "rejected" } : {}),
     });
   } else if (patch.text != null && cur?.status === "approved") {
-    await multiPatch({ [`/notes/${id}/text`]: patch.text, "/meta/version": SV_INC });
+    return editPublished(id, { title: cur.title || "", text: cur.text }, { title: patch.title ?? cur.title ?? "", text: patch.text });
   } else {
     throw new Error("unsupported-status-change");
   }
@@ -387,9 +445,11 @@ export async function editPublished(id, expected, update) {
     return setStatus(id, { title, text });
   }
   const token = await idToken();
-  const path = `/notes/${id}`;
+  const path = `/notes/${id}`, ctx = await historyContext(id, token);
   const cur = await rtdb(path, { token, etag: true });
   if (!cur.data || !cur.etag || cur.data.text !== expected.text || (cur.data.title || "") !== expected.title) throw new Error("stale-suggestion");
+  if (text === cur.data.text && title === (cur.data.title || "")) return;
+  if (ctx) return applyHistory(ctx, "edit", cur.data, { title, text }, { [`${path}/title`]: title, [`${path}/text`]: text }, token);
   await rtdb(path, { method: "PUT", body: { ...cur.data, title, text }, token, ifMatch: cur.etag });
   await multiPatch({ "/meta/version": SV_INC });
 }
@@ -399,9 +459,12 @@ export async function hidePublished(id) {
     if (!(await listApproved()).some(c => c.id === id)) throw new Error("already-moved");
     return setStatus(id, { status: "rejected" });
   }
-  const note = await rtdbGet(`/notes/${id}`, { token: await idToken() });
+  const token = await idToken(), ctx = await historyContext(id, token);
+  const note = await rtdbGet(`/notes/${id}`, { token });
   if (!note) throw new Error("already-moved");
-  await multiPatch({ [`/notes/${id}`]: null, [`/hidden/${id}`]: note, "/meta/version": SV_INC });
+  const move = { [`/notes/${id}`]: null, [`/hidden/${id}`]: note };
+  if (ctx) await applyHistory(ctx, "hide", note, note, move, token);
+  else await multiPatch({ ...move, "/meta/version": SV_INC }, token);
 }
 
 // ---- analytics ids (quota limits: one entry per session, one search per query per session) ----
@@ -546,9 +609,15 @@ export async function reviewSuggestion(id, accept) {
     [`/suggestions_by_user/${s.authorUid}/${id}/status`]: status,
   };
   if (accept) {
+    const ctx = await historyContext(s.chuparId, token);
     const cur = await rtdb(`/notes/${s.chuparId}`, { token, etag: true });
     const target = cur.data;
     if (!target || target.text !== s.origText) throw new Error("stale-suggestion");
+    if (ctx) {
+      await applyHistory(ctx, "fix", target, { ...target, text: s.suggestedText }, { ...patch, [`/notes/${s.chuparId}/text`]: s.suggestedText }, token, { reference: id });
+      await pushNotif(s.authorUid, "fix", "התיקון שלך אושר", "#/item/" + s.chuparId);
+      return;
+    }
     // atomic check-and-set: a concurrent edit/hide changes the ETag and this PUT fails with stale-suggestion
     await rtdb(`/notes/${s.chuparId}`, { method: "PUT", body: { ...target, text: s.suggestedText }, token, ifMatch: cur.etag });
     patch["/meta/version"] = SV_INC;
@@ -623,14 +692,21 @@ export async function reviewPhoto(id, accept) {
   const token = await idToken();
   const ph = await rtdbGet(`/photo_pending/${id}`, { token });
   if (!ph) throw new Error("already-reviewed");
+  const review = { [`/photo_pending/${id}`]: null,
+    ...(ph.authorUid ? { [`/photo_by_user/${ph.authorUid}/${id}/status`]: accept ? "approved" : "rejected" } : {}) };
   if (accept) {
+    const ctx = await historyContext(ph.noteId, token);
     const cur = await rtdb(`/notes/${ph.noteId}`, { token, etag: true });
     if (!cur.data) throw new Error("note-missing");
     const photos = [...(cur.data.photos || []), { src: ph.url || ph.dataUrl, by: ph.authorName || "", uid: ph.authorUid || "" }];
+    if (ctx) {
+      await applyHistory(ctx, "photo", cur.data, cur.data, { ...review, [`/notes/${ph.noteId}/photos`]: photos }, token, { reference: id });
+      await pushNotif(ph.authorUid, "photo", "התמונה שלך אושרה", "#/item/" + ph.noteId);
+      return;
+    }
     await rtdb(`/notes/${ph.noteId}`, { method: "PUT", body: { ...cur.data, photos }, token, ifMatch: cur.etag });
   }
-  await multiPatch({ [`/photo_pending/${id}`]: null,
-    ...(ph.authorUid ? { [`/photo_by_user/${ph.authorUid}/${id}/status`]: accept ? "approved" : "rejected" } : {}),
+  await multiPatch({ ...review,
     ...(accept ? { "/meta/version": SV_INC } : {}) });
   if (accept) await pushNotif(ph.authorUid, "photo", "התמונה שלך אושרה", "#/item/" + ph.noteId);
 }
@@ -684,19 +760,29 @@ async function queueRoleEmail(u, role) {
   if (demo) { const a = ls("demo_mail_queue", []); a.push({ id: "m" + Date.now(), ...rec }); sv("demo_mail_queue", a); return true; }
   try { const token = await idToken(); await rtdb("/mail_queue", { method: "POST", body: rec, token }); return true; } catch { return false; }
 }
-export async function setUserRole(uid, role) {
+export async function setUserRole(uid, role, expectedRole) {
   if (!isAdmin() || isProtectedAccount(uid) || !ROLES.includes(role)) throw new Error("access-denied");
   const info = ROLE_INFO[role];
+  const check = current => {
+    if (expectedRole != null && current !== expectedRole) throw new Error("role-changed");
+    if (!isOwner() && (current === "admin" || role === "admin")) throw new Error("access-denied");
+  };
   if (demo) { const a = ls("demo_users", []); const u = a.find((x) => x.uid === uid);
-    if (u && u.role !== role) { u.role = role; sv("demo_users", a);
+    if (!u) throw new Error("account-missing");
+    check(u.role);
+    if (u.role !== role) { u.role = role; sv("demo_users", a);
       await pushNotif(uid, "role", `ההרשאה שלך עודכנה ל${info.label}`, "#/notifications", info.desc);
       await queueRoleEmail(u, role); }
     return; }
   const token = await idToken();
-  const cur = await rtdbGet(`/users_registry/${uid}`, { token });
-  if (!cur) throw new Error("account-missing");
-  await rtdb(`/users_registry/${uid}/role`, { method: "PUT", body: role, token });
-  if (cur?.role !== role) {
+  const account = user;
+  const path = `/users_registry/${uid}`;
+  const [cur, state] = await Promise.all([rtdbGet(path, { token }), rtdb(path + "/role", { token, etag: true })]);
+  if (!cur || !state.etag || !ROLES.includes(state.data) || user !== account) throw new Error("account-missing");
+  check(state.data);
+  if (state.data !== role) {
+    try { await rtdb(path + "/role", { method: "PUT", body: role, token, ifMatch: state.etag }); }
+    catch (e) { if (e.status === 412) throw new Error("role-changed"); throw e; }
     await pushNotif(uid, "role", `ההרשאה שלך עודכנה ל${info.label}`, "#/notifications", info.desc);
     await queueRoleEmail({ uid, ...cur }, role);
   }
