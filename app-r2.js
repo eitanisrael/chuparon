@@ -629,9 +629,17 @@ $("#randomBtn").onclick = () => {
 
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker") === "dash" ? "dash" : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
+const savedFrame = lsGet("p_frame", "sticker");
+const P = { id: null, segs: [], frame: ["sticker", "dash", "none"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
+function syncPrintFrame() {
+  document.querySelectorAll("#pFrames [data-frame]").forEach((b) => {
+    const selected = b.dataset.frame === P.frame;
+    b.classList.toggle("on", selected);
+    b.setAttribute("aria-pressed", String(selected));
+  });
+}
 function showPrint(id) {
   const c = all.find((x) => x.id === id);
   if (!c) { toast("לא נמצא"); if (history.length > 1) history.back(); else location.hash = "#/"; return; }
@@ -644,7 +652,7 @@ function showPrint(id) {
   P.segs = c.text.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true }));
   $("#home").hidden = true; $("#feed").hidden = true; $("#print").hidden = false;
   $("#title").textContent = c.title || c.category; $("#title").hidden = false; $("#title").removeAttribute("aria-label"); $("#logo").hidden = true; $("#backBtn").hidden = false;
-  document.querySelectorAll("#pFrames [data-frame]").forEach((b) => b.classList.toggle("on", b.dataset.frame === P.frame));
+  syncPrintFrame();
   renderSegs(); renderSheets(); if (!P.art) firstFitting(); window.scrollTo(0, 0);
 }
 function renderSegs() {
@@ -950,7 +958,7 @@ $("#pNext").onclick = () => { P.page++; renderSheets(); };
 $("#pFrames").addEventListener("click", (e) => {
   const b = e.target.closest("[data-frame]"); if (!b) return;
   P.frame = b.dataset.frame; try { localStorage.setItem("p_frame", JSON.stringify(P.frame)); } catch {}
-  document.querySelectorAll("#pFrames [data-frame]").forEach((x) => x.classList.toggle("on", x === b));
+  syncPrintFrame();
   renderSheets();
 });
 $("#pSegs").addEventListener("click", (e) => {

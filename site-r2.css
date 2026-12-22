@@ -86,9 +86,10 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .hint{font-size:12.5px;font-weight:700;opacity:.55}
 #pText{width:100%;border:var(--b);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:500;resize:vertical}
 .frames{display:flex;gap:10px}
-.frame{flex:1;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px;cursor:pointer}
+.frame{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px;cursor:pointer}
 .frame.on{outline:4px solid #ff5a3c;outline-offset:2px}
 .frame .fdemo{display:block;height:44px;border-radius:8px;background:#fff}
+.frame .no-frame-label{display:grid;place-items:center;color:var(--ink);font:800 13px/1.15 Heebo,sans-serif}
 .d1{border:3px solid #111}
 .d2{border:2.5px dashed #111}
 .qty{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -115,6 +116,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .notes{display:grid;gap:4mm;position:relative}
 .note{border:3px solid #111;border-radius:4mm;padding:3.5mm;position:relative;overflow:hidden;background:#fff;font-weight:600;line-height:1.5;white-space:normal;display:flex;flex-direction:column}
 .note.f-dash{border-width:2.5px;border-style:dashed}
+.note.f-none{border-color:transparent}
 .note.blank{visibility:hidden}
 .note .brand{position:absolute;bottom:2mm;inset-inline-end:3mm;font-size:7pt;font-weight:900;opacity:.4}
 .note .art{flex:none;height:44%;max-height:64mm;margin-bottom:1mm}
