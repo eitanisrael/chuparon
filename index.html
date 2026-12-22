@@ -82,22 +82,22 @@
     <p id="empty" class="empty" hidden>אין תוצאות</p>
   </section>
   <section id="print" hidden>
-    <p id="pArtHint" class="phint"><strong>לחיצה על פתק</strong> מחליפה או מסירה את האיור</p>
     <div class="pcols">
       <div class="pside">
-        <div class="panel">
-          <h2><span class="num">1</span>מה מדפיסים<button id="pEdit" class="pedit" aria-label="עריכה" title="עריכה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg></button></h2>
+        <details class="panel fold-panel" open>
+          <summary><span class="num">1</span><span>מה מדפיסים</span><span class="fold-caret" aria-hidden="true"></span></summary>
+          <div class="panel-tools"><button id="pEdit" class="pedit" aria-label="עריכה" title="עריכה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg></button></div>
           <div id="pSegs"></div>
-        </div>
-        <div class="panel">
-          <h2><span class="num">2</span>מסגרת</h2>
+        </details>
+        <details class="panel fold-panel" open>
+          <summary><span class="num">2</span><span>מסגרת</span><span class="fold-caret" aria-hidden="true"></span></summary>
           <div class="frames" id="pFrames">
             <button class="frame on" data-frame="sticker" aria-label="מסגרת מלאה" title="מסגרת מלאה"><span class="fdemo d1"></span></button>
             <button class="frame" data-frame="dash" aria-label="מסגרת מקווקוות" title="מסגרת מקווקוות"><span class="fdemo d2"></span></button>
           </div>
-        </div>
-        <div class="panel">
-          <h2><span class="num">3</span>כמה</h2>
+        </details>
+        <details class="panel fold-panel" open>
+          <summary><span class="num">3</span><span>כמה</span><span class="fold-caret" aria-hidden="true"></span></summary>
           <div class="pDensity"><label for="pDensity">סידור בדף</label><select id="pDensity"><option value="regular">רגיל</option><option value="compact">צפוף עם איור</option><option value="text">צפוף בלי איור</option></select></div>
           <div class="qty">
             <button class="qbtn" id="pMinus" aria-label="פחות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
@@ -105,7 +105,7 @@
             <button class="qbtn" id="pPlus" aria-label="עוד"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
             <span class="meta" id="pMeta"></span>
           </div>
-        </div>
+        </details>
       </div>
       <div class="pmain">
         <div class="pbar">
