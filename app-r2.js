@@ -610,7 +610,7 @@ $("#randomBtn").onclick = () => {
 
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker"), qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false };
+const P = { id: null, segs: [], frame: lsGet("p_frame", "sticker") === "dash" ? "dash" : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function showPrint(id) {
@@ -674,6 +674,7 @@ function measureCardH(body, cols) {
   return mm;
 }
 function renderSheets() {
+  const artHint = $("#pArtHint"); if (artHint) artHint.hidden = Boolean(P.art);
   const text = P.segs.filter((s) => s.on).map((s) => s.t).join("\n");
   if (!text) { $("#sheets").innerHTML = ""; $("#pMeta").textContent = ""; $("#pPage").textContent = ""; $("#pScaler").style.height = "120px"; return; }
   const lines = text.split("\n");
@@ -698,8 +699,7 @@ function renderSheets() {
   const pages = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
   P.page = Math.min(Math.max(0, P.page), pages - 1);
   $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pages} ${pages > 1 ? "עמודים" : "עמוד"}` : `${pages} ${pages > 1 ? "עמודים" : "עמוד"}`;
-  $("#pN").textContent = P.qty;
-  if (qtyPop) { qtyPop.textContent = P.qty; qtyPop.classList.toggle("sm", String(P.qty).length >= 3); placeQtyPop(); }
+  syncQtyDisplay();
   const buildHTML = () => {
     let h = "", pi = 0;
     for (let ji = 0; ji < jobs.length; ji++) {
@@ -759,7 +759,6 @@ $("#pPhotoFile").onchange = async (e) => {
     const cx = cv.getContext("2d");
     const sc = Math.max(cw / bmp.width, ch / bmp.height);
     const w = bmp.width * sc, h2 = bmp.height * sc;
-    cx.filter = "grayscale(1) contrast(1.08)";
     cx.drawImage(bmp, (cw - w) / 2, (ch - h2) / 2, w, h2);
     const du = cv.toDataURL("image/jpeg", 0.85);
     if (P.mem) P.photo = du; else P.art = du;
@@ -773,12 +772,68 @@ $("#pEdit").onclick = () => {
   if (!P.editing) { const v = $("#pText").value; P.segs = v.split(/\n+/).map((s) => s.trim()).filter(Boolean).map((t) => ({ t, on: true })); }
   renderSegs(); renderSheets();
 };
-let qtyPop = null;
-const placeQtyPop = () => { if (!qtyPop) return; const pn = $("#pN"), row = pn.closest(".qty"); qtyPop.style.left = (pn.offsetLeft + pn.offsetWidth / 2) + "px"; qtyPop.style.bottom = (row.clientHeight - pn.offsetTop + 8) + "px"; };
-const qtyPopShow = () => { if (qtyPop) return; const pn = $("#pN"); qtyPop = document.createElement("span"); qtyPop.className = "qty-pop"; qtyPop.textContent = pn.textContent; qtyPop.classList.toggle("sm", qtyPop.textContent.length >= 3); pn.closest(".qty").appendChild(qtyPop); placeQtyPop(); };
-const qtyPopHide = () => { if (qtyPop) { qtyPop.remove(); qtyPop = null; } };
-const qtyStep = (d) => { P.qty = Math.min(999, Math.max(1, P.qty + d)); try { localStorage.setItem("p_qty", P.qty); } catch {} renderSheets(); };
-const holdQty = (id, d) => { const b = $(id); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv); t = iv = null; qtyPopHide(); }; b.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; e.preventDefault(); qtyStep(d); stop(); qtyPopShow(); t = setTimeout(() => { iv = setInterval(() => qtyStep(d), 90); }, 350); }); ["pointerup", "pointerleave", "pointercancel"].forEach((k) => b.addEventListener(k, stop)); b.addEventListener("contextmenu", (e) => e.preventDefault()); };
+let qtyPop = null, qtyHold = null;
+const qtyInput = $("#pQtyInput");
+const placeQtyPop = () => {
+  const v = $(".qty-value") || $("#pN"), row = v.closest(".qty");
+  qtyPop.style.left = (v.offsetLeft + v.offsetWidth / 2) + "px";
+  qtyPop.style.bottom = (row.clientHeight - v.offsetTop + 8) + "px";
+};
+function syncQtyDisplay() {
+  $("#pN").textContent = P.qty;
+  if (qtyInput && qtyInput.value !== String(P.qty)) qtyInput.value = P.qty;
+  if (qtyPop) { qtyPop.textContent = P.qty; qtyPop.classList.toggle("sm", String(P.qty).length >= 3); placeQtyPop(); }
+}
+function saveQty() { try { localStorage.setItem("p_qty", P.qty); } catch {} }
+function setQty(n) {
+  P.qty = Number.isFinite(n) ? Math.max(1, Math.min(999, Math.round(n))) : P.qty;
+  syncQtyDisplay();
+}
+function commitQtyInput() {
+  const before = P.qty;
+  setQty(qtyInput.valueAsNumber);
+  if (before !== P.qty) { saveQty(); renderSheets(); }
+}
+qtyInput?.addEventListener("change", commitQtyInput);
+qtyInput?.addEventListener("blur", commitQtyInput);
+qtyInput?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); commitQtyInput(); qtyInput.blur(); }
+  if (e.key === "Escape") { syncQtyDisplay(); qtyInput.blur(); }
+});
+function stopQtyHold(pointerId, refresh = true) {
+  const h = qtyHold;
+  if (!h || (pointerId !== undefined && pointerId !== h.id)) return;
+  qtyHold = null; clearTimeout(h.timer); clearInterval(h.repeat);
+  if (h.el.hasPointerCapture(h.id)) h.el.releasePointerCapture(h.id);
+  if (qtyPop) { qtyPop.remove(); qtyPop = null; }
+  if (h.before !== P.qty) { saveQty(); if (refresh && route.t === "print") renderSheets(); }
+}
+function holdQty(id, delta) {
+  const b = $(id);
+  b.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary || qtyHold) return;
+    if (qtyInput && document.activeElement === qtyInput) commitQtyInput();
+    const h = qtyHold = { id: e.pointerId, el: b, before: P.qty };
+    try { b.setPointerCapture(h.id); } catch {}
+    qtyPop = document.createElement("span"); qtyPop.className = "qty-pop";
+    qtyPop.setAttribute("aria-hidden", "true"); b.closest(".qty").appendChild(qtyPop);
+    setQty(P.qty + delta);
+    h.timer = setTimeout(() => {
+      if (qtyHold !== h) return;
+      setQty(P.qty + delta);
+      h.repeat = setInterval(() => setQty(P.qty + delta), 90);
+    }, 350);
+  });
+  b.addEventListener("lostpointercapture", (e) => stopQtyHold(e.pointerId));
+  b.addEventListener("click", (e) => {
+    if (e.detail !== 0) return;
+    setQty(P.qty + delta); saveQty(); renderSheets();
+  });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+for (const event of ["pointerup", "pointercancel"]) window.addEventListener(event, (e) => stopQtyHold(e.pointerId));
+window.addEventListener("blur", () => stopQtyHold());
+window.addEventListener("hashchange", () => stopQtyHold(undefined, false));
 holdQty("#pMinus", -1); holdQty("#pPlus", 1);
 $("#pPrev").onclick = () => { P.page--; renderSheets(); };
 $("#pNext").onclick = () => { P.page++; renderSheets(); };
