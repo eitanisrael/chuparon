@@ -31,6 +31,13 @@ button{cursor:pointer;background:none;border:0}
 .dice{box-shadow:2px 2px 0 var(--ink);min-height:34px;padding:3px 12px}
 .g{columns:3 270px;column-gap:16px;padding-bottom:60px}
 .card{break-inside:avoid;background:var(--c);border:var(--b);border-radius:18px;padding:16px 16px 12px;margin-bottom:16px;box-shadow:var(--sh)}
+.card:has(.card-open){position:relative}
+.card:has(.card-open)>h3,.card:not(:has(h3)):has(.card-open)>p{padding-inline-end:28px}
+.card-open{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:inherit;text-decoration:none}
+.card-open svg{opacity:.62}
+.card-open:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.card-open:focus-visible svg{opacity:1}
+@media(max-width:600px){.relg .card-open{inset-block-start:3px;inset-inline-end:3px}}
 .card h3{font-weight:900;font-size:20px;margin-bottom:4px}
 .card p{font-size:20px;font-weight:500;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
 .card .f{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
