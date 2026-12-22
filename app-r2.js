@@ -105,7 +105,7 @@ function cardHtml(c, i, pick) {
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const stats = route.t === "me" && meTab === "mine" && ok ? `<div class="stats">צפיות ${c.views || 0} · העתקות ${c.copies || 0} · אהבו ${c.likes || 0}</div>` : "";
   return `<article class="card${pick ? " pick" : ""}${long ? " clamp" : ""}${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[i % PAL.length]}">
-    ${st}${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
+    ${st}<a class="card-open" href="#/item/${encodeURIComponent(c.id)}" aria-label="${esc(c.title ? "פתיחת צ'ופר: " + c.title : "פתיחת צ'ופר")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}${long ? `<button class="more" data-more>קרא עוד</button>` : ""}</p>
     <div class="f">${act}<button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div>${stats}${modActions(c)}</article>`;
 }
 function more() {
@@ -460,6 +460,7 @@ document.addEventListener("click", async (e) => {
   if (tb) { meTab = tb.dataset.tab; renderMe(); return; }
   const sb = e.target.closest("[data-sub]");
   if (sb) { sub = sb.dataset.sub; router(); return; }
+  if (e.target.closest(".card-open")) return; // Let the actual link handle opening.
   if (!e.target.closest("[data-act]")) {
     const cd = e.target.closest(".card[data-id]");
     if (cd && (route.t !== "item" || cd.closest(".rel")) && !cd.classList.contains("sk")) { location.hash = "#/item/" + cd.dataset.id; return; }
