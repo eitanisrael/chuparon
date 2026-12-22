@@ -316,6 +316,7 @@ function showFeed(title, list, subs, emptyMsg) {
 }
 function router() {
   const h = decodeURIComponent(location.hash.slice(1) || "/");
+  $("#grid").classList.toggle("yizkor-browse", h === "/c/" + MEM);
   if (h.startsWith("/c/")) {
     const k = h.slice(3); route = { t: "cat", k };
     const items = all.filter((c) => c.category === k);
