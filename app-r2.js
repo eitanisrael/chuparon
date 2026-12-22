@@ -677,7 +677,7 @@ function measureCardH(body, cols, long = false) {
   return mm;
 }
 function renderSheets() {
-  const artHint = $("#pArtHint"); if (artHint) artHint.hidden = Boolean(P.art) || P.density === "text";
+  const showSheetHint = !P.art && P.density !== "text";
   $("#sheets").dataset.density = P.density;
   $("#sheets").classList.toggle("with-gradient", P.gradient);
   if ($("#pGradientWrap")) $("#pGradientWrap").hidden = P.density === "text" || !(P.art || P.photo);
@@ -728,7 +728,7 @@ function renderSheets() {
       const job = jobs[ji];
       const pagesJ = Math.max(1, Math.ceil(P.qty / job.per));
       for (let p = 0; p < pagesJ; p++) {
-        h += `<div class="sheet${pi === P.page ? " cur" : ""}"><div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
+        h += `<div class="sheet${pi === P.page ? " cur" : ""}${showSheetHint ? " with-sheet-hint" : ""}">${showSheetHint ? `<p class="sheet-inline-hint"><strong>לחיצה על פתק</strong> מחליפה או מסירה את האיור</p>` : ""}<div class="notes" style="grid-template-columns:repeat(${job.c},1fr)">`;
         for (let i = 0; i < job.per; i++) h += p * job.per + i < P.qty ? cardHTML(job.body, job.h.toFixed(2), ji, job.long) : `<div class="note blank" style="height:${job.h.toFixed(2)}mm"></div>`;
         h += cutGuides(job, Math.min(job.per, P.qty - p * job.per)) + `</div></div>`;
         pi++;
@@ -768,6 +768,14 @@ function fitScale() {
   $("#sheets").style.transform = `scale(${s})`;
   sc.style.height = sh.offsetHeight * s + 24 + "px";
 }
+const printMobile = matchMedia("(max-width: 860px)");
+const printPanels = [...document.querySelectorAll(".fold-panel")];
+function adaptPrintPanels() { printPanels.forEach((panel, i) => { panel.open = !printMobile.matches || i === 2; panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1; }); }
+adaptPrintPanels();
+printMobile.addEventListener("change", adaptPrintPanels);
+printPanels.forEach(panel => {
+  panel.querySelector("summary").addEventListener("click", e => { if (!printMobile.matches) e.preventDefault(); });
+});
 $("#pDensity")?.addEventListener("change", (e) => {
   P.density = e.target.value; P.page = 0; renderSheets();
 });

@@ -77,7 +77,7 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .pcols{display:grid;grid-template-columns:1fr minmax(340px,46%);gap:18px;align-items:start;padding:16px 0 60px}
 .panel{background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:14px}
 .panel h2{font-size:16px;font-weight:900;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.panel h2 .num{background:#111;color:#ffd23f;border-radius:8px;width:24px;height:24px;display:inline-grid;place-items:center;font-size:14px;flex:none}
+.panel :is(h2,summary) .num{background:#111;color:#ffd23f;border-radius:8px;width:24px;height:24px;display:inline-grid;place-items:center;font-size:14px;flex:none}
 .pedit{margin-inline-start:auto;width:36px;height:32px;border:2px solid var(--ink);border-radius:10px;background:#fff;display:grid;place-items:center}
 .seg{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:500;margin-bottom:8px;background:#fff;cursor:pointer;white-space:pre-line}
 .seg.off{background:#eee;color:#999;text-decoration:line-through;border-style:dashed}
@@ -374,6 +374,23 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .cut-v,.cut-h{position:absolute;pointer-events:none;color:#707070;z-index:1}
 .cut-v{top:0;border-inline-start:1px dashed currentColor}
 .cut-h{inset-inline:0;border-top:1px dashed currentColor}
-@media print{.pgradient{display:none!important}}
+@media print{.sheet-inline-hint,.pgradient{display:none!important}}
 
 #sheets .note.print-long .ntx{font-weight:500}
+
+.sheet-inline-hint{margin:0 0 3mm;color:#5c6066;text-align:center;font-size:24px;line-height:1.25;font-weight:500}
+.sheet-inline-hint strong{font-weight:800}
+@media screen{.sheet.with-sheet-hint{height:283mm}}
+.fold-panel{position:relative}
+.fold-panel summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:16px;font-weight:900;min-height:24px;text-align:start;cursor:default}
+.fold-panel summary::-webkit-details-marker{display:none}
+.fold-panel[open] summary{margin-bottom:10px}
+.fold-panel .panel-tools{position:absolute;top:13px;inset-inline-end:14px}
+.fold-panel .fold-caret{display:none}
+@media(max-width:860px){
+ .fold-panel summary{cursor:pointer;min-height:32px}
+ .fold-panel:not([open]){padding-block:7px}
+ .fold-panel .fold-caret{display:block;margin-inline-start:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-end:4px;margin-top:-4px}
+ .fold-panel[open] .fold-caret{transform:rotate(225deg);margin-top:5px}
+ .fold-panel[open] .panel-tools{inset-inline-end:43px}
+}
