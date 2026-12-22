@@ -604,22 +604,24 @@ recentBox.addEventListener("click", (e) => {
 });
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".searchwrap")) recentClose(); });
 $("#qgo").addEventListener("click", () => doSearch());
-// Each memorial draw excludes a rolling window, rather than using rounds.
-const recentMemorialDraws = [];
-function drawMemorial(pool) {
+// A rolling history for each existing picker pool, kept only in this page.
+const recentDrawsByPool = new Map();
+function drawRolling(pool, key) {
   if (!pool.length) return;
   // Keep at least two eligible where possible, but alternate a two-note pool.
   const windowSize = pool.length === 2 ? 1 : Math.max(0, Math.min(pool.length - 2, Math.floor(pool.length * .9)));
-  const recent = new Set(recentMemorialDraws.slice(Math.max(0, recentMemorialDraws.length - windowSize)));
+  const history = recentDrawsByPool.get(key) || [];
+  const recent = new Set(history.slice(Math.max(0, history.length - windowSize)));
   const available = pool.filter((c) => !recent.has(c.id));
   const c = available[Math.floor(Math.random() * available.length)];
-  recentMemorialDraws.push(c.id);
-  if (recentMemorialDraws.length > windowSize) recentMemorialDraws.splice(0, recentMemorialDraws.length - windowSize);
+  history.push(c.id);
+  if (history.length > windowSize) history.splice(0, history.length - windowSize);
+  recentDrawsByPool.set(key, history);
   return c;
 }
 $("#randomBtn").onclick = () => {
   const pool = (route.t === "cat" ? all.filter((c) => c.category === route.k) : all).filter((c) => c.section !== MEM || route.k === MEM);
-  const c = route.t === "cat" && route.k === MEM ? drawMemorial(pool) : pool[Math.floor(Math.random() * pool.length)];
+  const c = drawRolling(pool, route.t === "cat" ? "cat:" + route.k : "general");
   if (!c) return;
   $("#grid").innerHTML = cardHtml(c, hashId(c.id), true); rendered = cur.length; $("#count").textContent = "1";
   S.track(c.id, "random"); window.scrollTo(0, 0);
