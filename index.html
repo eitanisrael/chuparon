@@ -98,6 +98,7 @@
         </div>
         <div class="panel">
           <h2><span class="num">3</span>כמה</h2>
+          <div class="pDensity"><label for="pDensity">סידור בדף</label><select id="pDensity"><option value="regular">רגיל</option><option value="compact">צפוף עם איור</option><option value="text">צפוף בלי איור</option></select></div>
           <div class="qty">
             <button class="qbtn" id="pMinus" aria-label="פחות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
             <div class="qty-value"><b id="pN">24</b><input id="pQtyInput" type="number" min="1" max="999" step="1" value="24" aria-label="מספר עותקים"></div>
@@ -117,6 +118,7 @@
           <b id="pPage">1/1</b>
           <button class="pnav" id="pNext" aria-label="עמוד הבא"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         </div>
+        <label id="pGradientWrap" class="pgradient" hidden><input id="pGradient" type="checkbox"> גרדיאנט לתמונה</label>
         <div id="pScaler"><div id="sheets"></div></div>
       </div>
     </div>
