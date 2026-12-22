@@ -22,3 +22,6 @@ button.logo{cursor:pointer}
 @media(max-height:500px){.fl-hero{block-size:50px;inline-size:58px}.fl-card{padding:7px 8px 11px}.fl-state{font-size:19px}.fl-action{margin-top:4px}}
 
 html.fl-modal-open{overflow:hidden;overscroll-behavior:none}
+.fl-game[data-phase="over"] .fl-field::after{content:"";position:absolute;inset:0;z-index:1;background:rgb(43 33 24 / .20);pointer-events:none}
+.fl-game[data-phase="over"] .fl-field{cursor:pointer}
+.fl-game[data-phase="over"] .fl-card{pointer-events:auto;cursor:default}

@@ -126,17 +126,17 @@
   }
   function ready() {
     cancelAnimationFrame(frame); last=0; elapsed=0;
-    phase='ready'; position=.5; velocity=0; score=0; pipes=[]; index=0;
+    phase='ready'; game.dataset.phase=phase; position=.5; velocity=0; score=0; pipes=[]; index=0;
     hero.hidden=false; layer.hidden=false; state.textContent='מוכנים להמריא?';
     help.textContent='הקישו כדי לעוף בין הערימות'; action.textContent='מתחילים'; announce();
   }
   function start() {
-    ready(); phase='playing'; layer.hidden=true;
+    ready(); phase='playing'; game.dataset.phase=phase; layer.hidden=true;
     close.focus({preventScroll:true}); velocity=JUMP; spawn(FIRST);
     draw(); frame=requestAnimationFrame(loop);
   }
   function end() {
-    phase='over'; hero.hidden=true; layer.hidden=false;
+    phase='over'; game.dataset.phase=phase; hero.hidden=true; layer.hidden=false;
     state.textContent='הטיסה הסתיימה'; help.textContent=`ניקוד: ${score} · שיא: ${best}`;
     action.textContent='משחק חדש'; action.focus({preventScroll:true});
   }
@@ -153,9 +153,9 @@
   });
   action.addEventListener('click',start);
   field.addEventListener('pointerdown',event => {
-    if (event.target.closest('button') || !event.isPrimary || event.button!==0) return;
+    if (event.target.closest('button,.fl-card') || !event.isPrimary || event.button!==0) return;
     if (phase==='playing') {event.preventDefault(); velocity=JUMP;}
-    else if (phase==='ready') {event.preventDefault();start();}
+    else if (phase==='ready' || phase==='over') {event.preventDefault();start();}
   });
   game.addEventListener('keydown',event => {
     if (!['Space','ArrowUp'].includes(event.code) || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
