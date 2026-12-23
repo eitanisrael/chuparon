@@ -1,0 +1,31 @@
+.analytics-panel {--an-accent:#ffd23f;--an-bg:#fff;--an-border:#ece3ca;--an-muted:#645d4c;display:grid;gap:12px;margin:0 0 20px}
+.an-title {display:flex;justify-content:space-between;align-items:end;gap:8px}
+.an-title h1 {font-size:28px;line-height:1.05;margin:4px 0 0;letter-spacing:-.03em}
+.an-demo {display:block;font-size:11px;color:#514837;font-weight:800}
+.an-tools {display:flex;gap:6px;align-items:center}
+.analytics-panel button {font:inherit;cursor:pointer;color:#191711}
+.analytics-panel button:focus-visible,.analytics-panel summary:focus-visible {outline:2px solid #825900;outline-offset:2px}
+.analytics-panel button:disabled {opacity:.45;cursor:default}
+.an-icon,.an-export {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;border:1px solid #d9cdac;background:#fff;border-radius:12px;padding:0 9px}
+.an-icon {width:38px;padding:0}.an-export span{font-size:13px;font-weight:800}
+.an-status,.an-caption,.an-cardhead span {color:var(--an-muted);font-size:12px;font-weight:650}
+.an-status {margin-top:-8px;min-height:16px}.an-error{color:#973c25}
+.an-ranges {background:#eee3c6;border-radius:14px;padding:4px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.an-ranges button{padding:6px 3px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:13px;font-weight:800;white-space:nowrap}
+.an-ranges [aria-pressed=true]{background:#1d1b16;color:#fff;box-shadow:0 1px 2px #32260c33}
+.an-card{border:1px solid var(--an-border);background:var(--an-bg);border-radius:18px;box-shadow:0 2px 0 #a48b3811}
+.an-kpis{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 0}
+.an-kpi{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:0 3px}
+.an-kpis .an-kpi + .an-kpi{border-inline-start:1px solid #eee5d0}
+.an-kpi b{font-size:clamp(21px,6.5vw,32px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.02;white-space:nowrap;letter-spacing:-.06em}
+.an-kpi span{font-size:11px;font-weight:750;color:var(--an-muted);line-height:1.05}
+.an-trend{padding:12px 14px 10px}.an-cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.an-cardhead h2{font-size:15px;margin:0}.an-cardhead span{white-space:nowrap}
+.an-chart{height:105px;border-bottom:1px solid #e1d3ad;display:flex;flex-direction:row;direction:ltr;align-items:stretch;justify-content:stretch;gap:4px;margin:9px 0 2px;background:repeating-linear-gradient(to top,transparent 0,transparent 33px,#eee7d8 34px,#eee7d8 35px)}
+.an-column{padding:0 1px;border:0;background:transparent;display:flex;align-items:flex-end;flex:1;min-width:0;justify-content:center}
+.an-column span{width:100%;max-width:42px;background:#f5c63c;border-radius:6px 6px 0 0}.an-column.today span,.an-column:hover span,.an-column:focus-visible span{background:#342d1c}.an-column.nopoint span{background:#ddd3b5}
+.an-axis{display:flex;justify-content:space-between;direction:ltr;color:#645d4c;font-size:11px;font-weight:750}.an-caption{margin-top:2px;min-height:16px}.an-empty{font-size:14px;color:var(--an-muted);padding:20px 0}
+.an-fold{padding:0 14px}.an-fold summary{padding:10px 0;font-size:14px;cursor:pointer}.an-topicwrap{display:grid;gap:8px;padding:1px 0 12px;max-height:265px;overflow:auto}
+.an-topic{display:grid;grid-template-columns:80px 1fr 46px;align-items:center;gap:7px;font-size:12px}.an-topic b{text-align:left;font-variant-numeric:tabular-nums}.an-track{height:5px;border-radius:9px;background:#f3ecdc}.an-track i{display:block;height:100%;background:#f5c63c;border-radius:inherit}
+.an-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 6px;padding:6px 0 14px}.an-actions .an-kpi b{font-size:23px}
+.an-bottom{display:flex;align-items:center;gap:8px}.an-ai{background:transparent;border:0;padding:3px 1px;font-size:12px!important;font-weight:800!important;text-decoration:underline;text-underline-offset:2px}.an-legacy{font-size:13px;margin:12px 0}.an-legacy>summary{cursor:pointer;font-weight:800}
+@media(max-width:380px){.an-title h1{font-size:25px}.an-trend{padding-inline:11px}.analytics-panel{gap:10px}.an-topic{grid-template-columns:67px 1fr 42px}}
