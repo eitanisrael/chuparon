@@ -93,9 +93,12 @@
     // Score raises the challenge, but the previous loss never changes it.
     const n = Math.min(score/RAMP,1);
     const gap=.30-.025*n;
-    const old = pipes.at(-1)?.g ?? .50;
+    const old = pipes.at(-1)?.g;
     const target=.30+Math.random()*.40;
-    pipes.push({x,g:Math.max(old-.23,Math.min(old+.23,target)),gap,i:index++,scored:false});
+    // Limit only the height change between consecutive openings.
+    const maxCenterShift = .18;
+    const g = old == null ? target : Math.max(old-maxCenterShift,Math.min(old+maxCenterShift,target));
+    pipes.push({x,g,gap,i:index++,scored:false});
   }
   function step(dt) {
     elapsed += dt;
