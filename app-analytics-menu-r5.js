@@ -646,7 +646,7 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const savedFrame = lsGet("p_frame", "sticker");
-const P = { id: null, segs: [], frame: ["sticker", "dash", "none"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
+const P = { id: null, segs: [], frame: ["sticker", "none"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function syncPrintFrame() {
