@@ -192,10 +192,30 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 #grid.one{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 #grid.one .card.one{margin:0;min-width:0}
 .note-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;align-items:center;flex-shrink:0}
+.xbar{display:contents}
+.note-actions .a.dl-rail{display:none}
 .note-actions .a{border:var(--b);border-radius:10px;box-shadow:2px 2px 0 var(--ink);background:#fff;color:var(--ink)}.note-actions .a.on{background:#ff5a3c;color:#fff}.note-actions .a[data-act="mark"].on{background:#d7e6f5;color:#35648f}
 .note-actions .a[data-act="print"]{background:#ff5a3c;color:#fff;font-weight:900}
 .note-actions .a[data-act="copy"]{background:#ffd23f;font-weight:900}
-@media(min-width:900px){#grid.one{flex-direction:row;align-items:flex-start;justify-content:center;gap:16px}#grid.one .card.one{flex:0 1 760px}.note-actions{flex-direction:column;flex-wrap:nowrap;position:sticky;top:90px}}
+@media(min-width:900px){
+  /* item screen: note + its extras in one column, action rail beside it, the pair centered */
+  #grid.one{display:grid;max-width:816px;margin-inline:auto;grid-template-columns:196px minmax(0,600px);grid-template-areas:"rail card" "rail expo" "rail xbar";justify-content:center;align-content:start;gap:10px 20px;padding-bottom:8px}
+  #grid.one .note-actions{grid-area:rail;position:sticky;top:90px;align-self:start;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin:0}
+  #grid.one .note-actions .a{min-height:44px;padding:0 12px;font-size:14px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+  #grid.one .card.one{grid-area:card;margin:0;min-width:0}
+  #grid.one .note-exposures{grid-area:expo;margin:0;text-align:start}
+  #grid.one .note-actions .a.dl-rail{display:inline-flex;background:#111;color:#fff}
+  #grid.one .xbar{grid-area:xbar;display:flex;align-items:center;margin:2px 0 0;padding-top:12px;border-top:2px dashed rgba(0,0,0,.14);min-width:0}
+  #grid.one .xbar .dlbtn{display:none}
+  #grid.one .xbar .photos{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0;padding:0;border:0}
+  #grid.one .xbar .photos .relh{margin:0;font-size:15px;flex:none}
+  #grid.one .xbar .photos .phempty{margin:0;font-size:13px;flex:1 1 auto;min-width:0}
+  #grid.one .xbar .photos .phup{flex:none;width:auto;padding:0 14px;min-height:44px;font-size:14px;border-radius:12px;white-space:nowrap;flex-direction:row;gap:8px;align-items:center}
+  #grid.one .xbar .photos .phg{flex:1 1 100%;grid-template-columns:repeat(4,1fr);margin:4px 0 0}
+  #grid.one .xbar .photos .phstatus{flex:1 1 100%;margin:0}
+  #feed>.rel{max-width:816px;margin-inline:auto}
+  #feed>.rel .relg{columns:2}
+}
 
 #correctionDlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:8em;max-height:45vh;text-align:start}#correctionStatus:empty{display:none}#correctionStatus{font-size:.9em}#correctionSend:disabled{opacity:.5;cursor:default}
 

@@ -245,11 +245,11 @@ function detailHtml(c, feedIdx) {
   const st = !ok && c.status ? `<span class="st st-${c.status}" aria-label="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}" title="${c.status === "pending" ? "ממתין לאישור" : "לא אושר"}">${c.status === "pending" ? IC.clock : IC.x}</span>` : "";
   const mem = c.section === MEM;
   const catLabel = c.category === MEM ? SEC[MEM] : c.category;
-  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק"><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button><button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button>${pencilBtn(c)}</div>`;
+  const actions = `<div class="note-actions" data-id="${esc(c.id)}" role="group" aria-label="פעולות בפתק"><button class="a" data-act="print" data-id="${c.id}" aria-label="הדפסה" title="הדפסה">${IC.print}<span class="lbl">הדפסה</span></button><button class="a" data-act="copy" data-id="${c.id}" aria-label="העתקה" title="העתקה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="lbl">העתקה</span></button>${(safeUrl(c.file)||c.fileName) ? `<a class="a dl-rail" href="${esc(safeUrl(c.file)||"#")}" ${safeUrl(c.file)?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}" aria-label="הורדה" title="הורדת קובץ${c.fileName?` · ${esc(c.fileName)}`:""}">${IC.dl}<span class="lbl">הורדה</span></a>` : ""}<button class="a" data-act="share" data-id="${c.id}" aria-label="שיתוף" title="שיתוף"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg><span class="lbl">שיתוף</span></button>${pencilBtn(c)}</div>`;
   return `${actions}<article class="card one${mem ? " mem" : ""}" data-id="${c.id}" style="--c:${mem ? "#111" : PAL[(feedIdx != null && feedIdx >= 0 ? feedIdx : hashId(c.id)) % PAL.length]}">
     <div class="detail-top"><div class="detail-tag">${st}<a class="chip cat" href="#/c/${encodeURIComponent(c.category)}"${catLabel !== c.category ? ` title="${esc(c.category)}"` : ""}>${esc(catLabel)}</a></div><div class="detail-quick" role="group" aria-label="לייק ושמירה"><button class="a hb" data-act="like" data-id="${c.id}" aria-label="לייק" title="לייק">${IC.heart}<span class="n">${c.likes > 0 ? c.likes : ""}</span></button><button class="a" data-act="mark" data-id="${c.id}" aria-label="שמירה" title="שמירה">${IC.bm}</button></div></div>
     ${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.text)}</p>${c.authorName ? `<div class="credit">נתרם על ידי <b>${esc(c.authorName)}</b>${authorLevel(c) ? ` <span class="lvlbadge">${esc(authorLevel(c))}</span>` : ""}</div>` : ""}
-  ${modActions(c)}</article>${ok && Number.isSafeInteger(c.views) && c.views > 0 ? `<p class="note-exposures">${c.views.toLocaleString("he-IL")} חשיפות לצ׳ופר</p>` : ""}${(safeUrl(c.file)||c.fileName) ? `<a class="dlbtn" href="${esc(safeUrl(c.file)||"#")}" ${safeUrl(c.file)?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}">${IC.dl}<span>הורדת קובץ מוכן${c.fileName?` · ${esc(c.fileName)}`:""}</span></a>` : ""}${photosHtml(c)}`;
+  ${modActions(c)}</article>${ok && Number.isSafeInteger(c.views) && c.views > 0 ? `<p class="note-exposures">${c.views.toLocaleString("he-IL")} חשיפות לצ׳ופר</p>` : ""}<div class="xbar">${(safeUrl(c.file)||c.fileName) ? `<a class="dlbtn" href="${esc(safeUrl(c.file)||"#")}" ${safeUrl(c.file)?`target="_blank" rel="noopener"`:""} data-act="download" data-id="${c.id}" >${IC.dl}<span>הורדת קובץ מוכן${c.fileName?` · ${esc(c.fileName)}`:""}</span></a>` : ""}${photosHtml(c)}</div>`;
 }
 const engScore = (c) => (c.likes || 0) * 3 + (c.copies || 0) * 2 + (c.views || 0);
 function relatedItemsHtml(c) {
@@ -703,9 +703,9 @@ const hasSceneArt = () => P.density !== "text" && !P.art && !P.photo && P.iconPo
 // ---- garland frame: SVG overlay generated per note (deterministic mm geometry) ----
 const GL_D2R = Math.PI / 180;
 const glN = (x) => Math.round(x * 1000) / 1000;
-function glLeafPath(L, W) {
+function glLeafPath(L, W, rib = true) {
   return `M0 0 C${glN(L * 0.26)} ${glN(-W)} ${glN(L * 0.70)} ${glN(-W * 0.90)} ${glN(L)} 0 C${glN(L * 0.70)} ${glN(W * 0.90)} ${glN(L * 0.26)} ${glN(W)} 0 0 Z`
-    + ` M${glN(L * 0.16)} 0 L${glN(L * 0.84)} 0`;
+    + (rib ? ` M${glN(L * 0.16)} 0 L${glN(L * 0.84)} 0` : '');
 }
 function glLeafOpen(L, W) {
   return `M0 0 C${glN(L * 0.30)} ${glN(-W * 0.55)} ${glN(L * 0.72)} ${glN(-W * 0.80)} ${glN(L)} ${glN(-W * 0.30)}`
@@ -770,8 +770,8 @@ function garlandMarkup(w, h, o = {}) {
       const ang = Math.atan2(e.uy, e.ux) / GL_D2R;
       const a1 = ang - SP, L1 = fitLeaf(X, Y, a1, LL, LW);
       if (L1 > LL * 0.5) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a1)})"><path d="${glLeafPath(L1, LW)}" stroke-width="${SW}" fill="none"/></g>`);
-      const a2 = ang + SP * 0.92, L2 = fitLeaf(X, Y, a2, LL * 0.5, LW * 0.62);
-      if (L2 > LL * 0.2) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)})"><path d="${glLeafOpen(L2, L2 * 0.6)}" stroke-width="${SW}" fill="none"/></g>`);
+      const a2 = ang + SP * 0.9, L2 = fitLeaf(X, Y, a2, LL * 0.72, LW * 0.62);
+      if (L2 > LL * 0.3) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)})"><path d="${glLeafPath(L2, LW * 0.62, false)}" stroke-width="${glN(SW * 0.85)}" fill="none"/></g>`);
     }
   });
   arcs.forEach((a) => {
@@ -779,8 +779,8 @@ function garlandMarkup(w, h, o = {}) {
     const X = a.cx + R2 * Math.cos(mid * GL_D2R), Y = a.cy + R2 * Math.sin(mid * GL_D2R);
     const a1 = mid - 48, L1 = fitLeaf(X, Y, a1, LL * 0.95, LW);
     if (L1 > LL * 0.45) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a1)})"><path d="${glLeafPath(L1, LW)}" stroke-width="${SW}" fill="none"/></g>`);
-    const a2 = mid + 55, L2 = fitLeaf(X, Y, a2, LL * 0.62, LW * 0.66);
-    if (L2 > LL * 0.28) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)})"><path d="${glLeafOpen(L2, L2 * 0.62)}" stroke-width="${SW}" fill="none"/></g>`);
+    const a2 = mid + 55, L2 = fitLeaf(X, Y, a2, LL * 0.74, LW * 0.62);
+    if (L2 > LL * 0.3) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)})"><path d="${glLeafPath(L2, LW * 0.62, false)}" stroke-width="${glN(SW * 0.85)}" fill="none"/></g>`);
   });
   return { viewBox: `0 0 ${glN(w)} ${glN(h)}`, body: parts.join("") };
 }
