@@ -96,6 +96,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .frame{flex:1;min-width:0;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px;cursor:pointer}
 .frame.on{outline:4px solid #ff5a3c;outline-offset:2px}
 .frame .fdemo{display:block;height:44px;border-radius:8px;background:#fff}
+.frame .fdemo.d3{padding:0;overflow:hidden;position:relative}
+.frame .fdemo.d3 .gthumb{display:block;width:100%;height:100%}
 .frame .no-frame-label{display:grid;place-items:center;color:var(--ink);font:800 13px/1.15 Heebo,sans-serif}
 .d1{border:3px solid #111}
 .qty{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -414,3 +416,9 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 }
 
 .note-exposures{margin:8px 8px 4px;text-align:end;font:400 12px/1.4 Heebo,system-ui,sans-serif;color:#645d4c;font-variant-numeric:tabular-nums}
+
+/* ==== garland frame (ornament is the frame, drawn as an SVG overlay per note) ==== */
+.note.f-garland{border:0;border-radius:2mm;padding:6mm;background:#fff;position:relative}
+.note.f-garland>svg.gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.note.f-garland .brand{display:none}
+#sheets[data-density="compact"] .note.f-garland{padding:4.6mm}

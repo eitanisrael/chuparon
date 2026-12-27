@@ -646,7 +646,7 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const savedFrame = lsGet("p_frame", "sticker");
-const P = { id: null, segs: [], frame: ["sticker", "none"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
+const P = { id: null, segs: [], frame: ["sticker", "none", "garland"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 function syncPrintFrame() {
@@ -700,11 +700,139 @@ function firstFitting() {
 }
 const P_FS = 11, P_GAP = 4, P_AVAIL = 260, P_MM = 96 / 25.4;
 const hasSceneArt = () => P.density !== "text" && !P.art && !P.photo && P.iconPos < P.iconKeys.length;
+// ---- garland frame: SVG overlay generated per note (deterministic mm geometry) ----
+const GL_D2R = Math.PI / 180;
+const glN = (x) => Math.round(x * 1000) / 1000;
+function glLeafPath(L, W) {
+  return `M0 0 C${glN(L * 0.26)} ${glN(-W)} ${glN(L * 0.70)} ${glN(-W * 0.90)} ${glN(L)} 0 C${glN(L * 0.70)} ${glN(W * 0.90)} ${glN(L * 0.26)} ${glN(W)} 0 0 Z`
+    + ` M${glN(L * 0.16)} 0 L${glN(L * 0.84)} 0`;
+}
+function garlandMarkup(w, h, o = {}) {
+  const M = o.margin ?? 4.55, A = o.amp ?? 0.5, P = o.period ?? 8.0, R = o.radius ?? 2.6;
+  const LL = o.leafL ?? 2.5, LW = o.leafW ?? 0.6, SW = o.stroke ?? 0.14, SP = o.splay ?? 62;
+  const R2 = Math.min(R, Math.min(w, h) / 2 - 0.2);
+  const x0 = M, y0 = M, x1 = w - M, y1 = h - M;
+  const parts = [];
+  const edge = (ax, ay, bx, by) => {
+    const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux;
+    const n = Math.max(2, Math.round(len / 0.35));
+    let d = "";
+    for (let i = 0; i <= n; i++) {
+      const s = (i / n) * len, off = A * Math.sin(2 * Math.PI * s / P);
+      d += (i ? " L" : "M") + glN(ax + ux * s + nx * off) + " " + glN(ay + uy * s + ny * off);
+    }
+    return { d, len, ux, uy, nx, ny, ax, ay };
+  };
+  const arcs = [
+    { cx: x0 + R2, cy: y0 + R2, a0: 180, a1: 270 },
+    { cx: x1 - R2, cy: y0 + R2, a0: 270, a1: 360 },
+    { cx: x1 - R2, cy: y1 - R2, a0: 0, a1: 90 },
+    { cx: x0 + R2, cy: y1 - R2, a0: 90, a1: 180 }
+  ];
+  const arcD = arcs.map((a) => {
+    const pts = [];
+    for (let i = 0; i <= 18; i++) { const t = (a.a0 + (a.a1 - a.a0) * i / 18) * GL_D2R; pts.push([a.cx + R2 * Math.cos(t), a.cy + R2 * Math.sin(t)]); }
+    return "M" + pts.map((p) => glN(p[0]) + " " + glN(p[1])).join(" L");
+  });
+  const edges = [
+    edge(x0 + R2, y0, x1 - R2, y0),
+    edge(x1, y0 + R2, x1, y1 - R2),
+    edge(x1 - R2, y1, x0 + R2, y1),
+    edge(x0, y1 - R2, x0, y0 + R2)
+  ];
+  parts.push(`<path d="${arcD.join(" ")} ${edges.map((e) => e.d).join(" ")}" stroke-width="${SW}" fill="none"/>`);
+  // nothing may be clipped: every leaf tip must sit inside the note's rounded box
+  const RPAD = 0.7;                       // keep leaf tips this far inside the note's clipped box
+  const RN = 2.0;                         // .note border-radius (2mm) is what actually clips
+  const inside = (x, y) => {
+    if (x < RPAD || y < RPAD || x > w - RPAD || y > h - RPAD) return false;
+    const cx = Math.min(Math.max(x, RN), w - RN), cy = Math.min(Math.max(y, RN), h - RN);
+    return Math.hypot(x - cx, y - cy) <= RN - RPAD * 0.35;
+  };
+  const fitLeaf = (x, y, ang, L, W) => {
+    for (let i = 0; i < 12; i++) {
+      const tx = x + L * Math.cos(ang * GL_D2R), ty = y + L * Math.sin(ang * GL_D2R);
+      if (inside(tx, ty) && inside(tx, ty)) return L;
+      L *= 0.9;
+    }
+    return 0;
+  };
+  edges.forEach((e) => {
+    const k = Math.max(1, Math.round(e.len / (o.step ?? 5.2)));
+    for (let i = 0; i < k; i++) {
+      const s = (i + 0.5) * e.len / k;
+      const off = A * Math.sin(2 * Math.PI * s / P);
+      const X = e.ax + e.ux * s + e.nx * off, Y = e.ay + e.uy * s + e.ny * off;
+      const ang = Math.atan2(e.uy, e.ux) / GL_D2R, side = i % 2 === 0 ? 1 : -1;
+      const a1 = ang + side * SP, L1 = fitLeaf(X, Y, a1, LL, LW);
+      if (L1 > LL * 0.45) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a1)}) scale(${side})"><path d="${glLeafPath(L1, LW)}" stroke-width="${SW}" fill="none"/></g>`);
+      const a2 = ang - side * (SP + 2), L2 = fitLeaf(X, Y, a2, LL * 0.36, LW * 0.7);
+      if (L2 > LL * 0.18) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)}) scale(${-side})"><path d="${glLeafPath(L2, LW * 0.7)}" stroke-width="${SW}" fill="none"/></g>`);
+    }
+  });
+  arcs.forEach((a) => {
+    const mid = (a.a0 + a.a1) / 2;
+    const X = a.cx + R2 * Math.cos(mid * GL_D2R), Y = a.cy + R2 * Math.sin(mid * GL_D2R);
+    const a1 = mid + 58, L1 = fitLeaf(X, Y, a1, LL * 0.8, LW);
+    if (L1 > LL * 0.4) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a1)})"><path d="${glLeafPath(L1, LW)}" stroke-width="${SW}" fill="none"/></g>`);
+    const a2 = mid - 34, L2 = fitLeaf(X, Y, a2, LL * 0.5, LW * 0.75);
+    if (L2 > LL * 0.2) parts.push(`<g transform="translate(${glN(X)} ${glN(Y)}) rotate(${glN(a2)}) scale(1,-1)"><path d="${glLeafPath(L2, LW * 0.75)}" stroke-width="${SW}" fill="none"/></g>`);
+  });
+  return { viewBox: `0 0 ${glN(w)} ${glN(h)}`, body: parts.join("") };
+}
+function paintGarland(note) {
+  const svg = note.querySelector("svg.gl");
+  if (!svg) return;
+  const w = note.offsetWidth * 25.4 / 96, h = note.offsetHeight * 25.4 / 96;
+  if (!(w > 4 && h > 4)) return;
+  const k = Math.max(0.62, Math.min(1.1, Math.min(w, h) / 46));
+  const m = garlandMarkup(w, h, { margin: 4.55 * k, amp: 0.5 * k, period: 8 * k, radius: 2.6 * k, leafL: 2.5 * k, leafW: 0.6 * k, stroke: 0.14 * Math.max(k, 0.85), splay: 62, step: 5.2 * k });
+  if (svg.dataset.vb === m.viewBox) return;
+  svg.setAttribute("viewBox", m.viewBox);
+  svg.innerHTML = m.body;
+  svg.dataset.vb = m.viewBox;
+}
+function paintThumb() {
+  const box = document.querySelector(".frame .fdemo.d3");
+  if (!box) return;
+  const w = (box.offsetWidth || 100) * 25.4 / 96, h = (box.offsetHeight || 44) * 25.4 / 96;
+  if (!(w > 3 && h > 3)) return;
+  const k = Math.max(0.9, Math.min(w, h) / 26);
+  const m = garlandMarkup(w, h, { margin: 1.7 * k, amp: 0.3 * k, period: 4.4 * k, radius: 1.3 * k, leafL: 1.4 * k, leafW: 0.34 * k, stroke: 0.11, splay: 62, step: 2.6 * k });
+  const cur = box.querySelector("svg");
+  if (cur && cur.dataset.vb === m.viewBox) return;
+  box.innerHTML = `<svg viewBox="${m.viewBox}" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round" style="display:block;width:100%;height:100%" data-vb="${m.viewBox}">${m.body}</svg>`;
+}
+function hydrateGarland() {
+  const sh = $("#sheets");
+  if (!sh) return;
+  const notes = Array.from(sh.querySelectorAll(".note.f-garland"));
+  // pages other than the current one are display:none, so they measure 0; open them for measuring only
+  const hidden = notes.some((n) => !n.offsetWidth);
+  if (hidden) sh.classList.add("measuring");
+  notes.forEach((n) => {
+    paintGarland(n);
+    if (!n._glRO) {
+      n._glRO = new ResizeObserver(() => paintGarland(n));
+      n._glRO.observe(n);
+    }
+  });
+  if (hidden) sh.classList.remove("measuring");
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeprint", () => hydrateGarland());
+  const mqPrint = window.matchMedia && window.matchMedia("print");
+  if (mqPrint) {
+    const onPrint = () => { if (mqPrint.matches) hydrateGarland(); };
+    if (mqPrint.addEventListener) mqPrint.addEventListener("change", onPrint);
+    else if (mqPrint.addListener) mqPrint.addListener(onPrint);
+  }
+}
 function cardHTML(body, h, j, long = false) {
   const showArt = P.density !== "text";
   const art = !showArt ? "" : P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
   const ph = showArt && P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-  return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
+  return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${P.frame === "garland" ? '<svg class="gl" aria-hidden="true" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round"></svg>' : ""}${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
 }
 function measureCardH(body, cols, long = false) {
   const sh = $("#sheets");
@@ -797,6 +925,8 @@ function renderSheets() {
     $("#sheets").innerHTML = buildHTML();
   }
   sh2.classList.remove("measuring");
+  hydrateGarland();
+  paintThumb();
   const pagesG = jobs.reduce((s, j) => s + Math.max(1, Math.ceil(P.qty / j.per)), 0);
   P.page = Math.min(Math.max(0, P.page), pagesG - 1);
   $("#pMeta").textContent = jobs.length === 1 ? `${jobs[0].per} בעמוד · ${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}` : `${pagesG} ${pagesG > 1 ? "עמודים" : "עמוד"}`;
@@ -979,6 +1109,7 @@ $("#pFrames").addEventListener("click", (e) => {
   P.frame = b.dataset.frame; try { localStorage.setItem("p_frame", JSON.stringify(P.frame)); } catch {}
   syncPrintFrame();
   renderSheets();
+  hydrateGarland();
 });
 $("#pSegs").addEventListener("click", (e) => {
   if (e.target.closest("[data-segmore]")) { P.segsOpen = !P.segsOpen; renderSegs(); return; }
