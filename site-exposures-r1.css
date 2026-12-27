@@ -421,4 +421,6 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note.f-garland{border:0;border-radius:2mm;padding:6mm;background:#fff;position:relative}
 .note.f-garland>svg.gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .note.f-garland .brand{display:none}
+.note.f-garland .art{margin-inline:2.2mm}
+.note.f-garland .ph{top:4.4mm;bottom:4.4mm;inset-inline-end:4.4mm;border-radius:1.2mm}
 #sheets[data-density="compact"] .note.f-garland{padding:4.6mm}
