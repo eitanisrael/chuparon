@@ -42,7 +42,7 @@ function init() {
   openBtn.className = "fl-table-open";
   openBtn.textContent = "טבלת השיאים";
   actionBtn.before(rankEl);
-  actionBtn.after(openBtn);
+  rankEl.after(openBtn);
 
   // ---- table panel ----
   const panel = document.createElement("section");
@@ -252,6 +252,9 @@ function init() {
     renderTable();
     (async () => {
       if (S.user) { try { const tk = await token(); myEntry = tk ? await dbGet(`/flappy/${S.user.uid}`, tk) : null; } catch { myEntry = null; } }
+      if (S.user && localBest() > Math.max(0, Math.floor(Number(myEntry?.s) || 0))) {
+        if (await submit(localBest())) { try { const tk = await token(); myEntry = tk ? await dbGet(`/flappy/${S.user.uid}`, tk) : null; } catch {} }
+      }
       await fetchBoard(true);
       renderTable();
     })();
@@ -280,8 +283,8 @@ function init() {
     openBtn.classList.add("on");
     await fetchBoard(false);
     paintRank(shown);
-    if (S.user && score > 0) {
-      const changed = await submit(score);
+    if (S.user && shown > 0) {
+      const changed = await submit(shown);
       if (changed) { myEntry = null; await fetchBoard(true); paintRank(shown); if (panel.classList.contains("on")) renderTable(); }
     }
   }
