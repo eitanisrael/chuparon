@@ -208,6 +208,28 @@
           ".validate": false
         }
       }
+    },
+    "flappy": {
+      ".read": true,
+      ".indexOn": [
+        "s"
+      ],
+      "$uid": {
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'GsQrIcei4qhAp76xeILB6WoMLM13')",
+        ".validate": "newData.hasChildren(['n','s','t']) && (data.exists() ? (newData.child('s').val() >= data.child('s').val() && newData.child('s').val() <= data.child('s').val() + ((now - data.child('t').val()) / 1000) * 3) : (newData.child('s').val() <= 80))",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+        },
+        "s": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 300"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 5000 && newData.val() >= now - 5000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

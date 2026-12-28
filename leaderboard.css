@@ -1,0 +1,45 @@
+/* טבלת השיאים של קיפוד עף */
+.fl-tools{display:flex;align-items:center;gap:8px;flex:none}
+.fl-table-btn{display:flex;align-items:center;gap:6px;height:44px;padding:0 11px;border:2px solid var(--f-ink);border-radius:12px;background:#fff8e9;box-shadow:0 2px 0 var(--f-ink);font:inherit;font-size:15px;font-weight:800;color:var(--f-ink);cursor:pointer;touch-action:manipulation}
+.fl-table-btn:hover{background:#ffedb0}
+.fl-table-btn[aria-pressed="true"]{background:var(--f-yellow)}
+.fl-table-btn:active{translate:0 2px;box-shadow:none}
+.fl-table-btn:focus-visible{outline:3px solid #286cc2;outline-offset:2px}
+.fl-game[data-phase="playing"] .fl-table-btn{display:none}
+
+.fl-rank{display:none;align-items:baseline;gap:6px;margin-top:9px;padding:3px 11px;border:1.5px solid var(--f-ink);border-radius:9px;background:#fff3cd;box-shadow:0 2px 0 var(--f-ink);font-size:14px;font-weight:700}
+.fl-rank b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.fl-rank.on{display:inline-flex}
+.fl-table-open{display:none;margin-top:8px;min-width:164px;min-height:40px;padding:3px 14px;font:inherit;font-size:15px;font-weight:800;border:2px solid var(--f-ink);border-radius:10px;background:#fff8e9;box-shadow:0 2px 0 var(--f-ink);color:var(--f-ink);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.fl-table-open.on{display:block}
+.fl-table-open:active{translate:0 2px;box-shadow:none}
+.fl-table-open:focus-visible{outline:3px solid #286cc2;outline-offset:2px}
+
+.flb{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;gap:9px;padding:10px 10px max(14px,env(safe-area-inset-bottom));background-color:#fff4d9;background-image:radial-gradient(circle,#e9d6b1 1px,transparent 1.2px);background-size:18px 18px;overflow:auto;overscroll-behavior:contain}
+.flb.on{display:flex}
+.flb-head{padding:2px 3px}
+.flb-head h3{margin:0;font-size:20px;font-weight:900;line-height:1.2}
+.flb-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.flb-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:9px;padding:5px 9px;background:#fffaf1;border:1.5px solid var(--f-ink);border-radius:10px;box-shadow:0 2px 0 var(--f-ink);font-weight:700;font-size:15px;line-height:1.3}
+.flb-pos{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#f2e4c6;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.flb-row.flb-top1 .flb-pos{background:var(--f-yellow)}
+.flb-row.flb-top2 .flb-pos{background:#e4dccd}
+.flb-row.flb-top3 .flb-pos{background:#f4d8c1}
+.flb-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:7px;min-width:0}
+.flb-score{font-size:17px;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums;text-align:left}
+.flb-row.flb-me-row{background:var(--f-yellow);border-width:2px}
+.flb-row.flb-me-row .flb-pos{background:#fffaf1}
+.flb-row.flb-ghost{background:#fff9e6;border-style:dashed}
+.flb-row.flb-ghost .flb-pos{background:#efe6d3}
+.flb-edit{display:grid;place-items:center;width:26px;height:26px;padding:0;flex:none;border:0;border-radius:8px;background:transparent;color:#5c4b3d;cursor:pointer}
+.flb-edit:hover{background:#00000012}
+.flb-edit:focus-visible{outline:2px solid #286cc2;outline-offset:1px}
+.flb-nameinput{font:inherit;font-size:15px;font-weight:800;color:var(--f-ink);background:#fffaf1;border:1.5px solid var(--f-ink);border-radius:8px;padding:2px 7px;min-width:0;width:100%}
+.flb-empty{margin:6px 2px;font-size:14px;font-weight:700}
+.flb-me{margin-top:auto;padding-top:2px;display:grid;gap:8px}
+.flb-me[hidden]{display:none}
+.flb-login{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:2px solid var(--f-ink);border-radius:10px;background:var(--f-yellow);box-shadow:0 2px 0 var(--f-ink);font:inherit;font-weight:900;font-size:15px;color:var(--f-ink);cursor:pointer}
+.flb-login:active{translate:0 2px;box-shadow:none}
+.flb-login:focus-visible{outline:3px solid #286cc2;outline-offset:2px}
+.flb-note{margin:0;font-size:13px;font-weight:700;text-align:center;color:#5c4b3d}
+@media(max-height:560px){.flb-row{padding:3px 8px}.flb-pos{width:23px;height:23px;font-size:12px}.flb-score{font-size:15px}}
