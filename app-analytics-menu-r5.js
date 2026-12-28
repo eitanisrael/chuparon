@@ -647,9 +647,33 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const savedFrame = lsGet("p_frame", "sticker");
-const P = { id: null, segs: [], frame: ["sticker", "none", "garland"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null };
+const P = { id: null, segs: [], frame: ["sticker", "none", "garland"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null, sig: lsGet("p_sig", ""), tag: lsGet("p_tag", "") };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
+// ---- print: "מתקדם" — optional signature (bottom left) and hashtag (bottom right) on every card ----
+const tagOut = (v) => { const s = String(v || "").trim(); return s && !/^[#@]/.test(s) ? "#" + s : s; };
+const pSigInput = $("#pSig"), pTagInput = $("#pTag"), pAdvState = $("#pAdvState");
+function syncAdvState() {
+  if (!pAdvState) return;
+  const on = [];
+  if (String(P.sig).trim()) on.push("חתימה");
+  if (tagOut(P.tag)) on.push("תגית");
+  pAdvState.textContent = on.join(" + ");
+  pAdvState.hidden = !on.length;
+}
+let advTimer = 0;
+function onAdvInput() {
+  P.sig = pSigInput.value; P.tag = pTagInput.value;
+  try { localStorage.setItem("p_sig", JSON.stringify(P.sig)); localStorage.setItem("p_tag", JSON.stringify(P.tag)); } catch {}
+  syncAdvState();
+  clearTimeout(advTimer);
+  advTimer = setTimeout(() => { if (!$("#print").hidden) renderSheets(); }, 200);
+}
+if (pSigInput && pTagInput) {
+  pSigInput.value = P.sig; pTagInput.value = P.tag;
+  pSigInput.addEventListener("input", onAdvInput); pTagInput.addEventListener("input", onAdvInput);
+  syncAdvState();
+}
 function syncPrintFrame() {
   document.querySelectorAll("#pFrames [data-frame]").forEach((b) => {
     const selected = b.dataset.frame === P.frame;
@@ -837,7 +861,10 @@ function cardHTML(body, h, j, long = false) {
   const showArt = P.density !== "text";
   const art = !showArt ? "" : P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
   const ph = showArt && P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-  return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${P.frame === "garland" ? '<svg class="gl" aria-hidden="true" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round"></svg>' : ""}${ph}${art}<span class="ntx">${body}</span><span class="brand">צ'ופרון</span></div>`;
+  const sig = String(P.sig || "").trim(), tag = tagOut(P.tag);
+  const brand = `<span class="brand">צ'ופרון</span>`;
+  const foot = sig || tag ? `<span class="foot${sig.length + tag.length > 30 ? " foot-sm" : ""}">${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${brand}${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</span>` : brand;
+  return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${P.frame === "garland" ? '<svg class="gl" aria-hidden="true" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round"></svg>' : ""}${ph}${art}<span class="ntx">${body}</span>${foot}</div>`;
 }
 function measureCardH(body, cols, long = false) {
   const sh = $("#sheets");
@@ -947,14 +974,22 @@ function fitScale() {
 }
 const printMobile = matchMedia("(max-width: 860px)");
 const printPanels = [...document.querySelectorAll(".fold-panel")];
-function adaptPrintPanels() { printPanels.forEach((panel, i) => { panel.open = !printMobile.matches || i === 0; panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1; }); }
+const advPanel = $("#pAdvPanel");
+let advPanelInit = false;
+function adaptPrintPanels() {
+  printPanels.forEach((panel, i) => {
+    if (panel === advPanel) { if (!advPanelInit) { panel.open = false; advPanelInit = true; } panel.querySelector("summary").tabIndex = 0; return; }
+    panel.open = !printMobile.matches || i === 0;
+    panel.querySelector("summary").tabIndex = printMobile.matches ? 0 : -1;
+  });
+}
 adaptPrintPanels();
 printMobile.addEventListener("change", () => {
   adaptPrintPanels();
   if (!$("#print").hidden && !P.editing) renderSegs();
 });
 printPanels.forEach(panel => {
-  panel.querySelector("summary").addEventListener("click", e => { if (!printMobile.matches) e.preventDefault(); });
+  panel.querySelector("summary").addEventListener("click", e => { if (!printMobile.matches && panel !== advPanel) e.preventDefault(); });
 });
 const printDensity = $("#pDensity"), printDensityButton = $("#pDensityButton"), printDensityMenu = $("#pDensityMenu");
 function syncPrintDensity() {
