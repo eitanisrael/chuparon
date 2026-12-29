@@ -49,11 +49,8 @@
 .drow:active{background:#ffd23f}
 .drow svg{flex:0 0 auto}
 .drow[hidden]{display:none}
-.dsep{height:1px;background:rgba(23,21,18,.14);margin:8px 4px}
-.dacts{display:flex;gap:8px;margin:12px 4px 4px}
-.dact{width:44px;height:44px;display:grid;place-items:center;background:#fff;border:2.5px solid var(--ink,#171512);border-radius:11px;box-shadow:2px 2px 0 var(--ink,#171512);cursor:pointer;color:inherit;padding:0}
-.dact[hidden]{display:none}
-.dact:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink,#171512)}
+.dsep{height:1px;background:rgba(23,21,18,.14);margin:12px 8px 6px}
+#topMenu #authBtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px}
 .dot{width:9px;height:9px;border-radius:50%;background:#ff4d3d;display:inline-block;margin-inline-start:2px}
 .dot[hidden]{display:none}
 .navscrim{position:fixed;inset:0;background:rgba(23,21,18,.42);z-index:59;border:0;padding:0;opacity:0;pointer-events:none;transition:opacity .22s}
@@ -89,14 +86,15 @@
   <div class="dsec" id="meSec">שלי</div>
   <a id="meBtn" class="drow" href="#/me" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>האזור שלי<span id="meDot" class="dot" hidden></span></a>
   <a id="notifBtn" class="drow" href="#/notifications" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>התראות</a>
-  <div class="dacts">
-    <button id="shareBtn" class="dact" type="button" aria-label="שיתוף האתר" title="שיתוף האתר"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>
-    <button id="modToggle" class="dact" type="button" aria-label="מצב ניהול" title="מצב ניהול" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg></button>
-    <button id="authBtn" class="dact" type="button" aria-label="התחברות" title="התחברות"></button>
-  </div>
-  <div class="dsep"></div>
+  <div class="dsec">שיתוף</div>
+  <button id="shareBtn" class="drow" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>שיתוף האתר</button>
+
   <div id="adminSec" class="dsec" hidden>ניהול</div>
-  <a id="adminLink" class="drow" href="admin.html" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V9m5 11V4m5 16v-7"/></svg>ניהול</a>
+  <button id="modToggle" class="drow" type="button" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg>מצב ניהול</button>
+  <a id="adminLink" class="drow" href="admin.html" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V9m5 11V4m5 16v-7"/></svg>לוח הניהול</a>
+
+  <div class="dsep"></div>
+  <button id="authRow" class="drow" type="button"><span id="authBtn" aria-label="התחברות" title="התחברות"></span><span id="authLbl">התחברות</span></button>
   <a id="usersLink" class="drow" href="admin.html#/users" hidden style="display:none" aria-hidden="true" tabindex="-1">משתמשים</a>
 </aside>
 <div id="navScrim" class="navscrim" hidden></div>
@@ -228,6 +226,6 @@
 </dialog>
 <script type="module" src="./app-analytics-menu-r5.js"></script>
 <script src="./flappy.js" defer></script>
-<script src="./menu-r2.js" defer></script>
+<script src="./menu-r3.js" defer></script>
 <script src="./install.js" defer></script><script src="./lightbox.js" defer></script><script type="module" src="./leaderboard.js"></script></body>
 </html>
