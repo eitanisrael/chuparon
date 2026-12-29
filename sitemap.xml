@@ -8,4 +8,14 @@
   <url>
     <loc>https://eitanisrael.github.io/chuparon/about/</loc>
   </url>
+  <url>
+    <loc>https://eitanisrael.github.io/chuparon/chuparim-letiyul/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://eitanisrael.github.io/chuparon/chuparim-lepeulot/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
