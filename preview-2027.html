@@ -103,7 +103,9 @@ html[class*="t2"] :is(.panel,.sheet,.search,.seg,.segmore,.recent,.qbtn,.pnav,.p
 html[class*="t3"] :is(.panel,.sheet,.search,.seg,.segmore,.recent,.qbtn,.pnav,.pedit,.points,.ph,.pdtoggle,
   .panel2,.pts-bar,.qty-pop,input,select,textarea,header.top,.pill:not(.hot),.drow,.dhead,.dclose,.num){
   background:var(--surf);color:var(--ink)}
-html[class*="t3"] :is(.tile,.pill.hot,.menudot){color:#171512}
+html[class*="t3"] :is(.tile:not(.wide),.pill.hot,.menudot){color:#171512}
+html[class*="t3"] .tile.wide{color:#ffd23f}
+html[class*="t3"] .tile.wide span{opacity:.9}
 html[class*="t3"] #loginBar,html[class*="t3"] #loginBar span{color:#171512}
 html[class*="t3"] .tile.wide{background:#0b0a09;color:#ffd23f}
 html[class*="t3"] .tile span{opacity:.85}
