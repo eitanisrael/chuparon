@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://analytics.chuparon.workers.dev; frame-src https://accounts.google.com https://thetshuparon.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://analytics.chuparon.workers.dev; frame-src https://accounts.google.com https://thetshuparon.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>הצ'ופרון למדריך | צ'ופרים לפעולות ולטיולים</title>
 <meta name="description" content="הצ'ופרון למדריך: מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות. חפשו, שמרו והדפיסו צ'ופרים לפעולות, טיולים, סיכומי תקופה ועוד.">
@@ -68,8 +68,30 @@
 <link rel="stylesheet" href="./lightbox.css">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png"><meta name="mobile-web-app-capable" content="yes"><link rel="stylesheet" href="./install.css"><meta name="robots" content="noindex,nofollow">
+
+<style id="pv2">
+#pvBar2{position:fixed;inset-block-start:0;inset-inline:0;z-index:200;display:flex;gap:8px;justify-content:center;
+ padding:6px;background:#171512;color:#fffdf6;font:700 12px/1.2 Heebo,system-ui,sans-serif}
+#pvBar2 button{font:inherit;padding:5px 12px;border-radius:999px;border:2px solid #fffdf6;background:transparent;color:inherit}
+#pvBar2 button.on{background:#ffd23f;color:#171512;border-color:#ffd23f}
+body{padding-block-start:34px}
+@media (min-width:701px){
+  body.v2 .bar .menuwrap{order:1}
+  body.v2 .bar #addBtn{order:2}
+  body.v2 .bar #backBtn{order:3}
+  body.v2 .bar #logo{order:3}
+  body.v2 .bar .sp{order:4}
+}
+</style>
 </head>
-<body>
+<body><div id="pvBar2"><button type="button" data-v="1">פריסה 1: כפתורים בשמאל</button><button type="button" data-v="2">פריסה 2: כפתורים בימין</button></div>
+<script>(function(){var q=new URLSearchParams(location.search),v=q.get('v')||'1';
+var ui=new URLSearchParams(location.search).get('ui');
+function ap(){if(ui==='0'){document.getElementById('pvBar2').style.display='none';document.body.style.paddingBlockStart='0px';}
+else{document.body.style.paddingBlockStart='34px';}
+document.body.classList.toggle('v2',v==='2');document.querySelectorAll('#pvBar2 button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});}
+document.querySelectorAll('#pvBar2 button').forEach(function(b){b.addEventListener('click',function(){v=b.dataset.v;ap();});});ap();})();</script>
+
 <div id="demoBar" class="demo" hidden>מצב הדגמה</div>
 <header class="top">
   <div class="wrap bar">
