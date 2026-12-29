@@ -58,7 +58,7 @@
 .navscrim.on{opacity:1;pointer-events:auto}
 .navscrim[hidden]{display:none}
 @media print{.drawer,.navscrim{display:none}}
-</style>
+.bar .menuwrap{order:1}.bar #addBtn{order:2}.bar .sp{order:3}.bar #logo{order:4}.bar #backBtn{order:6}.bar #title{order:5}.bar:has(#title:not([hidden])) #backBtn{order:1}.bar:has(#title:not([hidden])) #title{order:2}.bar:has(#title:not([hidden])) #addBtn{order:4}.bar:has(#title:not([hidden])) .menuwrap{order:5}@media (min-width:768px){.drawer{position:absolute;top:64px;right:14px;left:auto;bottom:auto;width:min(320px,86vw);max-height:calc(100vh - 78px);transform:translateY(-10px);opacity:0;visibility:hidden;border:2.5px solid var(--ink,#171512);border-radius:14px;box-shadow:5px 5px 0 rgba(23,21,18,.18);transition:opacity .16s ease,transform .16s ease,visibility .16s}body:has(#title:not([hidden])) .drawer{left:14px;right:auto}.drawer.open{transform:none;opacity:1;visibility:visible}.navscrim{display:none!important}.dhead{margin-bottom:2px}.dsec{margin:8px 6px 0;font-size:11px}.drow{min-height:36px;font-size:14.5px;gap:9px}.drow svg{width:18px;height:18px}.dsep{margin:6px 4px}.drawer{padding:10px 12px 12px;max-height:calc(100vh - 78px)}}</style>
 <link rel="stylesheet" href="./lightbox.css">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png"><meta name="mobile-web-app-capable" content="yes"><link rel="stylesheet" href="./install.css"></head>
