@@ -37,6 +37,6 @@
   var al=document.getElementById('adminLink'), asec=document.getElementById('adminSec');
   if(al&&asec){ asec.hidden=al.hidden; try{ new MutationObserver(function(){ asec.hidden=al.hidden; }).observe(al,{attributes:true,attributeFilter:['hidden']}); }catch(e){} }
   var ab=document.getElementById('authBtn');
-  if(ab){ try{ new MutationObserver(function(){ var l=ab.getAttribute('aria-label'); if(l) ab.title=l; }).observe(ab,{attributes:true,attributeFilter:['aria-label','title']}); }catch(e){} }
+  if(ab){ try{ new MutationObserver(function(){ var l=ab.getAttribute('aria-label'); if(l && ab.title!==l) ab.title=l; }).observe(ab,{attributes:true,attributeFilter:['aria-label']}); }catch(e){} }
   addEventListener('hashchange', close);
 })();
