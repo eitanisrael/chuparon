@@ -5,6 +5,8 @@
   function sync(){
     var dot=document.getElementById('menuDot'), meDot=document.getElementById('meDot');
     if(dot&&meDot) meDot.hidden=dot.hidden;
+    var me=document.getElementById('meBtn'), msec=document.getElementById('meSec');
+    if(me&&msec) msec.hidden=me.hidden;
     var al=document.getElementById('adminLink'), asec=document.getElementById('adminSec');
     if(al&&asec) asec.hidden=al.hidden;
     var ab=document.getElementById('authBtn');
