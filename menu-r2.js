@@ -1,12 +1,20 @@
 (function(){
   var b=document.getElementById('menuBtn'), d=document.getElementById('topMenu'), s=document.getElementById('navScrim'),
-      c=document.getElementById('menuClose'), dot=document.getElementById('menuDot'), meDot=document.getElementById('meDot');
+      c=document.getElementById('menuClose');
   if(!b||!d) return;
+  function sync(){
+    var dot=document.getElementById('menuDot'), meDot=document.getElementById('meDot');
+    if(dot&&meDot) meDot.hidden=dot.hidden;
+    var al=document.getElementById('adminLink'), asec=document.getElementById('adminSec');
+    if(al&&asec) asec.hidden=al.hidden;
+    var ab=document.getElementById('authBtn');
+    if(ab){ var l=ab.getAttribute('aria-label'); if(l) ab.title=l; }
+  }
   function open(){
+    sync();
     d.classList.add('open'); d.setAttribute('aria-hidden','false');
     if(s){ s.hidden=false; requestAnimationFrame(function(){ s.classList.add('on'); }); }
     b.setAttribute('aria-expanded','true');
-    if(dot&&meDot) meDot.hidden=dot.hidden;
     document.body.style.overflow='hidden';
     if(c) try{ c.focus({preventScroll:true}); }catch(e){}
   }
@@ -33,10 +41,5 @@
   var h=document.getElementById('homeBtn');
   function homeVis(){ var x=location.hash; if(h) h.hidden=(!x||x==='#'||x==='#/'); }
   homeVis(); addEventListener('hashchange', homeVis);
-  if(dot&&meDot){ try{ new MutationObserver(function(){ meDot.hidden=dot.hidden; }).observe(dot,{attributes:true,attributeFilter:['hidden']}); }catch(e){} }
-  var al=document.getElementById('adminLink'), asec=document.getElementById('adminSec');
-  if(al&&asec){ asec.hidden=al.hidden; try{ new MutationObserver(function(){ asec.hidden=al.hidden; }).observe(al,{attributes:true,attributeFilter:['hidden']}); }catch(e){} }
-  var ab=document.getElementById('authBtn');
-  if(ab){ try{ new MutationObserver(function(){ var l=ab.getAttribute('aria-label'); if(l && ab.title!==l) ab.title=l; }).observe(ab,{attributes:true,attributeFilter:['aria-label']}); }catch(e){} }
   addEventListener('hashchange', close);
 })();
