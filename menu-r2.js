@@ -40,8 +40,5 @@
     if(navigator.share){ try{ await navigator.share(p); }catch(e){} }
     else { window.open('https://wa.me/?text='+encodeURIComponent(p.text+' '+p.url),'_blank','noopener'); }
   });
-  var h=document.getElementById('homeBtn');
-  function homeVis(){ var x=location.hash; if(h) h.hidden=(!x||x==='#'||x==='#/'); }
-  homeVis(); addEventListener('hashchange', homeVis);
   addEventListener('hashchange', close);
 })();
