@@ -36,6 +36,30 @@
 .logo-word{display:flex;align-items:center;padding-inline:2px 11px}
 .logo-mascot{display:grid;place-items:center;width:47px;padding:2px 5px 2px 3px}
 .logo-mascot .hedge{display:block;width:38px;height:auto;transform:rotate(2deg)}
+
+.menuwrap{position:relative}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(86vw,320px);background:#fffdf6;border-inline-start:2.5px solid var(--ink,#171512);box-shadow:-6px 0 0 rgba(23,21,18,.10);padding:14px 14px 18px;z-index:60;transform:translateX(100%);transition:transform .22s ease;overflow-y:auto;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dtitle{font-weight:900;font-size:17px}
+.dclose{width:36px;height:36px;display:grid;place-items:center;background:#fff;border:2.5px solid var(--ink,#171512);border-radius:10px;box-shadow:2px 2px 0 var(--ink,#171512);cursor:pointer;color:inherit;padding:0}
+.dsec{font-size:12px;font-weight:700;opacity:.62;margin:14px 6px 2px}
+.drow{display:flex;align-items:center;gap:11px;min-height:48px;padding:0 10px;border-radius:11px;font-weight:700;font-size:15.5px;text-decoration:none;color:inherit;background:none;border:0;cursor:pointer;text-align:start;width:100%;font-family:inherit}
+.drow:hover{background:#fff3cd}
+.drow:active{background:#ffd23f}
+.drow svg{flex:0 0 auto}
+.drow[hidden]{display:none}
+.dsep{height:1px;background:rgba(23,21,18,.14);margin:8px 4px}
+.dacts{display:flex;gap:8px;margin:12px 4px 4px}
+.dact{width:44px;height:44px;display:grid;place-items:center;background:#fff;border:2.5px solid var(--ink,#171512);border-radius:11px;box-shadow:2px 2px 0 var(--ink,#171512);cursor:pointer;color:inherit;padding:0}
+.dact[hidden]{display:none}
+.dact:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink,#171512)}
+.dot{width:9px;height:9px;border-radius:50%;background:#ff4d3d;display:inline-block;margin-inline-start:2px}
+.dot[hidden]{display:none}
+.navscrim{position:fixed;inset:0;background:rgba(23,21,18,.42);z-index:59;border:0;padding:0;opacity:0;pointer-events:none;transition:opacity .22s}
+.navscrim.on{opacity:1;pointer-events:auto}
+.navscrim[hidden]{display:none}
+@media print{.drawer,.navscrim{display:none}}
 </style>
 <link rel="stylesheet" href="./lightbox.css">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
@@ -50,21 +74,33 @@
     <span class="sp"></span>
     <button id="addBtn" class="pill hot ic" aria-label="הוספה" title="הוספה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="menuwrap">
-      <button id="menuBtn" class="pill ic" aria-label="תפריט" title="תפריט" aria-haspopup="menu" aria-expanded="false"><span id="menuDot" class="menudot" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div id="topMenu" class="topmenu" role="menu" hidden>
-        <a id="homeBtn" class="mi" href="#/" aria-label="מסך הבית" title="מסך הבית"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
-        <button id="shareBtn" class="mi" aria-label="שיתוף האתר"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>
-        <a id="meBtn" class="mi" href="#/me" aria-label="האזור שלי" title="האזור שלי" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
-        <a id="notifBtn" class="mi" href="#/notifications" aria-label="התראות" title="התראות" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="notifBadge" class="notifbadge" hidden></span></a>
-        <button id="modToggle" class="mi" type="button" aria-label="מצב ניהול" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg></button>
-        <a id="usersLink" class="mi" href="admin.html#/users" aria-label="משתמשים" title="משתמשים" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.5 14.4c1.9.8 3 2.5 3 5.6"/></svg></a>
-        <a id="adminLink" class="mi" href="admin.html" aria-label="ניהול" title="ניהול" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg></a>
-        <a id="aboutLink" class="mi" href="./about/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>אודות</span></a>
-        <button id="authBtn" class="mi" aria-label="התחברות" title="התחברות"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg></button>
-      </div>
+      <button id="menuBtn" class="pill ic" aria-label="תפריט" title="תפריט" aria-haspopup="dialog" aria-expanded="false"><span id="menuDot" class="menudot" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
   </div>
 </header>
+
+<aside id="topMenu" class="drawer" role="dialog" aria-modal="true" aria-label="תפריט" aria-hidden="true">
+  <div class="dhead"><span class="dtitle">הצ'ופרון</span><button id="menuClose" class="dclose" type="button" aria-label="סגירת התפריט"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <a id="homeBtn" class="drow" href="#/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>בית</a>
+  <a class="drow" href="./chuparim-letiyul/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c4-1 5-6 9-7s6-4 7-8"/><circle cx="6" cy="17" r="2.2"/><circle cx="19" cy="4.5" r="2.2"/></svg>צ'ופרים לטיול</a>
+  <a class="drow" href="./chuparim-lepeulot/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.4 5.6.6-4.2 3.9 1.2 5.6L12 15.9 7 18.5l1.2-5.6L4 9l5.6-.6z"/></svg>צ'ופרים לפעולה</a>
+  <a id="aboutLink" class="drow" href="./about/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>אודות</a>
+  <div class="dsep"></div>
+  <div class="dsec">שלי</div>
+  <a id="meBtn" class="drow" href="#/me" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>האזור שלי<span id="meDot" class="dot" hidden></span></a>
+  <a id="notifBtn" class="drow" href="#/notifications" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>התראות</a>
+  <div class="dacts">
+    <button id="shareBtn" class="dact" type="button" aria-label="שיתוף האתר" title="שיתוף האתר"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg></button>
+    <button id="modToggle" class="dact" type="button" aria-label="מצב ניהול" title="מצב ניהול" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg></button>
+    <button id="authBtn" class="dact" type="button" aria-label="התחברות" title="התחברות"></button>
+  </div>
+  <div class="dsep"></div>
+  <div id="adminSec" class="dsec" hidden>ניהול</div>
+  <a id="adminLink" class="drow" href="admin.html" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V9m5 11V4m5 16v-7"/></svg>ניהול</a>
+  <a id="usersLink" class="drow" href="admin.html#/users" hidden style="display:none" aria-hidden="true" tabindex="-1">משתמשים</a>
+</aside>
+<div id="navScrim" class="navscrim" hidden></div>
+
 <div class="wrap"><div id="loginBar" class="loginbar" hidden><span>עוד לא התחברתם?</span><button id="loginBarBtn" class="pill hot">התחברות</button></div></div>
 
 <div class="wrap"><aside class="mod-bar" id="modBar" hidden><strong>מצב ניהול פעיל</strong><button id="modExit" type="button">סיום</button></aside></div>
@@ -192,6 +228,6 @@
 </dialog>
 <script type="module" src="./app-analytics-menu-r5.js"></script>
 <script src="./flappy.js" defer></script>
-<script src="./menu.js" defer></script>
+<script src="./menu-r2.js" defer></script>
 <script src="./install.js" defer></script><script src="./lightbox.js" defer></script><script type="module" src="./leaderboard.js"></script></body>
 </html>
