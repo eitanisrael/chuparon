@@ -32,7 +32,7 @@
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && d.classList.contains('open')) close(); });
   d.addEventListener('click',function(e){
     var t=e.target.closest('a,button');
-    if(t && !/^(modToggle|authBtn|shareBtn|authRow)$/.test(t.id)) close();
+    if(t && !/^(modToggle|authBtn|shareBtn|authRow|foldGameRow)$/.test(t.id)) close();
   });
   var sh=document.getElementById('shareBtn');
   if(sh) sh.addEventListener('click', async function(){
@@ -40,6 +40,8 @@
     if(navigator.share){ try{ await navigator.share(p); }catch(e){} }
     else { window.open('https://wa.me/?text='+encodeURIComponent(p.text+' '+p.url),'_blank','noopener'); }
   });
+  var fg=document.getElementById('foldGameRow');
+  if(fg) fg.addEventListener('click', function(){ close(); var lg=document.getElementById('logo'); if(lg) lg.click(); });
   var ar=document.getElementById('authRow');
   if(ar) ar.addEventListener('click', function(){ var ab=document.getElementById('authBtn'); if(ab&&ab.onclick) ab.onclick(); else if(ab) ab.click(); });
   var ab2=document.getElementById('authBtn');
