@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://analytics.chuparon.workers.dev; frame-src https://accounts.google.com https://thetshuparon.firebaseapp.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הצ'ופרון למדריך | צ'ופרים לפעולות ולטיולים</title>
+<meta name="description" content="הצ'ופרון למדריך: מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות. חפשו, שמרו והדפיסו צ'ופרים לפעולות, טיולים, סיכומי תקופה ועוד.">
+<meta name="theme-color" content="#fff6dc">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://eitanisrael.github.io/chuparon/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="הצ'ופרון למדריך">
+<meta property="og:title" content="הצ'ופרון למדריך – מאגר רעיונות לצ'ופרים למדריכים">
+<meta property="og:description" content="מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות. חפשו, שמרו והדפיסו.">
+<meta property="og:url" content="https://eitanisrael.github.io/chuparon/">
+<meta property="og:image" content="https://eitanisrael.github.io/chuparon/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="הצ'ופרון למדריך — קיפוד על רקע צהוב">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="הצ'ופרון למדריך – מאגר רעיונות לצ'ופרים למדריכים">
+<meta name="twitter:description" content="מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות.">
+<meta name="twitter:image" content="https://eitanisrael.github.io/chuparon/og-image.png">
+<meta name="twitter:image:alt" content="הצ'ופרון למדריך — קיפוד על רקע צהוב">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"הצ'ופרון למדריך","url":"https://eitanisrael.github.io/chuparon/","inLanguage":"he","description":"מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות."}</script>
+<link rel="stylesheet" href="./site-exposures-r1.css">
+<link rel="stylesheet" href="./flappy.css">
+<link rel="stylesheet" href="./leaderboard.css">
+<style>
+.logo.logo-with-mascot{display:inline-flex;align-items:stretch;white-space:nowrap;flex:none;padding:0;min-height:42px;overflow:hidden}
+.logo-word{display:flex;align-items:center;padding-inline:2px 11px}
+.logo-mascot{display:grid;place-items:center;width:47px;padding:2px 5px 2px 3px}
+.logo-mascot .hedge{display:block;width:38px;height:auto;transform:rotate(2deg)}
+
+.menuwrap{position:relative}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(86vw,320px);background:#fffdf6;border-inline-start:2.5px solid var(--ink,#171512);box-shadow:-6px 0 0 rgba(23,21,18,.10);padding:14px 14px 18px;z-index:60;transform:translateX(100%);transition:transform .22s ease;overflow-y:auto;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dtitle{font-weight:900;font-size:17px}
+.dclose{width:36px;height:36px;display:grid;place-items:center;background:#fff;border:2.5px solid var(--ink,#171512);border-radius:10px;box-shadow:2px 2px 0 var(--ink,#171512);cursor:pointer;color:inherit;padding:0}
+.dsec{font-size:12px;font-weight:700;opacity:.62;margin:14px 6px 2px}
+.drow{display:flex;align-items:center;gap:11px;min-height:48px;padding:0 10px;border-radius:11px;font-weight:700;font-size:15.5px;text-decoration:none;color:inherit;background:none;border:0;cursor:pointer;text-align:start;width:100%;font-family:inherit}
+.drow:hover{background:#fff3cd}
+.drow:active{background:#ffd23f}
+.drow svg{flex:0 0 auto}
+.drow[hidden]{display:none}
+.dsep{height:1px;background:rgba(23,21,18,.14);margin:12px 8px 6px}
+#topMenu #authBtn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px}
+.dot{width:9px;height:9px;border-radius:50%;background:#ff4d3d;display:inline-block;margin-inline-start:2px}
+.dot[hidden]{display:none}
+.navscrim{position:fixed;inset:0;background:rgba(23,21,18,.42);z-index:59;border:0;padding:0;opacity:0;pointer-events:none;transition:opacity .22s}
+.navscrim.on{opacity:1;pointer-events:auto}
+.navscrim[hidden]{display:none}
+@media print{.drawer,.navscrim{display:none}}
+</style>
+<link rel="stylesheet" href="./lightbox.css">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png"><meta name="mobile-web-app-capable" content="yes"><link rel="stylesheet" href="./install.css"></head>
+<body>
+<div id="demoBar" class="demo" hidden>מצב הדגמה</div>
+<header class="top">
+  <div class="wrap bar">
+    <button id="backBtn" class="back" aria-label="חזרה" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="logo logo-with-mascot" type="button" id="logo" aria-haspopup="dialog" aria-label="הצ'ופרון, פתיחת משחק קיפוד עף"><span class="logo-mascot"><svg aria-hidden="true" focusable="false" class="hedge" viewBox="4 10 106 83" xmlns="http://www.w3.org/2000/svg"><g transform="translate(4,1)"><path fill="#171512" d="M11 54 7 46q-.7-2.1 1.8-2.3l13-.5-5-12q-.8-2.3 1.8-2.2l16.4 1.7-3.9-13q-.9-2.9 2.1-2l17.4 6.5-1.4-8.2q-.3-2.7 2.2-1.3C64 18.8 73 26 78 37q8 4 12 17c2.4 6.7 4.5 9 9 9 4.4 0 5.7 4 2.5 7Q93 79 76 82l-3.2 5.1q-.6 1-2 1h-9q-1.8 0-1.8-2l.3-3.5H34.1l-4.4 4.5q-.9 1-2.5 1h-8.1q-2.2 0-1.4-2.1l2-5.3C10.9 77.8 5.3 71.9 5.3 64q0-6.2 5.7-10Z"/><path fill="#ffd23f" d="m16.3 55.1-4.1-7 15.7-.5-6.1-14.1 19 2.2-4.2-15.1 19.5 7.8-1.6-9.2q14 8.6 18.9 19.5c-9.6 2.6-16.3 10.8-22 19.5-6.6 10-14.6 15.8-25.9 17.3-10-1.3-15.6-5.2-15.6-11.3 0-4 2.5-7 6.4-9.1Z"/><path fill="#fff8e9" d="M74 44c6.5 2 9.6 7.3 12.3 13.3 2 4.8 4.7 8.2 7.4 9.9-6.8 6.9-17 9.5-31.4 9.5H43.4c5.9-3.6 10.1-8.3 14.1-14.7C61.7 54.9 67.1 46.2 74 44Z"/><path d="M73 57.2q2.9-3.6 6.9.1" stroke="#171512" stroke-width="3.8" stroke-linecap="round" fill="none"/><circle fill="#171512" cx="97" cy="65" r="4.3"/></g></svg></span><span class="logo-word">הצ'ופרון</span></button>
+    <h1 id="title" class="ptitle" hidden></h1>
+    <span class="sp"></span>
+    <button id="addBtn" class="pill hot ic" aria-label="הוספה" title="הוספה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="menuwrap">
+      <button id="menuBtn" class="pill ic" aria-label="תפריט" title="תפריט" aria-haspopup="dialog" aria-expanded="false"><span id="menuDot" class="menudot" hidden></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<aside id="topMenu" class="drawer" role="dialog" aria-modal="true" aria-label="תפריט" aria-hidden="true">
+  <div class="dhead"><span class="dtitle">הצ'ופרון</span><button id="menuClose" class="dclose" type="button" aria-label="סגירת התפריט"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <a id="homeBtn" class="drow" href="#/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>בית</a>
+  <a class="drow" href="./chuparim-letiyul/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19c4-1 5-6 9-7s6-4 7-8"/><circle cx="6" cy="17" r="2.2"/><circle cx="19" cy="4.5" r="2.2"/></svg>צ'ופרים לטיול</a>
+  <a class="drow" href="./chuparim-lepeulot/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.4 5.6.6-4.2 3.9 1.2 5.6L12 15.9 7 18.5l1.2-5.6L4 9l5.6-.6z"/></svg>צ'ופרים לפעולה</a>
+  <a id="aboutLink" class="drow" href="./about/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>אודות</a>
+  <div class="dsep"></div>
+  <div class="dsec" id="meSec">שלי</div>
+  <a id="meBtn" class="drow" href="#/me" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>האזור שלי<span id="meDot" class="dot" hidden></span></a>
+  <a id="notifBtn" class="drow" href="#/notifications" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg>התראות</a>
+  <div class="dsec">שיתוף</div>
+  <button id="shareBtn" class="drow" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>שיתוף האתר</button>
+
+  <div id="adminSec" class="dsec" hidden>ניהול</div>
+  <button id="modToggle" class="drow" type="button" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 5 4 4M5 19l4-1 11-11-4-4L5 14z"/></svg>מצב ניהול</button>
+  <a id="adminLink" class="drow" href="admin.html" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20V9m5 11V4m5 16v-7"/></svg>לוח הניהול</a>
+
+  <div class="dsep"></div>
+  <button id="authRow" class="drow" type="button"><span id="authBtn" aria-label="התחברות" title="התחברות"></span><span id="authLbl">התחברות</span></button>
+  <a id="usersLink" class="drow" href="admin.html#/users" hidden style="display:none" aria-hidden="true" tabindex="-1">משתמשים</a>
+</aside>
+<div id="navScrim" class="navscrim" hidden></div>
+
+<div class="wrap"><div id="loginBar" class="loginbar" hidden><span>עוד לא התחברתם?</span><button id="loginBarBtn" class="pill hot">התחברות</button></div></div>
+
+<div class="wrap"><aside class="mod-bar" id="modBar" hidden><strong>מצב ניהול פעיל</strong><button id="modExit" type="button">סיום</button></aside></div>
+<dialog id="modDlg" class="mod-dialog" aria-labelledby="modTitle">
+  <form id="modForm"><h2 id="modTitle"></h2>
+  <div id="modFields"><label>כותרת<input id="modHeading" maxlength="200"></label><label>תוכן<textarea id="modText" required maxlength="2500" rows="6"></textarea></label></div>
+  <p id="modHint" hidden>אפשר להחזיר אותו לאתר דרך ניהול התוכן.</p>
+  <p id="modStatus" role="status" hidden></p>
+  <div class="mod-form-actions"><button id="modSave" class="pill hot" type="submit">שמירה</button><button id="modCancel" class="pill" type="button">ביטול</button></div></form>
+</dialog>
+<main class="wrap"><noscript><h1>הצ'ופרון למדריך</h1><p>מאגר רעיונות לצ'ופרים למדריכים ומפקדים, לפי נושאים וקטגוריות: פעולות, טיולים, סיכומי תקופה ומשפטים לזכר. האתר דורש JavaScript.</p></noscript>
+  <section id="home">
+    <div class="searchwrap"><label class="search"><button type="button" id="qgo" aria-label="חיפוש" style="all:unset;cursor:pointer;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><input id="q" type="search" enterkeyhint="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="recentSearches" aria-autocomplete="list"></label><div id="recentSearches" class="recent" role="listbox" aria-label="חיפושים אחרונים" hidden></div></div>
+    <div id="menu" aria-busy="true" aria-label="טוען"><div class="skh"></div><div class="menu"><div class="tile sk" style="--c:#ffd23f"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#7ee0c3"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ff9ec7"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#9ec5ff"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ffb36b"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#c9b6ff"><i class="l1"></i><i class="l2"></i></div></div><div class="skh"></div><div class="menu"><div class="tile sk" style="--c:#ffd23f"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#7ee0c3"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ff9ec7"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#9ec5ff"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#ffb36b"><i class="l1"></i><i class="l2"></i></div><div class="tile sk" style="--c:#c9b6ff"><i class="l1"></i><i class="l2"></i></div></div></div>
+  </section>
+  <section id="feed" hidden>
+    <div class="chips" id="subs"></div>
+    <div class="fmeta"><span id="count"></span><button id="meOut" class="pill dice ic" aria-label="יציאה" title="יציאה" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17l5-5-5-5M19 12H7M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/></svg></button><button id="randomBtn" class="pill dice ic" aria-label="הפתעה" title="הפתעה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></button></div>
+    <div id="grid" class="g"></div>
+    <div id="sentinel" style="height:1px"></div>
+    <p id="empty" class="empty" hidden>אין תוצאות</p>
+  </section>
+  <section id="print" hidden>
+    <div class="pcols">
+      <div class="pside">
+        <details class="panel fold-panel" open>
+          <summary><span class="num">1</span><span>מה מדפיסים</span><span class="fold-caret" aria-hidden="true"></span></summary>
+          <div class="panel-tools"><button id="pEdit" class="pedit" aria-label="עריכה" title="עריכה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></svg></button></div>
+          <div id="pSegs"></div>
+        </details>
+        <details class="panel fold-panel" open>
+          <summary><span class="num">2</span><span>מסגרת</span><span class="fold-caret" aria-hidden="true"></span></summary>
+          <div class="frames" id="pFrames">
+            <button class="frame on" type="button" aria-pressed="true" data-frame="sticker" aria-label="מסגרת מלאה" title="מסגרת מלאה"><span class="fdemo d1"></span></button>
+            <button class="frame" type="button" aria-pressed="false" data-frame="none" aria-label="ללא מסגרת" title="ללא מסגרת"><span class="fdemo no-frame-label">ללא מסגרת</span></button>
+            <button class="frame" type="button" aria-pressed="false" data-frame="garland" aria-label="זר עלים" title="זר עלים"><span class="fdemo d3"></span></button>
+          </div>
+        </details>
+        <details class="panel fold-panel" open>
+          <summary><span class="num">3</span><span>כמה</span><span class="fold-caret" aria-hidden="true"></span></summary>
+          <div class="pDensity"><label id="pDensityLabel" for="pDensity">סידור בדף</label><div class="dd print-dd"><select id="pDensity"><option value="regular">רגיל</option><option value="compact">צפוף</option></select><button type="button" class="ddb" id="pDensityButton" aria-haspopup="menu" aria-expanded="false" aria-controls="pDensityMenu" aria-labelledby="pDensityLabel pDensityValue" hidden><span class="ddv" id="pDensityValue"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" id="pDensityMenu" role="menu" aria-labelledby="pDensityLabel" hidden></div></div></div>
+          <div class="qty">
+            <button class="qbtn" id="pMinus" aria-label="פחות"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+            <div class="qty-value"><b id="pN">24</b><input id="pQtyInput" type="number" min="1" max="999" step="1" value="24" aria-label="מספר עותקים"></div>
+            <button class="qbtn" id="pPlus" aria-label="עוד"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+            <span class="meta" id="pMeta"></span>
+          </div>
+        </details>
+        <details class="panel fold-panel" id="pAdvPanel">
+          <summary><span class="num">4</span><span>מתקדם</span><span class="advstate" id="pAdvState" hidden></span><span class="fold-caret" aria-hidden="true"></span></summary>
+          <label class="padv"><span>חתימה</span><input id="pSig" maxlength="40" autocomplete="off" placeholder="למשל: מאת המדריכים" aria-label="חתימה בתחתית הפתק, משמאל"></label>
+          <label class="padv"><span>תגית</span><input id="pTag" maxlength="30" autocomplete="off" placeholder="למשל: #מסע_דויש" aria-label="תגית בתחתית הפתק, מימין"></label>
+        </details>
+      </div>
+      <div class="pmain">
+        <div class="pbar">
+          <button class="pill hot ic" id="pGo" aria-label="הדפסה" title="הדפסה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button>
+          <button class="pill ic" id="pPhoto" hidden aria-label="תמונת נופל" title="תמונת נופל"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></button>
+          <button class="pill ic" id="pPhotoDel" hidden aria-label="הסרת תמונה" title="הסרת תמונה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <input type="file" id="pPhotoFile" hidden>
+          <span class="sp"></span>
+          <button class="pnav" id="pPrev" aria-label="עמוד קודם"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <b id="pPage">1/1</b>
+          <button class="pnav" id="pNext" aria-label="עמוד הבא"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        </div>
+        <label id="pGradientWrap" class="pgradient" hidden><input id="pGradient" type="checkbox"> גרדיאנט לתמונה</label>
+        <div id="pScaler"><div id="sheets"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="addDlg">
+  <form method="dialog" id="addForm">
+    <label><span>סוג</span><div class="dd" id="secDD"><input type="hidden" name="section"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddv"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" role="listbox" hidden></div></div></label>
+    <label id="catL"><span>נושא</span><div class="dd" id="catDD"><input type="hidden" name="category"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddv"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" role="listbox" hidden></div></div></label>
+    <label id="otherCatL" hidden><span>איזו קטגוריה חסרה?</span><input name="requestedCategory" maxlength="60" placeholder="למשל: חגים"></label>
+    <label id="titleL"><span>שם</span><input name="title" maxlength="80"></label>
+    <label id="textL"><span>הרעיון</span><textarea name="text" rows="4" required maxlength="1500"></textarea></label>
+    <label id="nameL" hidden><span>שם הנופל</span><input name="fallen" maxlength="80" placeholder='רס"ל פלוני אלמוני ז"ל'></label>
+    <div class="attach">
+      <div class="attachrow">
+      <label class="attachbtn"><input type="file" id="addPhoto" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span>תמונה לגלריה</span></label>
+      <label class="attachbtn"><input type="file" id="addDoc" accept=".pdf,.docx,.pptx" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>קובץ להורדה</span></label>
+      </div>
+      <div id="addPhotoPrev" class="fileprev" hidden></div>
+      <div id="addDocPrev" class="fileprev" hidden></div>
+    </div>
+    <div class="row"><button type="submit" class="pill hot ic" value="ok" aria-label="שליחה" title="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><button type="button" class="pill ic" id="cancelAdd" aria-label="ביטול" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  </form>
+</dialog>
+<dialog id="consentDlg" aria-labelledby="consentTitle">
+  <form method="dialog">
+    <h2 id="consentTitle">מיילים מהצ'ופרון</h2>
+    <p class="consentp">אפשר לשלוח לך מיילים מערכתיים לא פרסומיים? למשל כשמשתנה ההרשאה שלך או כשמאושר תוכן שהוספת. בלי פרסומות.</p>
+    <div class="row"><button type="button" id="consentYes" class="pill hot">מאשר</button><button type="button" id="consentNo" class="pill">לא תודה</button></div>
+  </form>
+</dialog>
+<dialog id="correctionDlg" aria-labelledby="correctionTitle">
+  <form id="correctionForm">
+    <h2 id="correctionTitle">הצעת תיקון</h2>
+    <textarea id="correctionText" rows="7" dir="auto" required aria-label="הטקסט המוצע"></textarea>
+    <span id="correctionStatus" role="status"></span>
+    <div class="row"><button class="pill hot" id="correctionSend" type="submit">שליחה</button><button class="pill" id="correctionCancel" type="button">ביטול</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+<dialog id="fl-game" class="fl-game" aria-labelledby="fl-title" dir="rtl">
+  <header class="fl-header">
+    <h2 id="fl-title">קיפוד עף</h2>
+    <button type="button" class="fl-close" aria-label="סגירת המשחק" autofocus><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="fl-field">
+    <canvas aria-hidden="true"></canvas>
+    <div class="fl-scores"><div><span>ניקוד</span><output class="fl-score" aria-live="off">0</output></div><div><span>שיא</span><output class="fl-best" aria-live="off">0</output></div></div>
+    <div class="fl-layer">
+      <div class="fl-card">
+        <img class="fl-hero" src="./flappy-hedgehog.svg" alt="" width="111" height="98" loading="lazy">
+        <h3 class="fl-state">מוכנים להמריא?</h3>
+        <p class="fl-instruction">הקישו כדי לעוף בין הערימות</p>
+        <button type="button" class="fl-action">מתחילים</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="./app-analytics-menu-r5.js"></script>
+<script src="./flappy.js" defer></script>
+<script src="./menu-r3.js" defer></script>
+<script src="./install.js" defer></script><script src="./lightbox.js" defer></script><script type="module" src="./leaderboard.js"></script></body>
+</html>
