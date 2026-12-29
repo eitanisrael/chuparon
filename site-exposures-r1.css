@@ -44,6 +44,7 @@ button{cursor:pointer;background:none;border:0}
 .card .a{background:#fff;border:2px solid var(--ink);border-radius:10px;min-width:40px;height:36px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 9px;font-weight:800;font-size:13px;text-decoration:none;color:var(--ink)}
 .empty{text-align:center;font-weight:700;padding:50px 0}
 dialog{border:var(--b);border-radius:20px;padding:0;width:min(480px,94vw);background:var(--bg);box-shadow:var(--sh)}
+dialog{margin:auto} /* the universal margin reset above cancelled the browser centering */
 dialog::backdrop{background:rgba(17,17,17,.5)}
 dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
 dialog h2{font-weight:900}
@@ -183,10 +184,24 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 }
 
 /* add form: clear hierarchy */
-#addDlg form{gap:14px}
+#addDlg form{padding:0;gap:0}
+#addDlg .dlghead{padding:16px 20px 12px}
+#addDlg .dlghead h2{font-size:21px}
+#addDlg .dlgfields{display:flex;flex-direction:column;gap:14px;padding:0 20px}
 #addDlg label>span{font-size:15px;font-weight:900}
 #addDlg input,#addDlg textarea{font-size:16px}
-#addDlg .row{justify-content:center;gap:12px;margin-top:2px}
+#addDlg .row{justify-content:center;gap:12px;margin:0;padding:16px 20px 18px}
+/* phone: the add card fills the screen, the fields scroll, the buttons stay put */
+@media(max-width:700px){
+  #addDlg{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;inset:0;background:var(--bg)}
+  #addDlg form{height:100%;display:flex;flex-direction:column;overflow:hidden}
+  #addDlg .dlghead{flex:none;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:var(--b);background:var(--bg)}
+  #addDlg .dlghead h2{font-size:20px}
+  #addDlg .dlgfields{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px;gap:13px}
+  #addDlg #textL{flex:1 1 auto;display:flex;flex-direction:column;min-height:auto}
+  #addDlg #textL textarea{flex:1;min-height:6em}
+  #addDlg .row{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:var(--b);background:var(--bg)}
+}
 
 .note.pers .art.pa{flex:none;width:30%;max-width:38mm;height:auto;aspect-ratio:3/4;max-height:none;margin:0;align-self:center;border-radius:3mm;background-size:cover;background-position:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #grid.one{display:flex;flex-direction:column;align-items:stretch;gap:12px}
@@ -218,6 +233,8 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 }
 
 #correctionDlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:8em;max-height:45vh;text-align:start}#correctionStatus:empty{display:none}#correctionStatus{font-size:.9em}#correctionSend:disabled{opacity:.5;cursor:default}
+#addStatus:empty{display:none}#addStatus{font-size:.9em}#addStatus.err{border:2px solid #b3261e;border-radius:10px;background:#fdecea;color:#a11a12;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.35}
+#addForm button[type="submit"]:disabled{opacity:.5;cursor:default}
 
 .note-actions .a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;line-height:1;text-decoration:none}.note-actions .a svg{display:block;flex:none}.note-actions .a .n:empty{display:none}.note-actions .a.on svg{fill:currentColor}
 #grid .card[data-id]:not(.one):not(.sk){cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform 90ms,box-shadow 90ms,filter 90ms}

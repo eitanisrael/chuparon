@@ -332,7 +332,8 @@ export async function submit(c) {
   const token = await idToken();
   const r = await rtdb("/pending", { method: "POST", body: rec, token });
   const id = r.data.name;
-  await rtdb(`/pending_by_user/${user.uid}/${id}`, { method: "PUT", body: { ...rec, id }, token });
+  // הרשומה ב-/pending כבר נשמרה; כשל בעותק האישי לא יוצג כשליחה שנכשלה (ומונע שליחה כפולה)
+  await rtdb(`/pending_by_user/${user.uid}/${id}`, { method: "PUT", body: { ...rec, id }, token }).catch(() => {});
 }
 
 async function multiPatch(patch, token = null) {

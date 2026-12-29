@@ -175,6 +175,8 @@
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
+    <div class="dlghead"><h2>הוספת צ'ופר</h2></div>
+    <div class="dlgfields">
     <label><span>סוג</span><div class="dd" id="secDD"><input type="hidden" name="section"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddv"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" role="listbox" hidden></div></div></label>
     <label id="catL"><span>נושא</span><div class="dd" id="catDD"><input type="hidden" name="category"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false"><span class="ddv"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddl" role="listbox" hidden></div></div></label>
     <label id="otherCatL" hidden><span>איזו קטגוריה חסרה?</span><input name="requestedCategory" maxlength="60" placeholder="למשל: חגים"></label>
@@ -188,6 +190,8 @@
       </div>
       <div id="addPhotoPrev" class="fileprev" hidden></div>
       <div id="addDocPrev" class="fileprev" hidden></div>
+    </div>
+    <span id="addStatus" role="alert"></span>
     </div>
     <div class="row"><button type="submit" class="pill hot ic" value="ok" aria-label="שליחה" title="שליחה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><button type="button" class="pill ic" id="cancelAdd" aria-label="ביטול" title="ביטול"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </form>

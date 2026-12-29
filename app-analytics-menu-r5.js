@@ -1286,24 +1286,42 @@ function fillSelects() {
   $("#textL span").textContent = "הרעיון";
   catDD.set([...catsOf(secs[0]).map((k) => [k, k]), ["אחר", "אחר"]]); $("#otherCatL").hidden = true;
 }
-$("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); $("#addDlg").showModal(); };
+const addStatus = $("#addStatus");
+let sendingAdd = false;
+$("#addBtn").onclick = async () => { if (!S.user) { await S.signIn(); if (!S.user) return; } fillSelects(); addStatus.textContent = ""; addStatus.classList.remove("err"); $("#addDlg").showModal(); };
 $("#cancelAdd").onclick = () => $("#addDlg").close();
 $("#addForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); // החלון נשאר פתוח עד שהשליחה מסתיימת, וגם כשהשליחה נכשלת
+  if (sendingAdd) return;
   const f = new FormData(e.target); const sec = f.get("section");
-  let text = String(f.get("text") || "").trim(); if (!text) return;
+  let text = String(f.get("text") || "").trim(); if (!text) { toast("צריך לכתוב את הרעיון"); return; }
   if (sec === MEM) {
     const fallen = String(f.get("fallen") || "").trim();
-    if (!fallen) { toast("חסר שם הנופל"); e.preventDefault(); return; }
+    if (!fallen) { toast("חסר שם הנופל"); return; }
     text = `"${text.replace(/^[“”״"']+|[“”״"']+$/g, "")}" (${fallen})`;
   }
-  // Storage אם מופעל, אחרת dataUrl/שם בלבד כמו היום
-  const pa = addPhotoAttach ? { dataUrl: addPhotoAttach.dataUrl, ...(await S.uploadToStorage(addPhotoAttach.blob, `photos/new/${S.user?.uid||"anon"}-${Date.now()}.webp`).then(u=>u?{url:u}:{})) } : null;
-  const fa = addFileAttach ? { name: addFileAttach.name, size: addFileAttach.size, ...(await S.uploadToStorage(addFileAttach.file, `files/${S.user?.uid||"anon"}-${Date.now()}-${addFileAttach.name}`).then(u=>u?{url:u}:{})) } : null;
   const reqCat = f.get("category") === "אחר" ? String(f.get("requestedCategory") || "").trim() : "";
-  if (f.get("category") === "אחר" && !reqCat) { toast("איזו קטגוריה חסרה?"); e.preventDefault(); return; }
-  await S.submit({ ...(reqCat ? { requestedCategory: reqCat } : {}), title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null, ...(pa?{photoAttach:pa}:{}), ...(fa?{fileAttach:fa}:{}) });
-  addPhotoAttach=null; addFileAttach=null; $("#addPhotoPrev").hidden=true; $("#addDocPrev").hidden=true;
-  e.target.reset(); toast("נשלח לאישור");
+  if (f.get("category") === "אחר" && !reqCat) { toast("איזו קטגוריה חסרה?"); return; }
+  const sendBtn = e.target.querySelector('button[type="submit"]');
+  sendingAdd = true; sendBtn.disabled = true;
+  addStatus.classList.remove("err"); addStatus.textContent = "שולח…";
+  try {
+    // Storage אם מופעל, אחרת dataUrl/שם בלבד כמו היום
+    const pa = addPhotoAttach ? { dataUrl: addPhotoAttach.dataUrl, ...(await S.uploadToStorage(addPhotoAttach.blob, `photos/new/${S.user?.uid||"anon"}-${Date.now()}.webp`).then(u=>u?{url:u}:{})) } : null;
+    const fa = addFileAttach ? { name: addFileAttach.name, size: addFileAttach.size, ...(await S.uploadToStorage(addFileAttach.file, `files/${S.user?.uid||"anon"}-${Date.now()}-${addFileAttach.name}`).then(u=>u?{url:u}:{})) } : null;
+    await S.submit({ ...(reqCat ? { requestedCategory: reqCat } : {}), title: sec === MEM ? "" : String(f.get("title") || "").trim(), text, section: sec, category: f.get("category"), sub: null, file: null, ...(pa?{photoAttach:pa}:{}), ...(fa?{fileAttach:fa}:{}) });
+    addPhotoAttach=null; addFileAttach=null; $("#addPhotoPrev").hidden=true; $("#addDocPrev").hidden=true;
+    e.target.reset(); addStatus.textContent = "";
+    $("#addDlg").close(); toast("נשלח לאישור");
+  } catch (err) {
+    addStatus.textContent = navigator.onLine === false
+      ? "אין חיבור לאינטרנט. הצ'ופר לא נשלח, נסו שוב."
+      : (err?.status === 401 || err?.code === "access-denied")
+        ? "החיבור פג. הצ'ופר לא נשלח, רעננו את הדף ונסו שוב."
+        : "השליחה נכשלה והצ'ופר לא נשלח. נסו שוב.";
+    addStatus.classList.add("err");
+    try { addStatus.scrollIntoView({ block: "nearest" }); } catch {} // on a short screen the message can sit below the fold
+  } finally { sendingAdd = false; sendBtn.disabled = false; }
 });
 
 (async () => {
