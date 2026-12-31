@@ -1,5 +1,18 @@
 (() => {
   'use strict';
+  // Preview: the app's look for the score and the game-over screen.
+  const style = document.createElement('style');
+  style.textContent = [
+    '.fl-scores{justify-content:center;inset-block-start:14px}',
+    '.fl-scores>div{padding:0;background:none;border:0;box-shadow:none;gap:0}',
+    '.fl-scores>div>span{display:none}',
+    '.fl-scores>div:first-child output{font-size:46px;font-weight:900;line-height:1}',
+    '.fl-scores>div:last-child{display:none}',
+    '.fl-game[data-phase="over"] .fl-field::after{background:rgb(0 0 0 / .55)}',
+    '.fl-final{font-size:30px;font-weight:900;line-height:1.15}',
+    '.fl-instruction{font-size:17px;font-weight:700}'
+  ].join('\n');
+  document.head.appendChild(style);
   const game = document.getElementById('fl-game');
   const logo = document.getElementById('logo');
   if (!game || !logo) return;
@@ -12,7 +25,11 @@
   const key = 'chuparon.flappy.best.v1';
   const ink = '#241d19';
   const patterns = [['#f9d45d','#ffefac','גיבוש'], ['#adddd0','#e0f3e6','טיולים'], ['#f9b9aa','#fde1d8','פרגון'], ['#c6bef1','#e9e2ff','רעיונות'], ['#add6f2','#d8eeff','פעולות']];
-  const G = 1.9, JUMP = -.74, BIRD_X = .26, PIPE_W = .215, FIRST = 1.15, SPACE = .65, RAMP = 15;
+  const G = 1.9, JUMP = -.74, BIRD_X = .28, PIPE_W = .16, FIRST = 1.35, SPACE = .62, RAMP = 15;
+  // Hitbox and pillar caps are the GiftUp engine's numbers: collision radius 0.030 of
+  // the height (0.060 of the width at its fixed 0.5 aspect), caps overhanging 0.010 of
+  // the width on each side and 0.026 of the height.
+  const RY = .030, RX = .060, CAP_OVER = .010, CAP_H = .026;
   let phase = 'ready', width = 0, height = 0, frame = 0, last = 0;
   let position = .50, velocity = 0, score = 0, best = 0, index = 0, pipes = [], elapsed = 0;
   try { best = Math.max(0, parseInt(localStorage.getItem(key), 10) || 0); } catch {}
@@ -68,14 +85,22 @@
       }
     }
     ctx.restore();
+    // The cap sits on the opening edge and sticks out on both sides. It is part of the
+    // hitbox in the GiftUp engine, so it is drawn rather than left invisible.
+    const capH = CAP_H*height, over = CAP_OVER*width, capY = edgeTop ? y-capH : y;
+    rounded(x+2-over, capY+1, w-1+over*2, capH-2, 4); ctx.fillStyle=ink; ctx.fill();
+    rounded(x+1-over, capY+1, w-3+over*2, capH-3, 4); ctx.fillStyle=accent; ctx.fill();
+    ctx.strokeStyle=ink; ctx.lineWidth=1.5; ctx.stroke();
   }
   function bird() {
     if (!img.complete || !img.naturalWidth) return;
-    const s = Math.min(height*.131,width*.245,76);
+    // The app draws the hedgehog 0.1395 of the screen height tall (spriteBase 0.0931
+    // times its 1.4987 box) and tilts it with velocity*0.6 clamped to -0.5..0.9.
+    const ih = height*.1395, s = ih*111/98;
     const cx = width*BIRD_X, cy=height*position;
-    const angle = phase==='ready' ? -.09 : Math.max(-.32,Math.min(.52,velocity*.65));
+    const angle = phase==='ready' ? 0 : Math.max(-.5,Math.min(.9,velocity*.6));
     ctx.save(); ctx.translate(cx,cy);ctx.rotate(angle);
-    const iw=s, ih=s*136/154;
+    const iw=s;
     ctx.drawImage(img,-iw*.56,-ih*.52,iw,ih);
     ctx.restore();
   }
@@ -90,31 +115,35 @@
     if (phase !== 'ready') bird();
   }
   function spawn(x) {
-    // Score raises the challenge, but the previous loss never changes it.
+    // Difficulty comes from the score alone, the same ramp as the GiftUp engine: the
+    // opening shrinks from 0.30 to 0.28 of the height by score 15 and stays there.
     const n = Math.min(score/RAMP,1);
-    const gap=.30-.025*n;
-    const old = pipes.at(-1)?.g;
-    const target=.30+Math.random()*.40;
-    // Limit only the height change between consecutive openings.
-    const maxCenterShift = .18;
-    const g = old == null ? target : Math.max(old-maxCenterShift,Math.min(old+maxCenterShift,target));
-    pipes.push({x,g,gap,i:index++,scored:false});
+    const gap=.30-.02*n;
+    pipes.push({x,g:.28+Math.random()*.44,gap,i:index++,scored:false});
+  }
+  function hit() {
+    for (const p of pipes) {
+      const top = p.g - p.gap/2, bottom = p.g + p.gap/2;
+      if (BIRD_X+RX > p.x && BIRD_X-RX < p.x+PIPE_W && (position-RY < top || position+RY > bottom)) return true;
+      if (BIRD_X+RX > p.x-CAP_OVER && BIRD_X-RX < p.x+PIPE_W+CAP_OVER) {
+        if (position-RY < top && position+RY > top-CAP_H) return true;
+        if (position+RY > bottom && position-RY < bottom+CAP_H) return true;
+      }
+    }
+    return false;
   }
   function step(dt) {
     elapsed += dt;
     velocity += G*dt; position += velocity*dt;
     const n = Math.min(score/RAMP,1);
-    for(const p of pipes) p.x -= (.52+.09*n)*dt;
-    const s = Math.min(height*.131,width*.245,76);
-    const rx = s*.36/width, ry = s*.31/height;
-    const shift = s*.065/width;
-    if(position - ry < 0 || position + ry > 1 || pipes.some(p => BIRD_X+shift+rx>p.x && BIRD_X+shift-rx<p.x+PIPE_W && (position-ry<p.g-p.gap/2 || position+ry>p.g+p.gap/2))) {
+    for(const p of pipes) p.x -= (.40+.04*n)*dt;
+    if(position - RY < 0 || position + RY > 1 || hit()) {
       end(); return;
     }
-    for (const p of pipes) if (!p.scored && p.x+PIPE_W < BIRD_X+shift-rx) {
+    for (const p of pipes) if (!p.scored && p.x+PIPE_W < BIRD_X) {
       p.scored = true; score++; saveBest(); announce();
     }
-    if(pipes[0]?.x+PIPE_W < -.025) pipes.shift();
+    if(pipes[0]?.x+PIPE_W < -.05) pipes.shift();
     const back = pipes.at(-1);
     if(!back || back.x < 1-SPACE) spawn(back ? back.x+SPACE : FIRST);
   }
@@ -140,7 +169,8 @@
   }
   function end() {
     phase='over'; game.dataset.phase=phase; hero.hidden=true; layer.hidden=false;
-    state.textContent='הטיסה הסתיימה'; help.textContent=`ניקוד: ${score} · שיא: ${best}`;
+    state.textContent='נגמר';
+    help.innerHTML='<b class="fl-final">ניקוד '+score+'</b><br>שיא '+best;
     action.textContent='משחק חדש'; action.focus({preventScroll:true});
   }
   function openGame() {

@@ -484,3 +484,15 @@ input,textarea,select{border:var(--b);border-radius:12px;padding:9px 12px;backgr
 .note.f-garland .art{margin-inline:2.2mm}
 .note.f-garland .ph{top:4.4mm;bottom:4.4mm;inset-inline-end:4.4mm;border-radius:1.2mm}
 #sheets[data-density="compact"] .note.f-garland{padding:4.6mm}
+
+/* print: signature, hashtag and brand can each be switched off without losing the text */
+.padv-eye{flex:none;display:grid;place-items:center;width:38px;min-height:38px;padding:0;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;box-shadow:0 2px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+.padv-eye[aria-pressed="false"]{background:#f1e7d8;color:#8a7a68;border-color:#8a7a68;box-shadow:none}
+.padv-eye:active{translate:0 2px;box-shadow:none}
+.padv-eye:focus-visible{outline:2px solid #286cc2;outline-offset:2px}
+.padv-hint{flex:1;min-width:0;font-weight:600;font-size:13.5px;opacity:.6}
+/* the brand line on every printed card is much smaller and quieter */
+.note .brand{font-size:4.4pt;font-weight:700;opacity:.3;bottom:1.2mm;inset-inline-end:2mm;letter-spacing:.1pt}
+.note .foot .brand{font-size:4.4pt;font-weight:700;opacity:.3}
+.note .foot.foot-sm .brand{font-size:4pt}
+#sheets[data-density="compact"] .note .brand,#sheets[data-density="text"] .note .brand{bottom:1mm;inset-inline-end:1.5mm}

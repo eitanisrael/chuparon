@@ -647,17 +647,18 @@ $("#randomBtn").onclick = () => {
 // ---- print screen ----
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const savedFrame = lsGet("p_frame", "sticker");
-const P = { id: null, segs: [], frame: ["sticker", "none", "garland"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null, sig: lsGet("p_sig", ""), tag: lsGet("p_tag", "") };
+const P = { id: null, segs: [], frame: ["sticker", "none", "garland"].includes(savedFrame) ? savedFrame : "sticker", qty: lsGet("p_qty", 24), page: 0, editing: false, segsOpen: false, density: "regular", gradient: null, sig: lsGet("p_sig", ""), tag: lsGet("p_tag", ""), sigOn: lsGet("p_sig_on", true) !== false, tagOn: lsGet("p_tag_on", true) !== false, brandOn: lsGet("p_brand_on", true) !== false };
 const artKey = (id) => "pillart:" + (S.user ? S.user.uid : "anon") + ":" + id;
 const memKey = (id) => "memphoto:" + (S.user ? S.user.uid : "anon") + ":" + id;
 // ---- print: "מתקדם" — optional signature (bottom left) and hashtag (bottom right) on every card ----
 const tagOut = (v) => { const s = String(v || "").trim(); return s && !/^[#@]/.test(s) ? "#" + s : s; };
-const pSigInput = $("#pSig"), pTagInput = $("#pTag"), pAdvState = $("#pAdvState");
+const pSigInput = $("#pSig"), pTagInput = $("#pTag"), pAdvState = $("#pAdvState"), pSigEye = $("#pSigEye"), pTagEye = $("#pTagEye"), pBrandEye = $("#pBrandEye");
 function syncAdvState() {
   if (!pAdvState) return;
   const on = [];
-  if (String(P.sig).trim()) on.push("חתימה");
-  if (tagOut(P.tag)) on.push("תגית");
+  if (String(P.sig).trim()) on.push(P.sigOn ? "חתימה" : "חתימה מוסתרת");
+  if (tagOut(P.tag)) on.push(P.tagOn ? "תגית" : "תגית מוסתרת");
+  if (!P.brandOn) on.push("לוגו מוסתר");
   pAdvState.textContent = on.join(" + ");
   pAdvState.hidden = !on.length;
 }
@@ -674,6 +675,32 @@ if (pSigInput && pTagInput) {
   pSigInput.addEventListener("input", onAdvInput); pTagInput.addEventListener("input", onAdvInput);
   syncAdvState();
 }
+// The signature and the hashtag can be switched off for printing without losing the text.
+// The choice is remembered, so "always" and "not always" are the same switch.
+const IC_EYE_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s4.2-7 9.5-7 9.5 7 9.5 7-4.2 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/><path d="M4.5 19.5L19.5 4.5"/></svg>';
+function paintEye(btn, on, onMsg, offMsg) {
+  if (!btn) return;
+  const t = on ? onMsg : offMsg;
+  btn.setAttribute("aria-pressed", String(on));
+  btn.innerHTML = on ? IC_EYE : IC_EYE_OFF;
+  btn.title = t; btn.setAttribute("aria-label", t);
+}
+function syncEyes() {
+  paintEye(pSigEye, P.sigOn, "החתימה תוצג בהדפסה. לחיצה תסתיר אותה, והטקסט נשמר", "החתימה מוסתרת מההדפסה. לחיצה תחזיר אותה");
+  paintEye(pTagEye, P.tagOn, "התגית תוצג בהדפסה. לחיצה תסתיר אותה, והטקסט נשמר", "התגית מוסתרת מההדפסה. לחיצה תחזיר אותה");
+  paintEye(pBrandEye, P.brandOn, "הלוגו יוצג בתחתית הפתק. לחיצה תסתיר אותו", "הלוגו מוסתר מהפתקים. לחיצה תחזיר אותו");
+}
+function toggleEye(which) {
+  if (which === "sig") { P.sigOn = !P.sigOn; try { localStorage.setItem("p_sig_on", JSON.stringify(P.sigOn)); } catch {} }
+  else if (which === "brand") { P.brandOn = !P.brandOn; try { localStorage.setItem("p_brand_on", JSON.stringify(P.brandOn)); } catch {} }
+  else { P.tagOn = !P.tagOn; try { localStorage.setItem("p_tag_on", JSON.stringify(P.tagOn)); } catch {} }
+  syncEyes(); syncAdvState();
+  if (!$("#print").hidden) renderSheets();
+}
+if (pSigEye) pSigEye.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleEye("sig"); });
+if (pTagEye) pTagEye.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleEye("tag"); });
+if (pBrandEye) pBrandEye.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleEye("brand"); });
+syncEyes();
 function syncPrintFrame() {
   document.querySelectorAll("#pFrames [data-frame]").forEach((b) => {
     const selected = b.dataset.frame === P.frame;
@@ -861,8 +888,8 @@ function cardHTML(body, h, j, long = false) {
   const showArt = P.density !== "text";
   const art = !showArt ? "" : P.art ? `<div class="art pa" style="background-image:url('${P.art}')"></div>` : P.iconPos < P.iconKeys.length ? `<div class="art">${I.SCENES[P.iconKeys[P.iconPos]]}</div>` : "";
   const ph = showArt && P.photo ? `<div class="ph" style="background-image:url('${P.photo}')"></div>` : "";
-  const sig = String(P.sig || "").trim(), tag = tagOut(P.tag);
-  const brand = `<span class="brand">צ'ופרון</span>`;
+  const sig = P.sigOn ? String(P.sig || "").trim() : "", tag = P.tagOn ? tagOut(P.tag) : "";
+  const brand = P.brandOn ? `<span class="brand">צ'ופרון</span>` : "";
   const foot = sig || tag ? `<span class="foot${sig.length + tag.length > 30 ? " foot-sm" : ""}">${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${brand}${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</span>` : brand;
   return `<div class="note f-${P.frame}${long ? " print-long" : ""}${showArt && P.photo ? " hasph" : ""}${showArt && P.art ? " sidart pers" : ""}${hasSceneArt() ? " scn" : ""}"${j === undefined ? "" : ` data-j="${j}"`} style="height:${h}mm;font-size:${P_FS}pt">${P.frame === "garland" ? '<svg class="gl" aria-hidden="true" fill="none" stroke="#111" stroke-linecap="round" stroke-linejoin="round"></svg>' : ""}${ph}${art}<span class="ntx">${body}</span>${foot}</div>`;
 }
